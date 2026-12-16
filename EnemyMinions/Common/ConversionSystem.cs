@@ -5,6 +5,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace EnemyMinions.Common;
@@ -13,6 +14,9 @@ public enum PacketType : byte
 {
     Charm = 1,
     Dismiss = 2,
+    CharmFailed = 3,
+    CharmEffect = 4,
+    DismissEffect = 5,
 }
 
 public static class ConversionSystem
@@ -74,7 +78,14 @@ public static class ConversionSystem
 
         bool flying = target.noGravity
             || target.aiStyle == NPCAIStyleID.Flying
-            || target.aiStyle == NPCAIStyleID.FlyingFish;
+            || target.aiStyle == NPCAIStyleID.FlyingFish
+            || target.aiStyle == NPCAIStyleID.Bat
+            || target.aiStyle == NPCAIStyleID.DemonEye
+            || target.aiStyle == NPCAIStyleID.CursedSkull
+            || target.aiStyle == NPCAIStyleID.HoveringFighter
+            || target.aiStyle == NPCAIStyleID.FlyingDutchman
+            || target.aiStyle == NPCAIStyleID.ElfCopter
+            || target.aiStyle == NPCAIStyleID.DD2Flying;
         var source = new EnemySnapshot(
             target.lifeMax,
             target.damage,
@@ -83,7 +94,8 @@ public static class ConversionSystem
             target.width,
             target.height,
             flying);
-        MinionStats stats = ConversionRules.ComputeStats(source);
+        MinionConfig config = ModContent.GetInstance<MinionConfig>();
+        MinionStats stats = ConversionRules.ComputeStats(source, config.MinionDamagePercent, config.MinionHealthPercent);
         Vector2 center = target.Center;
         int sourceType = target.type;
         int targetIndex = target.whoAmI;
@@ -103,7 +115,7 @@ public static class ConversionSystem
 
         minion.Setup(player.whoAmI, sourceType, stats);
         minionNpc.netUpdate = true;
-        PlayCharmEffect(center);
+        BroadcastEffect(PacketType.CharmEffect, center);
         failure = ConvertFailure.None;
         return true;
     }
@@ -126,10 +138,51 @@ public static class ConversionSystem
             npc.life = 0;
             if (Main.netMode != NetmodeID.MultiplayerClient)
                 NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, i);
-            PlayDismissEffect(center);
+            BroadcastEffect(PacketType.DismissEffect, center);
             dismissed++;
         }
         return dismissed;
+    }
+
+    /// <summary>
+    /// Plays an effect locally in single player and sends it to every client on a server.
+    /// </summary>
+    static void BroadcastEffect(PacketType type, Vector2 center)
+    {
+        if (Main.netMode == NetmodeID.Server)
+        {
+            ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
+            packet.Write((byte)type);
+            packet.Write(center.X);
+            packet.Write(center.Y);
+            packet.Send();
+            return;
+        }
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+            return;
+        if (type == PacketType.CharmEffect)
+            PlayCharmEffect(center);
+        else if (type == PacketType.DismissEffect)
+            PlayDismissEffect(center);
+    }
+
+    public static void SendFailure(int playerIndex, ConvertFailure failure)
+    {
+        ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
+        packet.Write((byte)PacketType.CharmFailed);
+        packet.Write((byte)failure);
+        packet.Send(toClient: playerIndex);
+    }
+
+    public static void ShowFailure(ConvertFailure failure)
+    {
+        MinionConfig config = ModContent.GetInstance<MinionConfig>();
+        int max = ConversionRules.NormalizeMaxMinions(config.MaxMinions);
+        string key = ConversionRules.FailureMessageKey(failure);
+        string text = key == "Mods.EnemyMinions.Messages.MaxMinions"
+            ? Language.GetTextValue(key, max)
+            : Language.GetTextValue(key);
+        Main.NewText(text, 255, 220, 120);
     }
 
     public static void PlayCharmEffect(Vector2 center)

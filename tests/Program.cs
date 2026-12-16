@@ -38,6 +38,17 @@ Check("range clamps low", ConversionRules.NormalizeRangeTiles(1) == ConversionRu
 Check("range clamps high", ConversionRules.NormalizeRangeTiles(500) == ConversionRules.MaxRangeTiles);
 Check("range tiles convert to pixels", ConversionRules.RangePixels(45) == 45 * 16);
 Check("range uses clamped tiles", ConversionRules.RangePixels(1) == ConversionRules.MinRangeTiles * 16);
+Check("default damage percent is 60", ConversionRules.DefaultDamagePercent == 60);
+Check("damage percent clamps low", ConversionRules.NormalizeDamagePercent(1) == ConversionRules.MinDamagePercent);
+Check("damage percent clamps high", ConversionRules.NormalizeDamagePercent(500) == ConversionRules.MaxDamagePercent);
+Check("damage percent keeps valid value", ConversionRules.NormalizeDamagePercent(125) == 125);
+Check("default health percent is 80", ConversionRules.DefaultHealthPercent == 80);
+Check("health percent clamps low", ConversionRules.NormalizeHealthPercent(1) == ConversionRules.MinHealthPercent);
+Check("health percent clamps high", ConversionRules.NormalizeHealthPercent(500) == ConversionRules.MaxHealthPercent);
+Check("default aggro range is 40 tiles", ConversionRules.DefaultAggroRangeTiles == 40);
+Check("aggro range clamps low", ConversionRules.NormalizeAggroRangeTiles(1) == ConversionRules.MinAggroRangeTiles);
+Check("aggro range clamps high", ConversionRules.NormalizeAggroRangeTiles(500) == ConversionRules.MaxAggroRangeTiles);
+Check("aggro range tiles convert to pixels", ConversionRules.AggroRangePixels(25) == 25 * 16);
 
 // Target validation
 Check("ordinary enemy in range can be charmed",
@@ -110,10 +121,21 @@ var attackTargets = new List<TargetSnapshot>
 };
 Check("minions can target bosses", ConversionRules.IsAttackable(Target(boss: true)));
 Check("minions skip friendly and invulnerable NPCs in attack selection",
-    ConversionRules.PickAttackTarget(attackTargets, ConversionRules.AggroRangePixels) == 1);
+    ConversionRules.PickAttackTarget(attackTargets, ConversionRules.AggroRangePixels(40)) == 1);
 Check("attack selection ignores targets beyond aggro range",
     ConversionRules.PickAttackTarget(new List<TargetSnapshot> { Target(distance: 700f) }, 640f) == -1);
 Check("attack selection works with null", ConversionRules.PickAttackTarget(null, 640f) == -1);
+var bossAndEnemy = new List<TargetSnapshot>
+{
+    Target(distance: 50f, boss: true),
+    Target(distance: 200f),
+};
+Check("attack selection picks the boss by default",
+    ConversionRules.PickAttackTarget(bossAndEnemy, 640f) == 0);
+Check("attack selection skips the boss when boss attacks are off",
+    ConversionRules.PickAttackTarget(bossAndEnemy, 640f, false) == 1);
+Check("attack selection with boss attacks off and only a boss picks nothing",
+    ConversionRules.PickAttackTarget(new List<TargetSnapshot> { Target(boss: true) }, 640f, false) == -1);
 
 // Enemy stats to minion stats
 MinionStats zombie = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false));
@@ -128,6 +150,14 @@ MinionStats demonEye = ConversionRules.ComputeStats(new EnemySnapshot(60, 18, 0,
 Check("demon eye minion damage rounds away from zero", demonEye.Damage == 11);
 Check("demon eye minion health is 48", demonEye.MaxLife == 48);
 Check("demon eye minion flies", demonEye.Flying);
+
+MinionStats boosted = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false), 150, 200);
+Check("damage percent scales minion damage", boosted.Damage == 30);
+Check("health percent scales minion health", boosted.MaxLife == 90);
+MinionStats reduced = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false), 1, 1);
+Check("out of range percentages clamp to the minimum", reduced.Damage == 5 && reduced.MaxLife == 20);
+MinionStats cappedScale = ConversionRules.ComputeStats(new EnemySnapshot(1000, 100, 5, 0.5f, 18, 40, false), 999, 999);
+Check("out of range percentages clamp to the maximum", cappedScale.Damage == 120 && cappedScale.MaxLife == 600);
 
 MinionStats tiny = ConversionRules.ComputeStats(new EnemySnapshot(5, 1, -10, 2f, 4, 4, false));
 Check("weak enemy minion damage has floor 1", tiny.Damage == ConversionRules.MinDamage);
@@ -158,6 +188,20 @@ Check("cooldown blocks exactly 24 ticks after a strike", blockedTicks == Convers
 Check("cooldown never goes below zero", ConversionRules.TickCooldown(0) == 0 && ConversionRules.TickCooldown(-5) == 0);
 Check("owner within teleport range is not teleported", !ConversionRules.ShouldTeleport(999f));
 Check("owner beyond teleport range teleports minion", ConversionRules.ShouldTeleport(1001f));
+
+// Flanking and failure messages
+Check("minions alternate flank sides", ConversionRules.FlankDirection(0) == -1f && ConversionRules.FlankDirection(1) == 1f && ConversionRules.FlankDirection(2) == -1f);
+Check("stand off distance adds half widths and padding",
+    Math.Abs(ConversionRules.StandOffDistance(40, 20) - (20f + 10f + ConversionRules.StandOffPadding)) < 0.0001f);
+Check("minion cap failure shows the max minions message",
+    ConversionRules.FailureMessageKey(ConvertFailure.MinionCap) == "Mods.EnemyMinions.Messages.MaxMinions");
+Check("boss, invulnerable and not hostile failures show cannot charm",
+    ConversionRules.FailureMessageKey(ConvertFailure.Boss) == "Mods.EnemyMinions.Messages.CannotCharm"
+    && ConversionRules.FailureMessageKey(ConvertFailure.Invulnerable) == "Mods.EnemyMinions.Messages.CannotCharm"
+    && ConversionRules.FailureMessageKey(ConvertFailure.NotHostile) == "Mods.EnemyMinions.Messages.CannotCharm");
+Check("no target and out of range failures show no target",
+    ConversionRules.FailureMessageKey(ConvertFailure.NoTarget) == "Mods.EnemyMinions.Messages.NoTarget"
+    && ConversionRules.FailureMessageKey(ConvertFailure.OutOfRange) == "Mods.EnemyMinions.Messages.NoTarget");
 
 // Steering
 var velocity = Vec2.Zero;

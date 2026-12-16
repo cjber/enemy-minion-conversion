@@ -74,23 +74,22 @@ public class ObedienceCharm : ModItem
             TargetChoice choice = ConversionSystem.FindCharmTarget(player, rangeTiles, maxMinions);
             if (choice.Failure != ConvertFailure.None || choice.Index < 0)
             {
-                ShowFailure(choice.Failure);
+                ConversionSystem.ShowFailure(choice.Failure);
                 return true;
             }
-            ConversionSystem.PlayCharmEffect(Main.npc[choice.Index].Center);
             SendPacket(PacketType.Charm, player);
             return true;
         }
 
         if (!ConversionSystem.TryConvertNearest(player, rangeTiles, maxMinions, out ConvertFailure failure))
-            ShowFailure(failure);
+            ConversionSystem.ShowFailure(failure);
         return true;
     }
 
     public override void AddRecipes()
     {
         CreateRecipe()
-            .AddIngredient(ItemID.Wood, 10)
+            .AddRecipeGroup(RecipeGroupID.Wood, 10)
             .AddIngredient(ItemID.Gel, 5)
             .AddTile(TileID.WorkBenches)
             .Register();
@@ -115,15 +114,4 @@ public class ObedienceCharm : ModItem
         packet.Send();
     }
 
-    static void ShowFailure(ConvertFailure failure)
-    {
-        int max = ConversionRules.NormalizeMaxMinions(ModContent.GetInstance<MinionConfig>().MaxMinions);
-        string text = failure switch
-        {
-            ConvertFailure.MinionCap => Language.GetTextValue("Mods.EnemyMinions.Messages.MaxMinions", max),
-            ConvertFailure.Boss or ConvertFailure.Invulnerable => Language.GetTextValue("Mods.EnemyMinions.Messages.CannotCharm"),
-            _ => Language.GetTextValue("Mods.EnemyMinions.Messages.NoTarget"),
-        };
-        Main.NewText(text, 255, 220, 120);
-    }
 }

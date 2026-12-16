@@ -73,8 +73,16 @@ public static class ConversionRules
     public const int MinRangeTiles = 10;
     public const int MaxRangeTiles = 100;
 
-    public const float DamageScale = 0.6f;
-    public const float HealthScale = 0.8f;
+    public const int DefaultDamagePercent = 60;
+    public const int MinDamagePercent = 25;
+    public const int MaxDamagePercent = 200;
+    public const int DefaultHealthPercent = 80;
+    public const int MinHealthPercent = 25;
+    public const int MaxHealthPercent = 200;
+
+    public const int DefaultAggroRangeTiles = 40;
+    public const int MinAggroRangeTiles = 5;
+    public const int MaxAggroRangeTiles = 120;
 
     public const int MinDamage = 1;
     public const int MaxDamage = 120;
@@ -86,8 +94,8 @@ public static class ConversionRules
     public const int MaxBodyHeight = 200;
 
     public const int AttackCooldownTicks = 24;
-    public const float AggroRangePixels = 640f;
     public const float GiveUpRangePixels = 1400f;
+    public const float StandOffPadding = 10f;
     public const float FollowDistancePixels = 56f;
     public const float TeleportDistancePixels = 1000f;
 
@@ -104,6 +112,14 @@ public static class ConversionRules
     public static int NormalizeRangeTiles(int value) => Math.Clamp(value, MinRangeTiles, MaxRangeTiles);
 
     public static float RangePixels(int tiles) => NormalizeRangeTiles(tiles) * TilePixels;
+
+    public static int NormalizeDamagePercent(int value) => Math.Clamp(value, MinDamagePercent, MaxDamagePercent);
+
+    public static int NormalizeHealthPercent(int value) => Math.Clamp(value, MinHealthPercent, MaxHealthPercent);
+
+    public static int NormalizeAggroRangeTiles(int value) => Math.Clamp(value, MinAggroRangeTiles, MaxAggroRangeTiles);
+
+    public static float AggroRangePixels(int tiles) => NormalizeAggroRangeTiles(tiles) * TilePixels;
 
     public static bool IsAttackable(TargetSnapshot target) =>
         target.Active
@@ -170,7 +186,7 @@ public static class ConversionRules
         return best >= 0 ? new TargetChoice(best, ConvertFailure.None) : new TargetChoice(-1, nearestFailure);
     }
 
-    public static int PickAttackTarget(IReadOnlyList<TargetSnapshot> targets, float aggroRange)
+    public static int PickAttackTarget(IReadOnlyList<TargetSnapshot> targets, float aggroRange, bool attackBosses = true)
     {
         if (targets == null)
             return -1;
@@ -181,6 +197,8 @@ public static class ConversionRules
         {
             TargetSnapshot target = targets[i];
             if (!IsAttackable(target))
+                continue;
+            if (!attackBosses && target.Boss)
                 continue;
             if (target.Distance < 0f || target.Distance > range)
                 continue;
@@ -193,10 +211,10 @@ public static class ConversionRules
         return best;
     }
 
-    public static MinionStats ComputeStats(EnemySnapshot enemy)
+    public static MinionStats ComputeStats(EnemySnapshot enemy, int damagePercent = DefaultDamagePercent, int healthPercent = DefaultHealthPercent)
     {
-        int damage = Math.Clamp(RoundAway(Math.Max(0, enemy.Damage) * DamageScale), MinDamage, MaxDamage);
-        int life = Math.Clamp(RoundAway(Math.Max(0, enemy.LifeMax) * HealthScale), MinLife, MaxLife);
+        int damage = Math.Clamp(RoundAway(Math.Max(0, enemy.Damage) * NormalizeDamagePercent(damagePercent) / 100f), MinDamage, MaxDamage);
+        int life = Math.Clamp(RoundAway(Math.Max(0, enemy.LifeMax) * NormalizeHealthPercent(healthPercent) / 100f), MinLife, MaxLife);
         int defense = Math.Clamp(enemy.Defense, 0, MaxDefense);
         float knockBackResist = Math.Clamp(enemy.KnockBackResist, 0f, 1f);
         int width = Math.Clamp(enemy.Width, MinBodySize, MaxBodyWidth);
@@ -209,6 +227,21 @@ public static class ConversionRules
     public static bool ReadyToStrike(int cooldownTicks) => cooldownTicks <= 0;
 
     public static bool ShouldTeleport(float distanceToOwner) => distanceToOwner > TeleportDistancePixels;
+
+    public static float FlankDirection(int index) => (index & 1) == 0 ? -1f : 1f;
+
+    public static float StandOffDistance(int targetWidth, int minionWidth) =>
+        targetWidth * 0.5f + minionWidth * 0.5f + StandOffPadding;
+
+    /// <summary>
+    /// Maps a charm failure to the localisation key shown to the player.
+    /// </summary>
+    public static string FailureMessageKey(ConvertFailure failure) => failure switch
+    {
+        ConvertFailure.MinionCap => "Mods.EnemyMinions.Messages.MaxMinions",
+        ConvertFailure.Boss or ConvertFailure.Invulnerable or ConvertFailure.NotHostile => "Mods.EnemyMinions.Messages.CannotCharm",
+        _ => "Mods.EnemyMinions.Messages.NoTarget",
+    };
 
     /// <summary>
     /// Moves a velocity toward the desired direction and speed by at most the acceleration,

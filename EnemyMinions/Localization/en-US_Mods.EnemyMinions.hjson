@@ -34,5 +34,30 @@ Configs: {
 			Label: Charm range (tiles)
 			Tooltip: How far away the Obedience Charm can reach for an enemy to charm
 		}
+
+		MinionDamagePercent: {
+			Label: Minion damage (%)
+			Tooltip: Percentage of the captured enemy's damage that your minions deal
+		}
+
+		MinionHealthPercent: {
+			Label: Minion health (%)
+			Tooltip: Percentage of the captured enemy's health that your minions have
+		}
+
+		AggroRangeTiles: {
+			Label: Minion attack range (tiles)
+			Tooltip: How far away a minion looks for an enemy to attack
+		}
+
+		AttackBosses: {
+			Label: Minions attack bosses
+			Tooltip: Let converted minions target bosses and other boss enemies
+		}
+
+		MinionsTakeDamage: {
+			Label: Minions take damage
+			Tooltip: Let enemies and their projectiles hurt your converted minions
+		}
 	}
 }
