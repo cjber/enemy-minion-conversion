@@ -144,9 +144,25 @@ public class ConvertedMinion : ModNPC
             return;
         }
 
-        Vector2 goal = target != null ? target.Center : FollowPoint(owner);
-        if (target != null && !Flying)
-            goal.Y = owner.Bottom.Y - NPC.height * 0.5f;
+        Vector2 goal;
+        if (target != null)
+        {
+            float side = FlankSide;
+            float standOff = target.width * 0.5f + NPC.width * 0.5f + 10f;
+            if (Flying)
+            {
+                float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI) * 6f;
+                goal = new Vector2(target.Center.X + side * standOff, target.Center.Y - 6f + bob);
+            }
+            else
+            {
+                goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+            }
+        }
+        else
+        {
+            goal = FollowPoint(owner);
+        }
 
         if (Flying)
             MoveFlying(goal);
@@ -197,9 +213,11 @@ public class ConvertedMinion : ModNPC
         return best;
     }
 
+    float FlankSide => NPC.whoAmI % 2 == 0 ? -1f : 1f;
+
     Vector2 FollowPoint(Player owner)
     {
-        float side = NPC.whoAmI % 2 == 0 ? -1f : 1f;
+        float side = FlankSide;
         if (Flying)
         {
             float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.2f + NPC.whoAmI) * 12f;
@@ -252,7 +270,7 @@ public class ConvertedMinion : ModNPC
 
     void TeleportNear(Player owner)
     {
-        float side = NPC.whoAmI % 2 == 0 ? -1f : 1f;
+        float side = FlankSide;
         Vector2 destination = new Vector2(
             owner.Center.X + side * 40f,
             owner.Center.Y - (Flying ? 40f : 10f));

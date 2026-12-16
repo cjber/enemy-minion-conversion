@@ -5,11 +5,7 @@ Items: {
 	}
 }
 
-NPCs: {
-	ConvertedMinion: {
-		DisplayName: Charmed Enemy
-	}
-}
+NPCs.ConvertedMinion.DisplayName: Charmed Enemy
 
 Tooltips: {
 	Range: Charms the nearest enemy within {0} tiles
