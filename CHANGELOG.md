@@ -5,7 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [1.0] - 2026-12-16
+### Added
+
+- Config options for minion damage and health percentages, minion attack range, whether minions attack bosses, and whether minions take damage from enemies.
+- Converted minions now take damage from enemies and enemy projectiles, so their scaled health and defense matter. Player items still cannot hurt them.
+- Obedience Charm recipe accepts any wood type.
+- Client feedback when the server refuses a charm request, and charm and dismiss effects are shown to every player in multiplayer.
+
+### Changed
+
+- Charmed minions use the pure target selection rules for nearby enemies, so attack range and boss targeting respect the config.
+- Trying to charm a critter, town NPC or friendly target now says that the enemy cannot be charmed instead of saying no enemy is in range.
+
+## [1.0.0] - 2026-12-16
 
 ### Added
 

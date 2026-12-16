@@ -50,11 +50,13 @@ public class ConvertedMinion : ModNPC
 
     public override bool CheckActive() => false;
 
-    public override bool CanBeHitByNPC(NPC attacker) => false;
+    public override bool CanBeHitByNPC(NPC attacker) =>
+        ModContent.GetInstance<MinionConfig>().MinionsTakeDamage;
 
     public override bool? CanBeHitByItem(Player player, Item item) => false;
 
-    public override bool? CanBeHitByProjectile(Projectile projectile) => false;
+    public override bool? CanBeHitByProjectile(Projectile projectile) =>
+        ModContent.GetInstance<MinionConfig>().MinionsTakeDamage;
 
     public void Setup(int ownerIndex, int sourceType, MinionStats stats)
     {
@@ -147,8 +149,8 @@ public class ConvertedMinion : ModNPC
         Vector2 goal;
         if (target != null)
         {
-            float side = FlankSide;
-            float standOff = target.width * 0.5f + NPC.width * 0.5f + 10f;
+            float side = ConversionRules.FlankDirection(NPC.whoAmI);
+            float standOff = ConversionRules.StandOffDistance(target.width, NPC.width);
             if (Flying)
             {
                 float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI) * 6f;
@@ -189,35 +191,27 @@ public class ConvertedMinion : ModNPC
 
     NPC FindTarget(Player owner)
     {
-        NPC best = null;
-        float bestDistance = float.MaxValue;
-        for (int i = 0; i < Main.maxNPCs && i < Main.npc.Length; i++)
+        MinionConfig config = ModContent.GetInstance<MinionConfig>();
+        float aggroRange = ConversionRules.AggroRangePixels(config.AggroRangeTiles);
+        int count = Math.Min(Main.maxNPCs, Main.npc.Length);
+        TargetSnapshot[] snapshots = new TargetSnapshot[count];
+        for (int i = 0; i < count; i++)
         {
             NPC other = Main.npc[i];
-            if (!other.active || other.whoAmI == NPC.whoAmI)
-                continue;
-            if (Vector2.Distance(other.Center, owner.Center) > ConversionRules.GiveUpRangePixels)
-                continue;
-            float distance = Vector2.Distance(other.Center, NPC.Center);
-            if (distance > ConversionRules.AggroRangePixels)
-                continue;
-            TargetSnapshot snapshot = ConversionSystem.Snapshot(other, NPC.Center);
-            if (!ConversionRules.IsAttackable(snapshot))
-                continue;
-            if (distance < bestDistance)
-            {
-                best = other;
-                bestDistance = distance;
-            }
+            bool eligible = other.active
+                && other.whoAmI != NPC.whoAmI
+                && Vector2.Distance(other.Center, owner.Center) <= ConversionRules.GiveUpRangePixels;
+            snapshots[i] = eligible
+                ? ConversionSystem.Snapshot(other, NPC.Center)
+                : new TargetSnapshot(false, false, false, false, false, false, false, 0f);
         }
-        return best;
+        int index = ConversionRules.PickAttackTarget(snapshots, aggroRange, config.AttackBosses);
+        return index >= 0 && index < count ? Main.npc[index] : null;
     }
-
-    float FlankSide => NPC.whoAmI % 2 == 0 ? -1f : 1f;
 
     Vector2 FollowPoint(Player owner)
     {
-        float side = FlankSide;
+        float side = ConversionRules.FlankDirection(NPC.whoAmI);
         if (Flying)
         {
             float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.2f + NPC.whoAmI) * 12f;
@@ -270,7 +264,7 @@ public class ConvertedMinion : ModNPC
 
     void TeleportNear(Player owner)
     {
-        float side = FlankSide;
+        float side = ConversionRules.FlankDirection(NPC.whoAmI);
         Vector2 destination = new Vector2(
             owner.Center.X + side * 40f,
             owner.Center.Y - (Flying ? 40f : 10f));
@@ -298,28 +292,39 @@ public class ConvertedMinion : ModNPC
 
     public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
     {
-        if (!Initialized || SourceType < 0 || SourceType >= TextureAssets.Npc.Length)
+        if (!Initialized)
             return false;
-        Main.instance.LoadNPC(SourceType);
-        if (!TextureAssets.Npc[SourceType].IsLoaded)
-            return false;
-        Texture2D texture = TextureAssets.Npc[SourceType].Value;
-        if (texture == null)
-            return false;
-
-        int frameCount = Math.Max(1, Main.npcFrameCount[SourceType]);
-        int frameHeight = Math.Max(1, texture.Height / frameCount);
-        int frame = frameCount > 1 ? (int)NPC.frameCounter % frameCount : 0;
-        Rectangle source = new Rectangle(0, frame * frameHeight, texture.Width, frameHeight);
-        Vector2 origin = new Vector2(texture.Width / 2f, frameHeight / 2f);
-        SpriteEffects effects = NPC.spriteDirection == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-        spriteBatch.Draw(texture, NPC.Center - screenPos, source, drawColor, 0f, origin, NPC.scale, effects, 0f);
-
         Texture2D marker = ModContent.Request<Texture2D>("EnemyMinions/Content/NPCs/ConvertedMinion").Value;
+        bool hasSource = SourceType >= 0
+            && SourceType < TextureAssets.Npc.Length
+            && SourceType < Main.npcFrameCount.Length;
+        if (hasSource)
+        {
+            Main.instance.LoadNPC(SourceType);
+            if (TextureAssets.Npc[SourceType].IsLoaded)
+            {
+                Texture2D texture = TextureAssets.Npc[SourceType].Value;
+                if (texture != null)
+                {
+                    int frameCount = Math.Max(1, Main.npcFrameCount[SourceType]);
+                    int frameHeight = Math.Max(1, texture.Height / frameCount);
+                    int frame = frameCount > 1 ? (int)NPC.frameCounter % frameCount : 0;
+                    Rectangle source = new Rectangle(0, frame * frameHeight, texture.Width, frameHeight);
+                    Vector2 origin = new Vector2(texture.Width / 2f, frameHeight / 2f);
+                    SpriteEffects effects = NPC.spriteDirection == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                    spriteBatch.Draw(texture, NPC.Center - screenPos, source, drawColor, 0f, origin, NPC.scale, effects, 0f);
+                }
+            }
+        }
+        DrawMarker(spriteBatch, screenPos, marker);
+        return false;
+    }
+
+    void DrawMarker(SpriteBatch spriteBatch, Vector2 screenPos, Texture2D marker)
+    {
         float pulse = 1f + 0.12f * (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI);
         float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 3f + NPC.whoAmI) * 2f;
         Vector2 markerPosition = new Vector2(NPC.Center.X, NPC.position.Y - 12f + bob) - screenPos;
         spriteBatch.Draw(marker, markerPosition, null, Color.White, 0f, new Vector2(marker.Width / 2f, marker.Height / 2f), pulse, SpriteEffects.None, 0f);
-        return false;
     }
 }
