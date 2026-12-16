@@ -1,0 +1,1 @@
+Enemy Minions adds the Obedience Charm, which charms the nearest ordinary enemy into a loyal minion that follows you and fights other enemies. Charmed enemies keep their own look and receive scaled stats from the enemy they were. Bosses and critters are immune. Craft the charm from wood and gel at a Work Bench, and right-click it to dismiss your minions.
