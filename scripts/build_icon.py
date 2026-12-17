@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the mod icons from the Obedience Charm sprite on a plain dark background.
+"""Build the mod icons from the Obedience Charm pendant on a plain dark background.
 
 The 40x40 canvas holds the 32x32 sprite with a four pixel margin so the 80 px icon is an
 exact 2x enlargement and the 400 px store icon is an exact 10x enlargement.
@@ -12,17 +12,46 @@ SPRITE = ROOT / "EnemyMinions" / "Content" / "Items" / "ObedienceCharm.png"
 BACKGROUND = (28, 31, 56, 255)
 
 
-def canvas() -> Image.Image:
+def pendant() -> Image.Image:
+    """The charm sprite without the loose sparkle pixels drawn around it in the item art."""
     sprite = Image.open(SPRITE).convert("RGBA")
+    pixels = sprite.load()
+    todo = {(x, y) for x in range(sprite.width) for y in range(sprite.height) if pixels[x, y][3] > 0}
+    body: set[tuple[int, int]] = set()
+    while todo:
+        stack = [todo.pop()]
+        part = set(stack)
+        while stack:
+            x, y = stack.pop()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    near = (x + dx, y + dy)
+                    if near in todo:
+                        todo.remove(near)
+                        part.add(near)
+                        stack.append(near)
+        if len(part) > len(body):
+            body = part
+    for x in range(sprite.width):
+        for y in range(sprite.height):
+            if (x, y) not in body:
+                pixels[x, y] = (0, 0, 0, 0)
+    return sprite
+
+
+def canvas() -> Image.Image:
+    sprite = pendant()
+    sprite = sprite.crop(sprite.getbbox())
     icon = Image.new("RGBA", (40, 40), BACKGROUND)
     icon.alpha_composite(sprite, ((40 - sprite.width) // 2, (40 - sprite.height) // 2))
     return icon
 
 
 def small_icon() -> Image.Image:
-    sprite = Image.open(SPRITE).convert("RGBA").resize((28, 28), Image.NEAREST)
+    sprite = pendant()
+    sprite = sprite.crop(sprite.getbbox())
     icon = Image.new("RGBA", (30, 30), BACKGROUND)
-    icon.alpha_composite(sprite, (1, 1))
+    icon.alpha_composite(sprite, ((30 - sprite.width) // 2, (30 - sprite.height) // 2))
     return icon
 
 

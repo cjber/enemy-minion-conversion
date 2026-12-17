@@ -455,7 +455,9 @@ public class ConvertedMinion : ModNPC
                     Rectangle source = new Rectangle(0, frame * frameHeight, texture.Width, frameHeight);
                     Vector2 origin = new Vector2(texture.Width / 2f, frameHeight / 2f);
                     SpriteEffects effects = NPC.spriteDirection == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-                    spriteBatch.Draw(texture, NPC.Center - screenPos, source, drawColor, 0f, origin, NPC.scale, effects, 0f);
+                    // Stand the frame on the hitbox bottom, as vanilla does, so walkers rest on the ground.
+                    Vector2 position = new Vector2(NPC.Center.X, NPC.Bottom.Y - frameHeight * NPC.scale / 2f + 4f + NPC.gfxOffY);
+                    spriteBatch.Draw(texture, position - screenPos, source, drawColor, 0f, origin, NPC.scale, effects, 0f);
                 }
             }
         }

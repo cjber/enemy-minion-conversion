@@ -176,6 +176,8 @@ public static class ConversionSystem
             return false;
 
         minion.Setup(player.whoAmI, player.name, sourceType, stats);
+        // NewNPC places the default 24 px body, so put the resized body back where the enemy stood.
+        minionNpc.Center = center;
         minionNpc.netUpdate = true;
         BroadcastEffect(PacketType.CharmEffect, center);
         return true;

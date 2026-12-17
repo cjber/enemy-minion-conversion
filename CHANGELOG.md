@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Converted minions now stand on the ground instead of sinking into it.
+
+### Changed
+
+- The icon is a single gold pendant.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
