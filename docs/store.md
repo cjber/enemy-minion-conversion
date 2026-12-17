@@ -1,39 +1,38 @@
 # Enemy Minions
 
-Let ordinary enemies fight for you. The Obedience Charm turns the nearest enemy in range, such as a zombie or demon eye, into a loyal minion that follows you and attacks other enemies.
+Let ordinary Terraria enemies fight for you. The Obedience Charm turns the nearest enemy in range into a loyal minion that follows you, keeps its own look and attacks other enemies.
 
-![Two charmed zombies fighting another zombie next to the player](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/minions-fighting.png)
+![A zombie, skeleton archer and demon eye fighting a hostile zombie beside a player](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/charmed-patrol.png)
 
-Two charmed zombies fighting an enemy next to the player, with the Obedience Charm selected in the hotbar.
-
-![Obedience Charm tooltip showing range, active minions 2/3 and the dismiss hint](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/obedience-charm-tooltip.png)
-
-The Obedience Charm tooltip shows the current range, active minion count and dismiss hint.
+Charm zombies, skeleton archers and demon eyes, then watch them fight together.
 
 ## How it works
 
-- **Charm an enemy:** use the Obedience Charm while an ordinary enemy is within 45 tiles (configurable). The nearest valid enemy becomes a minion, with its own look and scaled versions of its damage, health, defense and body size. A success plays a chime and dust burst, and the minion gets a star marker above its head.
-- **Fight together:** minions follow you, pick nearby hostile enemies and flank them. Flying enemies such as demon eyes float after you; ground enemies such as zombies walk and jump. Minions can also fight bosses, and their scaled health and defense matter because enemies and enemy projectiles can hurt them.
-- **Stay fair:** bosses, critters, town NPCs, invulnerable enemies and target dummies cannot be charmed. A captured enemy is removed without loot drops or kill credit.
-- **Dismiss:** right-click with the charm to dismiss all of your converted minions at once.
-- **Recipe:** craft the Obedience Charm at a Work Bench from 10 Wood (any wood type) and 5 Gel.
+Craft an Obedience Charm at a Work Bench from 10 Wood of any type, 5 Gel and 3 Cobweb, select it and left-click near an ordinary enemy. The enemy becomes a minion with scaled versions of its damage, health, defense and body size. It keeps the enemy's sprite and animation while it follows you, picks nearby hostile enemies and attacks them.
 
-## Config
+Right-click with any charm to dismiss every converted minion you own.
 
-Settings > Mod Configuration > Enemy Minions (server-side in multiplayer):
+## Charm tiers
 
-| Option | Default | Range |
-| --- | --- | --- |
-| Maximum minions | 3 | 1 to 9 |
-| Charm range (tiles) | 45 | 10 to 100 |
-| Minion damage (%) | 60 | 25 to 200 |
-| Minion health (%) | 80 | 25 to 200 |
-| Minion attack range (tiles) | 40 | 5 to 120 |
-| Minions attack bosses | on | on or off |
-| Minions take damage | on | on or off |
+- Greater Obedience Charm: crafted at an Anvil from an Obedience Charm, 10 Bone, 5 Silk and 3 Fallen Star. Adds 1 minion slot and 20% to minion damage, health and charm range.
+- Master Obedience Charm: crafted at a Mythril or Orichalcum Anvil from a Greater Obedience Charm, 12 Hallowed Bar, 8 Crystal Shard and 5 Soul of Light or Soul of Night. Adds 3 minion slots and 50% to minion damage, health and charm range, and charms up to 3 enemies at once.
 
-## Compatibility
+![The Master Obedience Charm and its tooltip in the inventory](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/charm-tiers.png)
 
-Requires tModLoader for Terraria 1.4.4. Works in single player and multiplayer; the server handles charming and dismissal and shows effects to every player. Works with vanilla enemies and ordinary modded enemies, since the minion draws and scales from the captured enemy type. Other mods that add minions, bosses or projectiles are unaffected.
+Each tier adds more minion slots, stats and range, and every tooltip shows the current values.
 
-Source, issues and changelog: https://github.com/cjber/enemy-minion-conversion
+## Minion behaviour
+
+Zombies and other walkers move on the ground and jump obstacles. Flying enemies such as demon eyes and hornets hover in the air. Ranged enemies such as skeleton archers, hornets, fire imps, casters and bone throwers keep their distance and fire golden charm bolts when they have a clear line to a target.
+
+Minions can hurt normal enemies and bosses, and enemies and their projectiles can hurt your minions, so the scaled health and defense matter. Player items cannot hurt your minions.
+
+Bosses, critters, town NPCs, invulnerable enemies and target dummies cannot be charmed. Charming an enemy removes it without loot or kill credit.
+
+## Saving and settings
+
+Your minions save with the world and return where they were saved when you load that save again. Turn this off in settings if you want temporary minions.
+
+Settings > Mod Configuration > Enemy Minions lets you change the maximum minions, charm range, minion damage and health percentages, minion attack range, whether minions attack bosses, whether they take damage from enemies, and whether they are saved with the world.
+
+Works in single player and multiplayer on tModLoader for Terraria 1.4.4. In multiplayer the server owns the settings, charming and dismissal, and every nearby player sees the charm and dismiss effects.

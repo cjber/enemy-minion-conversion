@@ -9,6 +9,9 @@ namespace EnemyMinions;
 
 public sealed class EnemyMinions : Mod
 {
+    public const string EvilSoulGroupName = "EnemyMinions:EvilSouls";
+    public static int EvilSoulGroupId { get; set; }
+
     public override void HandlePacket(BinaryReader reader, int whoAmI)
     {
         PacketType type = (PacketType)reader.ReadByte();
@@ -33,18 +36,19 @@ public sealed class EnemyMinions : Mod
         if (Main.netMode != NetmodeID.Server)
             return;
         int playerIndex = reader.ReadByte();
+        byte tierByte = 0;
+        if (type == PacketType.Charm && reader.BaseStream.Position < reader.BaseStream.Length)
+            tierByte = reader.ReadByte();
         if (playerIndex < 0 || playerIndex >= Main.maxPlayers || playerIndex != whoAmI)
             return;
         Player player = Main.player[playerIndex];
         if (!player.active || player.dead)
             return;
 
-        MinionConfig config = ModContent.GetInstance<MinionConfig>();
-        int rangeTiles = ConversionRules.NormalizeRangeTiles(config.ConversionRangeTiles);
-        int maxMinions = ConversionRules.NormalizeMaxMinions(config.MaxMinions);
         if (type == PacketType.Charm)
         {
-            if (!ConversionSystem.TryConvertNearest(player, rangeTiles, maxMinions, out ConvertFailure failure))
+            CharmTier tier = ConversionRules.NormalizeTier(tierByte);
+            if (!ConversionSystem.TryConvertNearest(player, tier, out ConvertFailure failure))
                 ConversionSystem.SendFailure(playerIndex, failure);
         }
         else if (type == PacketType.Dismiss)

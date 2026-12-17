@@ -3,20 +3,33 @@ Items: {
 		DisplayName: Obedience Charm
 		Tooltip: Charms an ordinary enemy into a loyal minion that fights for you
 	}
+
+	GreaterObedienceCharm: {
+		DisplayName: Greater Obedience Charm
+		Tooltip: Charms an ordinary enemy into a stronger loyal minion that fights for you
+	}
+
+	MasterObedienceCharm: {
+		DisplayName: Master Obedience Charm
+		Tooltip: Charms ordinary enemies into loyal minions that fight for you
+	}
 }
 
 NPCs.ConvertedMinion.DisplayName: Charmed Enemy
+RecipeGroups.EvilSouls: Soul of Light or Night
 
 Tooltips: {
 	Range: Charms the nearest enemy within {0} tiles
 	Active: Active minions: {0}/{1}
+	BonusGreater: Adds 1 minion slot and 20% to stats and charm range
+	BonusMaster: Adds 3 minion slots and 50% to stats and charm range, and charms up to 3 enemies at once
 	Dismiss: Right-click to dismiss all your minions
 }
 
 Messages: {
 	NoTarget: There is no enemy in range to charm.
 	CannotCharm: That enemy cannot be charmed.
-	MaxMinions: You can only have {0} minions at once.
+	MaxMinions: You already have all the minions your charm allows.
 	Dismissed: Dismissed your converted minions.
 	NoMinions: You have no converted minions to dismiss.
 }
@@ -27,7 +40,7 @@ Configs: {
 
 		MaxMinions: {
 			Label: Maximum minions
-			Tooltip: The most converted enemies you can have at once
+			Tooltip: The most converted enemies a basic charm can have at once
 		}
 
 		ConversionRangeTiles: {
@@ -59,5 +72,12 @@ Configs: {
 			Label: Minions take damage
 			Tooltip: Let enemies and their projectiles hurt your converted minions
 		}
+
+		KeepMinionsOnSave: {
+			Label: Keep minions after saving and reloading
+			Tooltip: Restore your converted minions when you load a saved world
+		}
 	}
 }
+
+Projectiles.MinionShot.DisplayName: Minion Shot

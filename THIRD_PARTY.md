@@ -1,6 +1,6 @@
 # Third-party credits
 
-Enemy Minions contains no third-party code, assets or data. The Obedience Charm and minion marker sprites are original pixel art made for this mod.
+Enemy Minions contains no third-party code, assets or data. The Obedience Charm, Greater Obedience Charm, Master Obedience Charm, Minion Shot and minion marker sprites are original pixel art made for this mod. The icon is built from the Obedience Charm sprite on a plain background.
 
 Enemy Minions was requested by a player on peon.gg: https://peon.gg/requests/43.
 

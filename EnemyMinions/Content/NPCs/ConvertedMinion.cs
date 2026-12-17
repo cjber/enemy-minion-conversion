@@ -1,9 +1,12 @@
 using System;
 using System.IO;
 using EnemyMinions.Common;
+using EnemyMinions.Content.Projectiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -17,8 +20,10 @@ namespace EnemyMinions.Content.NPCs;
 public class ConvertedMinion : ModNPC
 {
     public int OwnerIndex = -1;
+    public string OwnerName = "";
     public int SourceType = -1;
     public bool Flying;
+    public RangedStyle Ranged;
     public int AttackCooldown;
     public bool Initialized;
 
@@ -58,13 +63,16 @@ public class ConvertedMinion : ModNPC
     public override bool? CanBeHitByProjectile(Projectile projectile) =>
         ModContent.GetInstance<MinionConfig>().MinionsTakeDamage;
 
-    public void Setup(int ownerIndex, int sourceType, MinionStats stats)
+    public void Setup(int ownerIndex, string ownerName, int sourceType, MinionStats stats)
     {
         Vector2 center = NPC.Center;
         OwnerIndex = ownerIndex;
+        OwnerName = ownerName ?? "";
         SourceType = sourceType;
         Flying = stats.Flying;
+        Ranged = stats.Ranged;
         AttackCooldown = 0;
+        jumpCooldown = 0;
         NPC.width = stats.Width;
         NPC.height = stats.Height;
         NPC.Center = center;
@@ -78,11 +86,54 @@ public class ConvertedMinion : ModNPC
         Initialized = true;
     }
 
+    public void Restore(int ownerIndex, MinionRecord record)
+    {
+        MinionRecord clean = ConversionRules.SanitizeRecord(record);
+        OwnerIndex = ownerIndex;
+        OwnerName = clean.OwnerName;
+        SourceType = clean.SourceType;
+        Flying = clean.Flying;
+        Ranged = clean.Ranged;
+        AttackCooldown = 0;
+        jumpCooldown = 0;
+        NPC.width = clean.Width;
+        NPC.height = clean.Height;
+        NPC.Center = new Vector2(clean.X, clean.Y);
+        NPC.damage = clean.Damage;
+        NPC.lifeMax = clean.LifeMax;
+        NPC.life = clean.Life;
+        NPC.defense = clean.Defense;
+        NPC.knockBackResist = clean.KnockBackResist;
+        NPC.noGravity = true;
+        NPC.noTileCollide = Flying;
+        Initialized = true;
+    }
+
+    public MinionRecord ToRecord()
+    {
+        return ConversionRules.SanitizeRecord(new MinionRecord(
+            OwnerName,
+            SourceType,
+            Flying,
+            Ranged,
+            NPC.Center.X,
+            NPC.Center.Y,
+            NPC.damage,
+            NPC.life,
+            NPC.lifeMax,
+            NPC.defense,
+            NPC.knockBackResist,
+            NPC.width,
+            NPC.height));
+    }
+
     public override void SendExtraAI(BinaryWriter writer)
     {
+        writer.Write(OwnerName ?? "");
         writer.Write((short)OwnerIndex);
         writer.Write((short)SourceType);
         writer.Write(Flying);
+        writer.Write((byte)Ranged);
         writer.Write(AttackCooldown);
         writer.Write(Initialized);
         writer.Write(NPC.damage);
@@ -96,9 +147,11 @@ public class ConvertedMinion : ModNPC
     public override void ReceiveExtraAI(BinaryReader reader)
     {
         Vector2 center = NPC.Center;
+        OwnerName = reader.ReadString();
         OwnerIndex = reader.ReadInt16();
         SourceType = reader.ReadInt16();
         Flying = reader.ReadBoolean();
+        Ranged = (RangedStyle)Math.Clamp((int)reader.ReadByte(), 0, (int)RangedStyle.Bone);
         AttackCooldown = reader.ReadInt32();
         Initialized = reader.ReadBoolean();
         NPC.damage = reader.ReadInt32();
@@ -127,11 +180,13 @@ public class ConvertedMinion : ModNPC
         }
 
         Player owner = Main.player[OwnerIndex];
-        if (!owner.active || owner.dead)
+        if (owner == null || !owner.active || owner.dead)
         {
             Despawn();
             return;
         }
+        if (string.IsNullOrEmpty(OwnerName) && !string.IsNullOrEmpty(owner.name))
+            OwnerName = owner.name;
 
         if (AttackCooldown > 0)
             AttackCooldown = ConversionRules.TickCooldown(AttackCooldown);
@@ -150,15 +205,31 @@ public class ConvertedMinion : ModNPC
         if (target != null)
         {
             float side = ConversionRules.FlankDirection(NPC.whoAmI);
-            float standOff = ConversionRules.StandOffDistance(target.width, NPC.width);
-            if (Flying)
+            if (Ranged != RangedStyle.None)
             {
-                float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI) * 6f;
-                goal = new Vector2(target.Center.X + side * standOff, target.Center.Y - 6f + bob);
+                float standOff = ConversionRules.RangedStandOffDistance(target.width, NPC.width);
+                if (Flying)
+                {
+                    float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI) * 6f;
+                    goal = new Vector2(target.Center.X + side * standOff, target.Center.Y - 24f + bob);
+                }
+                else
+                {
+                    goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+                }
             }
             else
             {
-                goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+                float standOff = ConversionRules.StandOffDistance(target.width, NPC.width);
+                if (Flying)
+                {
+                    float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 4f + NPC.whoAmI) * 6f;
+                    goal = new Vector2(target.Center.X + side * standOff, target.Center.Y - 6f + bob);
+                }
+                else
+                {
+                    goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+                }
             }
         }
         else
@@ -178,15 +249,50 @@ public class ConvertedMinion : ModNPC
 
         NPC.frameCounter += 0.18;
 
-        if (target != null && ConversionRules.ReadyToStrike(AttackCooldown) && InReach(target))
+        if (target != null && ConversionRules.ReadyToStrike(AttackCooldown))
         {
-            if (Main.netMode != NetmodeID.MultiplayerClient)
+            if (Ranged != RangedStyle.None)
             {
-                int direction = target.Center.X >= NPC.Center.X ? 1 : -1;
-                NPC.StrikeOtherNPC(target, NPC.damage, 2.5f, direction, false, false);
+                if (Collision.CanHitLine(NPC.position, NPC.width, NPC.height, target.position, target.width, target.height))
+                {
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                        FireShot(target);
+                    AttackCooldown = ConversionRules.AttackCooldownTicks;
+                }
             }
-            AttackCooldown = ConversionRules.AttackCooldownTicks;
+            else if (InReach(target))
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    int direction = target.Center.X >= NPC.Center.X ? 1 : -1;
+                    NPC.StrikeOtherNPC(target, NPC.damage, 2.5f, direction, false, false);
+                }
+                AttackCooldown = ConversionRules.AttackCooldownTicks;
+            }
         }
+    }
+
+    void FireShot(NPC target)
+    {
+        Vector2 center = NPC.Center;
+        Vec2 aim = ConversionRules.AimVelocity(
+            new Vec2(center.X, center.Y),
+            new Vec2(target.Center.X, target.Center.Y),
+            ConversionRules.ProjectileSpeed);
+        Vector2 velocity = new(aim.X, aim.Y);
+        float offset = Math.Max(NPC.width, NPC.height) * 0.4f;
+        Vector2 spawn = velocity.LengthSquared() > 0f
+            ? center + Vector2.Normalize(velocity) * offset
+            : center + Vector2.UnitX * offset;
+        Projectile.NewProjectile(
+            new EntitySource_Parent(NPC),
+            spawn,
+            velocity,
+            ModContent.ProjectileType<MinionShot>(),
+            NPC.damage,
+            2.5f,
+            OwnerIndex);
+        SoundEngine.PlaySound(SoundID.Item8, center);
     }
 
     NPC FindTarget(Player owner)

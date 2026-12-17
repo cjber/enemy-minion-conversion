@@ -8,3 +8,5 @@ dist/
 *.user
 .run/
 .dotnet-home/
+.cache/
+tests/capture/EnemyMinionsCapture/Localization/

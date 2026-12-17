@@ -1,10 +1,13 @@
 using System.ComponentModel;
+using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
 namespace EnemyMinions.Common;
 
 public class MinionConfig : ModConfig
 {
+    public static MinionConfig Instance => ModContent.GetInstance<MinionConfig>();
+
     public override ConfigScope Mode => ConfigScope.ServerSide;
 
     [Range(ConversionRules.MinMaxMinions, ConversionRules.MaxMaxMinions)]
@@ -42,4 +45,7 @@ public class MinionConfig : ModConfig
 
     [DefaultValue(true)]
     public bool MinionsTakeDamage { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool KeepMinionsOnSave { get; set; } = true;
 }
