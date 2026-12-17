@@ -320,8 +320,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.immune = true;
         player.immuneNoBlink = true;
         player.immuneTime = 2;
-        foreach (CombatText text in Main.combatText) text.active = false;
-        foreach (PopupText text in Main.popupText) text.active = false;
+        // The lead shows the allies' hits, so its damage numbers stay.
+        bool lead = shotIndex >= DefaultShots;
+        if (!lead)
+        {
+            foreach (CombatText text in Main.combatText) text.active = false;
+            foreach (PopupText text in Main.popupText) text.active = false;
+        }
         // Keep the scene to the enemies staged here: no natural spawns wander in, and nothing dies.
         for (int i = 0; i < Main.maxNPCs; i++)
         {
@@ -335,7 +340,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
             }
             if (!hostiles.Contains(i))
                 npc.active = false;
-            else
+            else if (!lead)
                 npc.life = npc.lifeMax;
         }
     }
@@ -432,8 +437,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     readonly Dictionary<int, float> pinned = new();
 
-    static readonly Actor[] HallowAllies = { new(NPCID.GoblinArcher, 85f), new(NPCID.Harpy, 150f, -60f) };
-    static readonly Actor[] DuskAllies = { new(NPCID.GiantTortoise, 90f), new(NPCID.Hornet, 150f, -55f) };
+    static readonly Actor[] HallowAllies = { new(NPCID.SkeletonArcher, 85f), new(NPCID.Harpy, 150f, -60f) };
+    static readonly Actor[] DuskAllies = { new(NPCID.GoblinArcher, 85f), new(NPCID.Hornet, 150f, -55f) };
 
     bool Dusk => ShotFiles[shotIndex] == "lead-hallow-dusk.png";
 
@@ -447,7 +452,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         groundLine = 0.83f;
         clock = Dusk ? 43000.0 : 16200.0;
         pinned.Clear();
-        Frame(player, 2.6f, 235f);
+        Frame(player, 2.6f, 215f);
     }
 
     /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>
@@ -466,8 +471,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
     Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 225f) : new Actor(NPCID.Skeleton, 225f);
 
     Actor[] LeadHostiles() => Dusk
-        ? new Actor[] { new(NPCID.Derpling, 330f), new(NPCID.Derpling, 395f) }
-        : new Actor[] { new(NPCID.Mummy, 330f), new(NPCID.Mummy, 395f) };
+        ? new Actor[] { new(NPCID.Derpling, 300f), new(NPCID.Derpling, 360f) }
+        : new Actor[] { new(NPCID.Mummy, 300f), new(NPCID.Mummy, 360f) };
 
     /// <summary>Holds the staged creatures where the composition wants them, each fixed at its own spot.</summary>
     void HoldPinned()
@@ -530,7 +535,23 @@ public class EnemyMinionsCaptureSystem : ModSystem
             if (!npc.active || !InFrame(npc.Center, 12f))
                 return false;
         }
-        return true;
+        return HitLanded();
+    }
+
+    /// <summary>True while an ally's hit shows: a hostile that lost life or a damage number on screen.</summary>
+    bool HitLanded()
+    {
+        foreach (int index in hostiles)
+        {
+            if (Main.npc[index].life < Main.npc[index].lifeMax)
+                return true;
+        }
+        foreach (CombatText text in Main.combatText)
+        {
+            if (text.active && InFrame(text.position, 0f))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Holds the charmed minion that stands nearest an ally's staged spot at that spot.</summary>
