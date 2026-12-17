@@ -1,10 +1,13 @@
 using System.ComponentModel;
+using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
 namespace EnemyMinions.Common;
 
 public class MinionConfig : ModConfig
 {
+    public static MinionConfig Instance => ModContent.GetInstance<MinionConfig>();
+
     public override ConfigScope Mode => ConfigScope.ServerSide;
 
     [Range(ConversionRules.MinMaxMinions, ConversionRules.MaxMaxMinions)]

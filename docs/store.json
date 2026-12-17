@@ -1,6 +1,6 @@
 {
   "name": "Enemy Minions",
-  "summary": "Adds the Obedience Charm, which turns ordinary enemies into loyal minions that follow you and fight other enemies.",
+  "summary": "Craft Obedience Charm tiers that turn ordinary enemies into loyal minions which follow you, keep their own look, fight other enemies and save with your world.",
   "categories": ["Gameplay", "Utility"],
   "game_versions": ["1.4.4"]
 }

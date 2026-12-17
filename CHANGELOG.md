@@ -5,6 +5,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Greater and Master Obedience Charms with bonus minion slots, stat and range scaling, upgrade recipes and the Master charm's three-target charm.
+- Ranged minion behaviour for skeleton and goblin archers, hornets, imps, casters and bone throwers, with a golden charm bolt projectile; flying minions hover and flank.
+- Minions save with the world and restore on reload with their captured enemy type and stats, with a config switch to turn saving off.
+- Hand-drawn Greater and Master charm sprites, a charm bolt projectile and a plain-background icon built from the Obedience Charm sprite.
+
+### Changed
+
+- The Obedience Charm recipe now needs 10 Wood, 5 Gel and 3 Cobweb.
+- Updated README and store description for the new tiers, ranged and flying minions, saving and settings.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
