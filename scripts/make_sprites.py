@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draw the charm tier sprites and the Minion Shot bolt from hand-placed pixel maps.
 
-The basic Obedience Charm sprite is the palette and silhouette base; the two tier sprites
+The basic Obedience Charm sprite is the palette and silhouette base; the three tier sprites
 recolour it and add hand-placed wings, loop gems and crown horns at the same pixel scale.
 """
 from pathlib import Path
@@ -50,6 +50,29 @@ MASTER_PALETTE = {
     CYAN_DARK: (206, 142, 46, 255),
     (48, 30, 92, 255): (66, 14, 32, 255),
     SPARK_BLUE: (255, 226, 130, 220),
+}
+
+CELESTIAL_PALETTE = {
+    OUTLINE: OUTLINE,
+    GOLD: (196, 232, 255, 255),
+    LIGHT_GOLD: (250, 252, 255, 255),
+    DARK_GOLD: (104, 140, 196, 255),
+    SPARK: (236, 248, 255, 230),
+    (78, 52, 140, 255): (30, 22, 74, 255),
+    (132, 104, 204, 255): (70, 58, 150, 255),
+    CYAN: (110, 250, 220, 255),
+    WHITE: (255, 255, 255, 255),
+    CYAN_DARK: (40, 170, 170, 255),
+    (48, 30, 92, 255): (14, 10, 40, 255),
+    SPARK_BLUE: (170, 210, 255, 220),
+}
+
+# One pixel each for the four lunar fragments: solar, vortex, nebula and stardust.
+FRAGMENT_COLORS = {
+    "S": (255, 148, 48, 255),
+    "V": (64, 232, 176, 255),
+    "N": (250, 92, 200, 255),
+    "T": (96, 176, 255, 255),
 }
 
 
@@ -129,10 +152,19 @@ MASTER_GEM = [
     (15, 4, "J"), (16, 4, "J"),
 ]
 
+CELESTIAL_WING = MASTER_WING + [
+    (1, 12, "A"), (2, 11, "A"), (1, 11, "E"),
+    (0, 17, "A"), (1, 18, "A"), (0, 18, "E"),
+]
+
+CELESTIAL_GEM = MASTER_GEM + [
+    (14, 3, "S"), (17, 3, "V"), (15, 5, "N"), (16, 5, "T"),
+]
+
 
 def build_tier(base: Image.Image, palette: dict, wing, horns=None, gem=None) -> Image.Image:
     sprite = recolour(base, palette)
-    colours = letter_colors(palette)
+    colours = letter_colors(palette) | FRAGMENT_COLORS
     place(sprite, colours, mirror(wing))
     if horns:
         place(sprite, colours, mirror(horns))
@@ -176,8 +208,10 @@ def main() -> None:
     base = Image.open(ITEMS / "ObedienceCharm.png").convert("RGBA")
     greater = build_tier(base, GREATER_PALETTE, GREATER_WING, gem=GREATER_GEM)
     master = build_tier(base, MASTER_PALETTE, MASTER_WING, horns=MASTER_HORNS, gem=MASTER_GEM)
+    celestial = build_tier(base, CELESTIAL_PALETTE, CELESTIAL_WING, horns=MASTER_HORNS, gem=CELESTIAL_GEM)
     greater.save(ITEMS / "GreaterObedienceCharm.png")
     master.save(ITEMS / "MasterObedienceCharm.png")
+    celestial.save(ITEMS / "CelestialObedienceCharm.png")
     shot = build_shot()
     PROJECTILES.mkdir(parents=True, exist_ok=True)
     shot.save(PROJECTILES / "MinionShot.png")

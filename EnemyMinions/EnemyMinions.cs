@@ -1,5 +1,6 @@
 using System.IO;
 using EnemyMinions.Common;
+using EnemyMinions.Content.Items;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
@@ -18,7 +19,11 @@ public sealed class EnemyMinions : Mod
         if (type == PacketType.CharmFailed)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
-                ConversionSystem.ShowFailure((ConvertFailure)reader.ReadByte());
+            {
+                ConvertFailure failure = (ConvertFailure)reader.ReadByte();
+                int requiredTier = reader.ReadByte();
+                ConversionSystem.ShowFailure(new TargetChoice(-1, failure, requiredTier));
+            }
             return;
         }
         if (type == PacketType.CharmEffect || type == PacketType.DismissEffect)
@@ -36,9 +41,6 @@ public sealed class EnemyMinions : Mod
         if (Main.netMode != NetmodeID.Server)
             return;
         int playerIndex = reader.ReadByte();
-        byte tierByte = 0;
-        if (type == PacketType.Charm && reader.BaseStream.Position < reader.BaseStream.Length)
-            tierByte = reader.ReadByte();
         if (playerIndex < 0 || playerIndex >= Main.maxPlayers || playerIndex != whoAmI)
             return;
         Player player = Main.player[playerIndex];
@@ -47,8 +49,10 @@ public sealed class EnemyMinions : Mod
 
         if (type == PacketType.Charm)
         {
-            CharmTier tier = ConversionRules.NormalizeTier(tierByte);
-            if (!ConversionSystem.TryConvertNearest(player, tier, out ConvertFailure failure))
+            // The server reads the tier from the charm the player holds, never from the packet.
+            if (player.HeldItem.ModItem is not CharmItem charm)
+                return;
+            if (ConversionSystem.ConvertWithCharm(player, charm.Tier, out TargetChoice failure) == 0)
                 ConversionSystem.SendFailure(playerIndex, failure);
         }
         else if (type == PacketType.Dismiss)

@@ -41,7 +41,7 @@ cleanup() {
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
   fi
-  exec 3>&- 2>/dev/null || true
+  exec 3>&-
   rm -f "$fifo"
 }
 trap cleanup EXIT
@@ -72,7 +72,7 @@ done
 if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; fi
 wait "$pid" 2>/dev/null || true
 trap - EXIT
-exec 3>&- 2>/dev/null || true
+exec 3>&-
 rm -f "$fifo"
 if grep -q 'ENEMY_MINIONS_TEST FAIL' "$tmllog"; then
   grep 'ENEMY_MINIONS_TEST FAIL' "$tmllog" >&2

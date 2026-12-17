@@ -44,24 +44,33 @@ public class EnemyMinionsTestSystem : ModSystem
         int basicItem = ModContent.ItemType<ObedienceCharm>();
         int greaterItem = ModContent.ItemType<GreaterObedienceCharm>();
         int masterItem = ModContent.ItemType<MasterObedienceCharm>();
+        int celestialItem = ModContent.ItemType<CelestialObedienceCharm>();
         int minionType = ModContent.NPCType<ConvertedMinion>();
         int shotType = ModContent.ProjectileType<MinionShot>();
-        Check("all three charm items are registered",
-            basicItem > 0 && greaterItem > 0 && masterItem > 0
+        Check("all four charm items are registered",
+            basicItem > 0 && greaterItem > 0 && masterItem > 0 && celestialItem > 0
             && ItemLoader.GetItem(basicItem) != null
             && ItemLoader.GetItem(greaterItem) != null
-            && ItemLoader.GetItem(masterItem) != null);
+            && ItemLoader.GetItem(masterItem) != null
+            && ItemLoader.GetItem(celestialItem) != null);
+        Check("each charm tier maps to its item",
+            CharmItem.ItemTypeFor(CharmTier.Basic) == basicItem
+            && CharmItem.ItemTypeFor(CharmTier.Greater) == greaterItem
+            && CharmItem.ItemTypeFor(CharmTier.Master) == masterItem
+            && CharmItem.ItemTypeFor(CharmTier.Celestial) == celestialItem);
         Check("Converted Minion NPC is registered", minionType > 0 && NPCLoader.GetNPC(minionType) != null);
         Check("Minion Shot projectile is registered", shotType > 0 && ProjectileLoader.GetProjectile(shotType) != null);
 
         Check("charm names are localised",
             IsLocalised("Mods.EnemyMinions.Items.ObedienceCharm.DisplayName")
             && IsLocalised("Mods.EnemyMinions.Items.GreaterObedienceCharm.DisplayName")
-            && IsLocalised("Mods.EnemyMinions.Items.MasterObedienceCharm.DisplayName"));
+            && IsLocalised("Mods.EnemyMinions.Items.MasterObedienceCharm.DisplayName")
+            && IsLocalised("Mods.EnemyMinions.Items.CelestialObedienceCharm.DisplayName"));
         Check("charm tooltips are localised",
             IsLocalised("Mods.EnemyMinions.Items.ObedienceCharm.Tooltip")
             && IsLocalised("Mods.EnemyMinions.Items.GreaterObedienceCharm.Tooltip")
-            && IsLocalised("Mods.EnemyMinions.Items.MasterObedienceCharm.Tooltip"));
+            && IsLocalised("Mods.EnemyMinions.Items.MasterObedienceCharm.Tooltip")
+            && IsLocalised("Mods.EnemyMinions.Items.CelestialObedienceCharm.Tooltip"));
         Check("Converted Minion name is localised", IsLocalised("Mods.EnemyMinions.NPCs.ConvertedMinion.DisplayName"));
         Check("recipe group name is localised", IsLocalised("Mods.EnemyMinions.RecipeGroups.EvilSouls"));
         Check("item tooltip lines are localised",
@@ -69,10 +78,17 @@ public class EnemyMinionsTestSystem : ModSystem
             && IsLocalised("Mods.EnemyMinions.Tooltips.Active")
             && IsLocalised("Mods.EnemyMinions.Tooltips.BonusGreater")
             && IsLocalised("Mods.EnemyMinions.Tooltips.BonusMaster")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.BonusCelestial")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.ReachBasic")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.ReachGreater")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.ReachMaster")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.ReachCelestial")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.ReachAll")
             && IsLocalised("Mods.EnemyMinions.Tooltips.Dismiss"));
         Check("message lines are localised",
             IsLocalised("Mods.EnemyMinions.Messages.NoTarget")
             && IsLocalised("Mods.EnemyMinions.Messages.CannotCharm")
+            && IsLocalised("Mods.EnemyMinions.Messages.TooStrong")
             && IsLocalised("Mods.EnemyMinions.Messages.MaxMinions")
             && IsLocalised("Mods.EnemyMinions.Messages.Dismissed")
             && IsLocalised("Mods.EnemyMinions.Messages.NoMinions"));
@@ -90,6 +106,17 @@ public class EnemyMinionsTestSystem : ModSystem
             "Mods.EnemyMinions.Configs.MinionConfig.MinionHealthPercent.Tooltip",
             "Mods.EnemyMinions.Configs.MinionConfig.AggroRangeTiles.Label",
             "Mods.EnemyMinions.Configs.MinionConfig.AggroRangeTiles.Tooltip",
+            "Mods.EnemyMinions.Configs.MinionConfig.RequireStrongerCharms.Label",
+            "Mods.EnemyMinions.Configs.MinionConfig.RequireStrongerCharms.Tooltip",
+            "Mods.EnemyMinions.Configs.MinionConfig.LargeEnemiesTakeMoreSlots.Label",
+            "Mods.EnemyMinions.Configs.MinionConfig.LargeEnemiesTakeMoreSlots.Tooltip",
+            "Mods.EnemyMinions.Configs.MinionConfig.ModdedEnemies.Label",
+            "Mods.EnemyMinions.Configs.MinionConfig.ModdedEnemies.Tooltip",
+            "Mods.EnemyMinions.Configs.ModdedEnemyCharm.Never.Label",
+            "Mods.EnemyMinions.Configs.ModdedEnemyCharm.Basic.Label",
+            "Mods.EnemyMinions.Configs.ModdedEnemyCharm.Greater.Label",
+            "Mods.EnemyMinions.Configs.ModdedEnemyCharm.Master.Label",
+            "Mods.EnemyMinions.Configs.ModdedEnemyCharm.Celestial.Label",
             "Mods.EnemyMinions.Configs.MinionConfig.AttackBosses.Label",
             "Mods.EnemyMinions.Configs.MinionConfig.AttackBosses.Tooltip",
             "Mods.EnemyMinions.Configs.MinionConfig.MinionsTakeDamage.Label",
@@ -120,6 +147,9 @@ public class EnemyMinionsTestSystem : ModSystem
             && config.MinionDamagePercent == DefaultDamagePercent
             && config.MinionHealthPercent == DefaultHealthPercent
             && config.AggroRangeTiles == DefaultAggroRangeTiles
+            && config.RequireStrongerCharms
+            && config.LargeEnemiesTakeMoreSlots
+            && config.ModdedEnemies == ModdedEnemyCharm.Greater
             && config.AttackBosses
             && config.MinionsTakeDamage
             && config.KeepMinionsOnSave);
@@ -129,6 +159,12 @@ public class EnemyMinionsTestSystem : ModSystem
         Check("master charm has a Mythril Anvil recipe with the evil soul group",
             HasRecipe(masterItem, TileID.MythrilAnvil, global::EnemyMinions.EnemyMinions.EvilSoulGroupId, 5,
                 (greaterItem, 1), (ItemID.HallowedBar, 12), (ItemID.CrystalShard, 8)));
+        Check("celestial charm has an Ancient Manipulator recipe",
+            HasRecipe(celestialItem, TileID.LunarCraftingStation, -1, 0,
+                (masterItem, 1), (ItemID.FragmentSolar, 4), (ItemID.FragmentVortex, 4),
+                (ItemID.FragmentNebula, 4), (ItemID.FragmentStardust, 4)));
+
+        RunRosterChecks(Check);
 
         RunBehaviourChecks(Check);
 
@@ -148,28 +184,20 @@ public class EnemyMinionsTestSystem : ModSystem
         MinionConfig config = ModContent.GetInstance<MinionConfig>();
         MinionSaveSystem saveSystem = ModContent.GetInstance<MinionSaveSystem>();
 
-        int zombie = NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + 100f), (int)player.Center.Y, NPCID.Zombie);
+        int zombie = SpawnEnemy(player, 100f, NPCID.Zombie);
         if (zombie < 0 || zombie >= Main.maxNPCs || !Main.npc[zombie].active)
         {
             check("a zombie can be spawned for the charm test", false);
             return;
         }
-        NPC zombieNpc = Main.npc[zombie];
-        var zombieSource = new EnemySnapshot(
-            zombieNpc.lifeMax,
-            zombieNpc.damage,
-            zombieNpc.defense,
-            zombieNpc.knockBackResist,
-            zombieNpc.width,
-            zombieNpc.height,
-            false,
-            RangedStyle.None);
+        EnemySnapshot zombieSource = SourceOf(Main.npc[zombie]);
         MinionStats expected = ComputeStats(zombieSource, config.MinionDamagePercent, config.MinionHealthPercent);
 
-        bool converted = ConversionSystem.TryConvertNearest(player, CharmTier.Basic, out ConvertFailure failure);
-        check("nearest ordinary enemy is charmed", converted && failure == ConvertFailure.None);
+        int converted = ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out TargetChoice failure);
+        check("nearest ordinary enemy is charmed", converted == 1 && failure.Failure == ConvertFailure.None);
         ConvertedMinion minion = FindOwnedMinion(minionType, player.whoAmI);
         check("converted enemy becomes a minion", minion != null && minion.SourceType == NPCID.Zombie && minion.OwnerName == "SmokeTester");
+        check("zombie becomes a melee brawler", minion != null && minion.Role == MinionRole.Brawler && !minion.Flying);
         check("converted minion keeps scaled stats",
             minion != null
             && minion.NPC.lifeMax == expected.MaxLife
@@ -177,7 +205,7 @@ public class EnemyMinionsTestSystem : ModSystem
             && minion.NPC.defense == expected.Defense
             && minion.NPC.width == expected.Width
             && minion.NPC.height == expected.Height);
-        check("converted minion counts towards the owner cap", ConversionSystem.CountMinions(player.whoAmI) == 1);
+        check("converted minion uses one slot", ConversionSystem.UsedSlots(player.whoAmI) == 1);
 
         if (minion != null)
         {
@@ -193,17 +221,17 @@ public class EnemyMinionsTestSystem : ModSystem
             TagCompound tag = new();
             saveSystem.SaveWorldData(tag);
             check("saving a world stores live minions", tag.ContainsKey("minions"));
-            int revived = 0;
             ConversionSystem.DismissAll(player);
-            check("dismissing removes every owned minion", ConversionSystem.CountMinions(player.whoAmI) == 0);
+            check("dismissing removes every owned minion", ConversionSystem.UsedSlots(player.whoAmI) == 0);
             saveSystem.LoadWorldData(tag);
-            revived = saveSystem.RestorePending(player);
+            int revived = saveSystem.RestorePending(player);
             ConvertedMinion restored = FindOwnedMinion(minionType, player.whoAmI);
-            check("saved minions restore with the same enemy and stats",
+            check("saved minions restore with the same enemy, role and stats",
                 revived == 1
                 && restored != null
                 && restored.SourceType == NPCID.Zombie
                 && restored.OwnerName == "SmokeTester"
+                && restored.Entry == minion.Entry
                 && restored.NPC.lifeMax == expected.MaxLife
                 && restored.NPC.damage == expected.Damage
                 && restored.NPC.defense == expected.Defense);
@@ -211,76 +239,93 @@ public class EnemyMinionsTestSystem : ModSystem
         }
 
         config.KeepMinionsOnSave = false;
-        int ignoredZombie = NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + 100f), (int)player.Center.Y, NPCID.Zombie);
-        if (ignoredZombie >= 0 && ignoredZombie < Main.maxNPCs && Main.npc[ignoredZombie].active)
+        if (Spawned(SpawnEnemy(player, 100f, NPCID.Zombie)))
         {
-            ConversionSystem.TryConvertNearest(player, CharmTier.Basic, out _);
+            ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out _);
             TagCompound offTag = new();
             saveSystem.SaveWorldData(offTag);
             check("the save setting stops world minion saving", !offTag.ContainsKey("minions"));
-            ConversionSystem.DismissAll(player);
         }
         config.KeepMinionsOnSave = true;
+        Reset(player);
 
-        int archer = NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + 100f), (int)player.Center.Y, NPCID.SkeletonArcher);
+        int archer = SpawnEnemy(player, 100f, NPCID.SkeletonArcher);
         CheckSpawned(check, archer, "skeleton archer");
-        NPC archerNpc = archer >= 0 && archer < Main.maxNPCs ? Main.npc[archer] : null;
-        var archerSource = archerNpc == null
-            ? new EnemySnapshot(45, 20, 4, 0.5f, 20, 40, false, RangedStyle.Arrow)
-            : new EnemySnapshot(
-                archerNpc.lifeMax,
-                archerNpc.damage,
-                archerNpc.defense,
-                archerNpc.knockBackResist,
-                archerNpc.width,
-                archerNpc.height,
-                ConversionSystem.IsFlyingEnemy(archerNpc),
-                ConversionSystem.RangedStyleFor(archerNpc.type));
-        bool archerConverted = ConversionSystem.TryConvertNearest(player, CharmTier.Greater, out ConvertFailure archerFailure);
+        int refused = ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out TargetChoice tooStrong);
+        check("the basic charm refuses a Hardmode enemy and names the charm it needs",
+            refused == 0 && tooStrong.Failure == ConvertFailure.TooStrong && tooStrong.RequiredTier == (int)CharmTier.Greater);
+        EnemySnapshot archerSource = Spawned(archer) ? SourceOf(Main.npc[archer]) : default;
+        int archerConverted = ConversionSystem.ConvertWithCharm(player, CharmTier.Greater, out TargetChoice archerFailure);
         ConvertedMinion archerMinion = FindOwnedMinion(minionType, player.whoAmI);
         MinionStats archerExpected = ComputeStats(
             archerSource,
             EffectiveDamagePercent(config.MinionDamagePercent, CharmTier.Greater),
             EffectiveHealthPercent(config.MinionHealthPercent, CharmTier.Greater));
-        check("greater charm boosts minion stats",
-            archerConverted
-            && archerFailure == ConvertFailure.None
+        check("greater charm charms a Hardmode enemy with boosted stats",
+            archerConverted == 1
+            && archerFailure.Failure == ConvertFailure.None
             && archerMinion != null
             && archerMinion.NPC.lifeMax == archerExpected.MaxLife
             && archerMinion.NPC.damage == archerExpected.Damage);
-        check("skeleton archer becomes a ranged minion",
+        check("skeleton archer becomes an arrow shooter",
             archerMinion != null
             && archerMinion.SourceType == NPCID.SkeletonArcher
+            && archerMinion.Role == MinionRole.Shooter
             && archerMinion.Ranged == RangedStyle.Arrow
             && !archerMinion.Flying);
-        check("ranged minion keeps its captured look type", archerMinion != null && archerMinion.SourceType == NPCID.SkeletonArcher);
-        ConversionSystem.DismissAll(player);
+        Reset(player);
 
-        int demonEye = NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + 100f), (int)player.Center.Y, NPCID.DemonEye);
-        CheckSpawned(check, demonEye, "demon eye");
-        bool flyingConverted = ConversionSystem.TryConvertNearest(player, CharmTier.Basic, out ConvertFailure flyingFailure);
-        ConvertedMinion flyingMinion = FindOwnedMinion(minionType, player.whoAmI);
-        check("flying enemy is charmed into a flying minion",
-            flyingConverted
-            && flyingFailure == ConvertFailure.None
-            && flyingMinion != null
-            && flyingMinion.SourceType == NPCID.DemonEye
-            && flyingMinion.Flying
-            && flyingMinion.Ranged == RangedStyle.None);
-        ConversionSystem.DismissAll(player);
+        config.RequireStrongerCharms = false;
+        SpawnEnemy(player, 100f, NPCID.SkeletonArcher);
+        int ungated = ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out _);
+        config.RequireStrongerCharms = true;
+        check("turning off stronger charms lets the basic charm work on Hardmode enemies", ungated == 1);
+        Reset(player);
 
-        int hornet = NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + 100f), (int)player.Center.Y, NPCID.Hornet);
-        CheckSpawned(check, hornet, "hornet");
-        bool hornetConverted = ConversionSystem.TryConvertNearest(player, CharmTier.Basic, out ConvertFailure hornetFailure);
-        ConvertedMinion hornetMinion = FindOwnedMinion(minionType, player.whoAmI);
-        check("hornet becomes a flying ranged minion",
-            hornetConverted
-            && hornetFailure == ConvertFailure.None
-            && hornetMinion != null
-            && hornetMinion.SourceType == NPCID.Hornet
-            && hornetMinion.Flying
-            && hornetMinion.Ranged == RangedStyle.Sting);
-        ConversionSystem.DismissAll(player);
+        CheckRole(check, player, minionType, NPCID.GoblinArcher, CharmTier.Basic, "goblin archer becomes an arrow shooter",
+            m => m.Role == MinionRole.Shooter && m.Ranged == RangedStyle.Arrow && !m.Flying);
+        CheckRole(check, player, minionType, NPCID.DemonEye, CharmTier.Basic, "demon eye becomes a flyer",
+            m => m.Role == MinionRole.Flyer && m.Flying && m.Ranged == RangedStyle.None);
+        CheckRole(check, player, minionType, NPCID.Hornet, CharmTier.Basic, "hornet becomes a flying stinger shooter",
+            m => m.Role == MinionRole.Shooter && m.Flying && m.Ranged == RangedStyle.Sting);
+        CheckRole(check, player, minionType, NPCID.BlueSlime, CharmTier.Basic, "blue slime becomes a hopper",
+            m => m.Role == MinionRole.Hopper && !m.Flying);
+        CheckRole(check, player, minionType, NPCID.GoblinWarrior, CharmTier.Basic, "goblin warrior becomes a guard",
+            m => m.Role == MinionRole.Guard && m.NPC.knockBackResist == 0f);
+
+        SpawnEnemy(player, 100f, NPCID.Mimic);
+        ConversionSystem.ConvertWithCharm(player, CharmTier.Greater, out _);
+        check("a mimic takes two minion slots", ConversionSystem.UsedSlots(player.whoAmI) == 2);
+        Reset(player);
+        config.LargeEnemiesTakeMoreSlots = false;
+        SpawnEnemy(player, 100f, NPCID.Mimic);
+        ConversionSystem.ConvertWithCharm(player, CharmTier.Greater, out _);
+        config.LargeEnemiesTakeMoreSlots = true;
+        check("turning off large enemy slots makes a mimic take one slot", ConversionSystem.UsedSlots(player.whoAmI) == 1);
+        Reset(player);
+
+        int worm = SpawnEnemy(player, 100f, NPCID.GiantWormHead);
+        if (Spawned(worm))
+        {
+            check("worm enemies are not on the roster", !MinionRoster.TryGetEntry(Main.npc[worm], config, out _));
+            int wormConverted = ConversionSystem.ConvertWithCharm(player, CharmTier.Celestial, out TargetChoice wormFailure);
+            check("charming a worm fails with cannot charm", wormConverted == 0 && wormFailure.Failure == ConvertFailure.NotOnRoster);
+        }
+        else
+        {
+            CheckSpawned(check, worm, "giant worm");
+        }
+        Reset(player);
+
+        SpawnEnemy(player, 100f, NPCID.SolarSolenian);
+        int lunarRefused = ConversionSystem.ConvertWithCharm(player, CharmTier.Master, out TargetChoice lunarFailure);
+        check("the master charm refuses Lunar Event enemies",
+            lunarRefused == 0 && lunarFailure.Failure == ConvertFailure.TooStrong && lunarFailure.RequiredTier == (int)CharmTier.Celestial);
+        int lunarConverted = ConversionSystem.ConvertWithCharm(player, CharmTier.Celestial, out _);
+        ConvertedMinion lunar = FindOwnedMinion(minionType, player.whoAmI);
+        check("the celestial charm charms a selenian into a guard",
+            lunarConverted == 1 && lunar != null && lunar.SourceType == NPCID.SolarSolenian && lunar.Role == MinionRole.Guard);
+        Reset(player);
 
         int[] pack =
         {
@@ -290,9 +335,9 @@ public class EnemyMinionsTestSystem : ModSystem
         };
         bool packSpawned = true;
         foreach (int index in pack)
-            packSpawned &= index >= 0 && index < Main.maxNPCs && Main.npc[index].active;
+            packSpawned &= Spawned(index);
         check("three enemies can be spawned for the master charm test", packSpawned);
-        int packConverted = ConversionSystem.ConvertWithCharm(player, CharmTier.Master, out ConvertFailure masterFailure);
+        int packConverted = ConversionSystem.ConvertWithCharm(player, CharmTier.Master, out TargetChoice masterFailure);
         ConvertedMinion masterMinion = FindOwnedMinion(minionType, player.whoAmI);
         MinionStats masterExpected = ComputeStats(
             zombieSource,
@@ -300,8 +345,8 @@ public class EnemyMinionsTestSystem : ModSystem
             EffectiveHealthPercent(config.MinionHealthPercent, CharmTier.Master));
         check("master charm converts up to three enemies at once",
             packConverted == 3
-            && masterFailure == ConvertFailure.None
-            && ConversionSystem.CountMinions(player.whoAmI) == 3);
+            && masterFailure.Failure == ConvertFailure.None
+            && ConversionSystem.UsedSlots(player.whoAmI) == 3);
         check("master charm uses its stat bonus",
             masterMinion != null
             && masterMinion.NPC.lifeMax == masterExpected.MaxLife
@@ -309,7 +354,62 @@ public class EnemyMinionsTestSystem : ModSystem
         check("master charm range and slots match the rules",
             EffectiveMaxMinions(config.MaxMinions, CharmTier.Master) == DefaultMaxMinions + MasterSlotBonus
             && Math.Abs(EffectiveRangePixels(config.ConversionRangeTiles, CharmTier.Master) - RangePixels(config.ConversionRangeTiles) * 1.5f) < 0.01f);
+        Reset(player);
+    }
+
+    /// <summary>
+    /// Every roster key must be a real vanilla enemy that is not a boss or a worm segment, so a
+    /// typo or a game update that renumbers an ID shows up here rather than in play.
+    /// </summary>
+    static void RunRosterChecks(Action<string, bool> check)
+    {
+        string bad = "";
+        foreach (var (type, entry) in MinionRoster.Entries)
+        {
+            bool ok = type > 0
+                && type < NPCID.Count
+                && ContentSamples.NpcsByNetId.TryGetValue(type, out NPC sample)
+                && !sample.boss
+                && !sample.friendly
+                && !sample.townNPC
+                && sample.aiStyle != NPCAIStyleID.Worm
+                && entry == SanitizeEntry(entry);
+            if (!ok)
+                bad += $" {type}";
+        }
+        check($"every roster enemy is a real non-boss, non-worm vanilla enemy{(bad.Length > 0 ? ":" + bad : "")}", bad.Length == 0);
+        int[] ranks = new int[4];
+        foreach (RosterEntry entry in MinionRoster.Entries.Values)
+            ranks[(int)entry.Rank]++;
+        check("the roster covers every stage of the game", ranks[0] > 0 && ranks[1] > 0 && ranks[2] > 0 && ranks[3] > 0);
+    }
+
+    static void CheckRole(Action<string, bool> check, Player player, int minionType, int type, CharmTier tier, string name, Func<ConvertedMinion, bool> expect)
+    {
+        int index = SpawnEnemy(player, 100f, type);
+        int converted = Spawned(index) ? ConversionSystem.ConvertWithCharm(player, tier, out _) : 0;
+        ConvertedMinion minion = FindOwnedMinion(minionType, player.whoAmI);
+        check(name, converted == 1 && minion != null && minion.SourceType == type && expect(minion));
+        Reset(player);
+    }
+
+    static EnemySnapshot SourceOf(NPC npc)
+    {
+        MinionRoster.TryGet(npc.type, out RosterEntry entry);
+        return new EnemySnapshot(npc.lifeMax, npc.damage, npc.defense, npc.knockBackResist, npc.width, npc.height, entry);
+    }
+
+    static bool Spawned(int index) => index >= 0 && index < Main.maxNPCs && Main.npc[index].active;
+
+    /// <summary>
+    /// Dismisses the tester's minions and removes every leftover enemy so the next check picks
+    /// only the enemy it spawns.
+    /// </summary>
+    static void Reset(Player player)
+    {
         ConversionSystem.DismissAll(player);
+        foreach (NPC npc in Main.npc)
+            npc.active = false;
     }
 
     static int SpawnEnemy(Player player, float dx, int type)
