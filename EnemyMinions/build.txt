@@ -1,4 +1,4 @@
 author = cjber
-version = 1.1.0
+version = 1.2.0
 displayName = Enemy Minions
 homepage = https://github.com/cjber/enemy-minion-conversion
