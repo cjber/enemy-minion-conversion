@@ -437,8 +437,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     readonly Dictionary<int, float> pinned = new();
 
-    static readonly Actor[] HallowAllies = { new(NPCID.SkeletonArcher, 85f), new(NPCID.Harpy, 150f, -60f) };
-    static readonly Actor[] DuskAllies = { new(NPCID.GoblinArcher, 85f), new(NPCID.Hornet, 150f, -55f) };
+    static readonly Actor[] HallowAllies = { new(NPCID.SkeletonArcher, 70f), new(NPCID.Harpy, 125f, -50f) };
+    static readonly Actor[] DuskAllies = { new(NPCID.GoblinArcher, 70f), new(NPCID.Hornet, 125f, -45f) };
 
     bool Dusk => ShotFiles[shotIndex] == "lead-hallow-dusk.png";
 
@@ -449,10 +449,10 @@ public class EnemyMinionsCaptureSystem : ModSystem
         for (int i = 0; i < Player.MaxBuffs; i++) player.DelBuff(0);
         ConvertSite(BiomeConversionID.Hallow);
         hallowed = true;
-        groundLine = 0.83f;
+        groundLine = 0.86f;
         clock = Dusk ? 43000.0 : 16200.0;
         pinned.Clear();
-        Frame(player, 2.6f, 215f);
+        Frame(player, 3.4f, 170f);
     }
 
     /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>
@@ -468,11 +468,11 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     Actor[] LeadAllies() => Dusk ? DuskAllies : HallowAllies;
 
-    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 225f) : new Actor(NPCID.Skeleton, 225f);
+    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 180f) : new Actor(NPCID.Skeleton, 180f);
 
     Actor[] LeadHostiles() => Dusk
-        ? new Actor[] { new(NPCID.Derpling, 300f), new(NPCID.Derpling, 360f) }
-        : new Actor[] { new(NPCID.Mummy, 300f), new(NPCID.Mummy, 360f) };
+        ? new Actor[] { new(NPCID.Derpling, 240f), new(NPCID.Derpling, 295f) }
+        : new Actor[] { new(NPCID.Mummy, 240f), new(NPCID.Mummy, 295f) };
 
     /// <summary>Holds the staged creatures where the composition wants them, each fixed at its own spot.</summary>
     void HoldPinned()
