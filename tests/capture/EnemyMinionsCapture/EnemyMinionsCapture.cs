@@ -37,9 +37,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
         "celestial-squad.png",
         "charm-tiers.png",
         "too-strong.png",
-        "lead-dungeon.png",
-        "lead-jungle.png",
-        "lead-bloodmoon.png",
+        "lead-hallow.png",
+        "lead-hallow-dusk.png",
     };
 
     // Shots taken by default; the lead candidates only run when CAPTURE_ONLY names them.
@@ -55,11 +54,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
     int shotIndex = -1;
     int savedCount;
     readonly List<int> order = new();
-    int siteX;
-    int siteFloor;
-    bool chamber;
-    bool night;
-    bool bloodMoon;
+    bool hallowed;
+    double clock = 16200.0;
     float groundLine = GroundLine;
     int turnTick = -1;
     bool turned;
@@ -234,11 +230,12 @@ public class EnemyMinionsCaptureSystem : ModSystem
         target = null;
         hostiles.Clear();
         Main.hideUI = index < 4 || index >= DefaultShots;
-        siteX = baseX;
-        siteFloor = groundY;
-        chamber = false;
-        night = false;
-        bloodMoon = false;
+        if (hallowed)
+        {
+            ConvertSite(BiomeConversionID.Purity);
+            hallowed = false;
+        }
+        clock = 16200.0;
         groundLine = GroundLine;
         turnTick = -1;
         turned = false;
@@ -291,7 +288,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
                 Frame(player, 3f, 90f);
                 break;
             default:
-                StageLead(player, index);
+                StageLead(player);
                 break;
         }
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -301,18 +298,18 @@ public class EnemyMinionsCaptureSystem : ModSystem
     void Frame(Player player, float shotZoom, float focusOffsetX)
     {
         zoom = shotZoom;
-        player.position = new Vector2(siteX * 16f + 8f - player.width / 2f, siteFloor * 16f - player.height);
+        player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
-        cameraFocus = new Vector2(player.Center.X + focusOffsetX, siteFloor * 16f - (groundLine - 0.5f) * Main.screenHeight / zoom);
+        cameraFocus = new Vector2(player.Center.X + focusOffsetX, groundY * 16f - (groundLine - 0.5f) * Main.screenHeight / zoom);
     }
 
     void Ambient(Player player)
     {
-        Main.dayTime = !night;
+        Main.dayTime = true;
         Main.dayRate = 0.0;
-        Main.time = 16200.0;
-        Main.bloodMoon = bloodMoon;
+        Main.time = clock;
+        Main.bloodMoon = false;
         Main.eclipse = false;
         Main.pumpkinMoon = false;
         Main.snowMoon = false;
@@ -426,99 +423,132 @@ public class EnemyMinionsCaptureSystem : ModSystem
         Convert(player, 0, 0, showFailure: true);
     }
 
-    // Lead candidates: one clear moment of an enemy being turned. The player and two charmed allies stand
-    // on the left facing hostile enemies on the right, and the frame is taken a few ticks after a third
-    // enemy is charmed so its charm burst is still bright. Each candidate builds its own small stage.
+    // Lead candidates: one clear moment of an enemy being turned, on a Hallow meadow. The player stands on
+    // the left, two charmed allies hold their ground between the player and the hostile enemies on the right,
+    // and the frame is taken a few ticks after the next enemy is charmed so its charm burst is still bright.
+    // The creatures are held at fixed spots (real NPCs, real states) so that none overlaps another.
 
     readonly record struct Actor(int Type, float Dx, float Dy = float.NaN);
 
-    static readonly Actor[] DungeonAllies = { new(NPCID.DarkCaster, -100f), new(NPCID.BoneThrowingSkeleton, -50f) };
-    static readonly Actor[] JungleAllies = { new(NPCID.Hornet, -95f, -70f), new(NPCID.GiantTortoise, -55f) };
-    static readonly Actor[] BloodMoonAllies = { new(NPCID.Zombie, -100f), new(NPCID.BaldZombie, -55f) };
+    readonly Dictionary<int, float> pinned = new();
 
-    void StageLead(Player player, int index)
+    static readonly Actor[] HallowAllies = { new(NPCID.Unicorn, 85f), new(NPCID.Pixie, 150f, -50f) };
+    static readonly Actor[] DuskAllies = { new(NPCID.GiantTortoise, 90f), new(NPCID.Hornet, 150f, -55f) };
+
+    bool Dusk => ShotFiles[shotIndex] == "lead-hallow-dusk.png";
+
+    void StageLead(Player player)
     {
         Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
         player.inventory[0].SetDefaults(masterCharm);
         for (int i = 0; i < Player.MaxBuffs; i++) player.DelBuff(0);
-        player.AddBuff(BuffID.Shine, 60 * 60 * 30);
-        switch (ShotFiles[index])
+        ConvertSite(BiomeConversionID.Hallow);
+        hallowed = true;
+        groundLine = 0.83f;
+        clock = Dusk ? 43000.0 : 16200.0;
+        pinned.Clear();
+        Frame(player, 2.6f, 235f);
+    }
+
+    /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>
+    void ConvertSite(int conversion)
+    {
+        for (int x = baseX - 50; x <= baseX + 50; x += 6)
         {
-            case "lead-dungeon.png":
-                BuildDungeon(baseX - 45, groundY + 48);
-                Frame(player, 3.8f, 100f);
-                break;
-            case "lead-jungle.png":
-                BuildJungle(baseX + 45, groundY + 48);
-                Frame(player, 3.8f, 100f);
-                break;
-            default:
-                BuildBloodMoonNight();
-                Frame(player, 3.8f, 100f);
-                break;
+            for (int y = groundY - 24; y <= groundY + 12; y += 6)
+                WorldGen.Convert(x, y, conversion, 4);
+        }
+        WorldGen.RangeFrame(baseX - 56, groundY - 30, baseX + 56, groundY + 18);
+    }
+
+    Actor[] LeadAllies() => Dusk ? DuskAllies : HallowAllies;
+
+    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 225f) : new Actor(NPCID.Zombie, 225f);
+
+    Actor[] LeadHostiles() => Dusk
+        ? new Actor[] { new(NPCID.Derpling, 330f), new(NPCID.Derpling, 395f) }
+        : new Actor[] { new(NPCID.Mummy, 330f), new(NPCID.Mummy, 395f) };
+
+    /// <summary>Holds the staged creatures where the composition wants them, each fixed at its own spot.</summary>
+    void HoldPinned()
+    {
+        foreach ((int index, float x) in pinned)
+        {
+            NPC npc = Main.npc[index];
+            if (!npc.active)
+                continue;
+            npc.position.X = x - npc.width / 2f;
+            npc.velocity.X = 0f;
         }
     }
 
-    Actor[] LeadAllies() => ShotFiles[shotIndex] switch
-    {
-        "lead-dungeon.png" => DungeonAllies,
-        "lead-jungle.png" => JungleAllies,
-        _ => BloodMoonAllies,
-    };
-
-    Actor LeadTurning() => ShotFiles[shotIndex] switch
-    {
-        "lead-dungeon.png" => new Actor(NPCID.BlueArmoredBones, 60f),
-        "lead-jungle.png" => new Actor(NPCID.Lihzahrd, 60f),
-        _ => new Actor(NPCID.BloodZombie, 60f),
-    };
-
-    Actor[] LeadHostiles() => ShotFiles[shotIndex] switch
-    {
-        "lead-dungeon.png" => new Actor[] { new(NPCID.AngryBones, 190f), new(NPCID.AngryBonesBig, 245f) },
-        "lead-jungle.png" => new Actor[] { new(NPCID.Derpling, 190f), new(NPCID.Derpling, 245f) },
-        _ => new Actor[] { new(NPCID.Zombie, 190f), new(NPCID.EyeballFlyingFish, 235f, -45f) },
-    };
-
     bool LeadMoment(Player player)
     {
+        HoldPinned();
         if (timer < 5)
             return false;
         if (timer == 5)
         {
             foreach (Actor ally in LeadAllies())
-                SpawnEnemy(player, ally.Dx, ally.Type, ally.Dy);
+                Spawn(player, ally.Dx, ally.Type, ally.Dy);
             Convert(player, 2, LeadAllies().Length);
             return false;
         }
         if (!turned)
         {
-            if (timer < 45 || !MinionsPlaced(2))
+            if (timer < 45 || !MinionsPlaced(LeadAllies().Length))
                 return false;
             turned = true;
             turnTick = timer;
+            foreach (Actor ally in LeadAllies())
+                PinMinion(player, ally);
             Actor turning = LeadTurning();
-            SpawnEnemy(player, turning.Dx, turning.Type, turning.Dy);
+            Spawn(player, turning.Dx, turning.Type, turning.Dy);
             Convert(player, 2, 1);
+            PinMinion(player, turning);
             foreach (Actor hostile in LeadHostiles())
             {
                 NPC npc = SpawnHostile(player, hostile.Dx, hostile.Type, hostile.Dy);
                 npc.direction = npc.spriteDirection = -1;
+                pinned[npc.whoAmI] = player.Center.X + hostile.Dx;
             }
+            player.direction = 1;
             Item charm = player.HeldItem;
             player.itemAnimation = player.itemAnimationMax = Math.Max(charm.useAnimation, 20);
             player.itemTime = player.itemTimeMax = Math.Max(charm.useTime, 20);
             return false;
         }
+        player.direction = 1;
         if (timer < turnTick + 7 || !MinionsPlaced(LeadAllies().Length + 1))
             return false;
         foreach (int index in hostiles)
         {
             NPC npc = Main.npc[index];
-            if (!npc.active || !InFrame(npc.Center, 12f) || (!npc.noGravity && npc.velocity.Y != 0f))
+            if (!npc.active || !InFrame(npc.Center, 12f))
                 return false;
         }
         return true;
+    }
+
+    /// <summary>Holds the charmed minion that stands nearest an ally's staged spot at that spot.</summary>
+    void PinMinion(Player player, Actor ally)
+    {
+        float wanted = player.Center.X + ally.Dx;
+        int best = -1;
+        float distance = float.MaxValue;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != minionType || pinned.ContainsKey(npc.whoAmI))
+                continue;
+            float d = Math.Abs(npc.Center.X - wanted);
+            if (d < distance)
+            {
+                distance = d;
+                best = npc.whoAmI;
+            }
+        }
+        if (best >= 0)
+            pinned[best] = wanted;
     }
 
     NPC SpawnHostile(Player player, float dx, int type, float dy)
@@ -528,79 +558,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
         NPC npc = Main.npc[index];
         npc.lifeMax = npc.life = 2000;
         return npc;
-    }
-
-    /// <summary>A hollowed room in solid ground: wide enough that the frame never shows its end.</summary>
-    void BuildChamber(int centerX, int floor, ushort tile, ushort floorTile, ushort ceilingTile, ushort wall)
-    {
-        const int half = 38;
-        const int height = 17;
-        const int pad = 4;
-        siteX = centerX;
-        siteFloor = floor;
-        chamber = true;
-        groundLine = 0.9f;
-        for (int x = centerX - half - pad; x <= centerX + half + pad; x++)
-        {
-            for (int y = floor - height - pad; y <= floor + pad; y++)
-            {
-                Tile t = Main.tile[x, y];
-                t.ClearEverything();
-                t.HasTile = true;
-                t.TileType = y == floor ? floorTile : y == floor - height - 1 ? ceilingTile : tile;
-                t.WallType = wall;
-                bool inside = Math.Abs(x - centerX) <= half && y >= floor - height && y < floor;
-                if (inside)
-                    t.HasTile = false;
-            }
-        }
-        for (int x = centerX - half - pad; x <= centerX + half + pad; x++)
-        {
-            for (int y = floor - height - pad; y <= floor + pad; y++)
-                WorldGen.SquareTileFrame(x, y, false);
-        }
-    }
-
-    void PlaceWallTorches(int centerX, int floor, int style)
-    {
-        for (int x = centerX - 34, n = 0; x <= centerX + 34; x += 3, n++)
-            WorldGen.PlaceTile(x, floor - (n % 3 == 0 ? 5 : n % 3 == 1 ? 8 : 12), TileID.Torches, true, true, -1, style);
-    }
-
-    void BuildDungeon(int centerX, int floor)
-    {
-        BuildChamber(centerX, floor, TileID.BlueDungeonBrick, TileID.BlueDungeonBrick, TileID.BlueDungeonBrick, WallID.BlueDungeonUnsafe);
-        PlaceWallTorches(centerX, floor, 0);
-    }
-
-    void BuildJungle(int centerX, int floor)
-    {
-        BuildChamber(centerX, floor, TileID.Mud, TileID.JungleGrass, TileID.JungleGrass, WallID.JungleUnsafe);
-        PlaceWallTorches(centerX, floor, 0);
-        for (int x = centerX - 36; x <= centerX + 36; x += 3)
-        {
-            if (WorldGen.genRand.Next(3) == 0)
-                continue;
-            int length = WorldGen.genRand.Next(2, 7);
-            for (int dy = 0; dy < length; dy++)
-            {
-                Tile t = Main.tile[x, floor - 17 + dy];
-                t.HasTile = true;
-                t.TileType = TileID.JungleVines;
-            }
-            WorldGen.SquareTileFrame(x, floor - 17, false);
-        }
-        for (int x = centerX - 36; x <= centerX + 36; x += 2)
-            WorldGen.PlaceTile(x, floor - 1, TileID.JunglePlants, true, false, -1, WorldGen.genRand.Next(8));
-    }
-
-    void BuildBloodMoonNight()
-    {
-        night = true;
-        bloodMoon = true;
-        WorldGen.PlaceObject(baseX - 8, SurfaceY(baseX - 8) - 1, TileID.Campfire, true, 0);
-        foreach (int dx in new[] { -16, 4, 8, 15, 22, 28 })
-            WorldGen.PlaceTile(baseX + dx, SurfaceY(baseX + dx) - 1, TileID.Torches, true, true, -1, 0);
     }
 
     int Convert(Player player, int tier, int expected, bool showFailure = false)
@@ -678,13 +635,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     int SurfaceY(int x)
     {
-        for (int y = chamber ? siteFloor - 6 : siteFloor - 40; y < siteFloor + 40; y++)
+        for (int y = groundY - 40; y < groundY + 40; y++)
         {
             Tile tile = Main.tile[x, y];
             if (tile.HasTile && Main.tileSolid[tile.TileType])
                 return y;
         }
-        return siteFloor;
+        return groundY;
     }
 
     int Spawn(Player player, float dx, int type, float dy)
