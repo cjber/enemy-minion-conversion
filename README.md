@@ -63,7 +63,7 @@ The Lunatic Cultist drops the Ancient Manipulator, so you can craft the Celestia
 
 Around 240 vanilla enemies are on the roster:
 
-- **Pre-Hardmode (89):** zombies and skeletons of every variant, goblins, slimes, demon eyes, bats, hornets, harpies, fire imps, dark casters, demons and more.
+- **Pre-Hardmode (88):** zombies and skeletons of every variant, goblins, slimes, demon eyes, bats, hornets, harpies, fire imps, dark casters, demons and more.
 - **Hardmode (78):** mummies, wraiths, pixies, unicorns, armored skeletons, mimics, tortoises, pirates, corruptors, ichor stickers, ice elementals, desert djinns and more.
 - **Post-Plantera (55):** the dungeon's armored bones, casters, snipers and commandos, Lihzahrds, Pumpkin and Frost Moon enemies, and Martian Madness soldiers.
 - **Lunar Events (17):** the soldiers of the four pillars, such as Selenians, Storm Divers, Predictors and Stargazers.

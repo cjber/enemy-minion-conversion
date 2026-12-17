@@ -71,7 +71,7 @@ public static class MinionRoster
             NPCID.LacBeetle, NPCID.FaceMonster, NPCID.SporeSkeleton, NPCID.Crawdad);
         Guards(early, NPCID.GoblinWarrior, NPCID.GraniteGolem);
         Hoppers(early,
-            NPCID.BlueSlime, NPCID.IceSlime, NPCID.SandSlime, NPCID.JungleSlime, NPCID.SpikedJungleSlime,
+            NPCID.BlueSlime, NPCID.IceSlime, NPCID.SandSlime, NPCID.SpikedJungleSlime,
             NPCID.SpikedIceSlime, NPCID.LavaSlime, NPCID.MotherSlime, NPCID.DungeonSlime, NPCID.UmbrellaSlime);
         Flyers(early,
             NPCID.DemonEye, NPCID.CataractEye, NPCID.SleepyEye, NPCID.DialatedEye, NPCID.GreenEye, NPCID.PurpleEye,
