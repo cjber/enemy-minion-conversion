@@ -1,0 +1,126 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "92bbb22b261799c79e9b5e288fe27d87bf4fe4f7bb3233054d6049e8cc1f3db8",
+  "source_commit": "f10a4bc59e800b876ad446570d77e218eddbd7f7",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "local",
+    "finished_at": "2026-12-17T20:22:22Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-17T20:22:34Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Every README feature has a shot: charming, ranged and flying minions, tiers, lunar enemies and the too-strong message."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/celestial-squad.png",
+      "kind": "capture",
+      "sha256": "280d4c6c5e45f0300f93e045ebe6b17c857208eed77c136c083df1b668ce15ff",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Solar, nebula and vortex minions are large, bright and easy to tell apart; no cursor or UI."
+    },
+    {
+      "path": "docs/screenshots/charm-tiers.png",
+      "kind": "capture",
+      "sha256": "c9a79b5ed77dbf54d7ab8df231117c624489bc196c7385590b6efbb8986eb2fd",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Inventory is open on purpose: the charm tiers sit in the bottom row and the Master tooltip is fully readable."
+    },
+    {
+      "path": "docs/screenshots/charmed-patrol.png",
+      "kind": "capture",
+      "sha256": "c6998a28fc55ae72b50e1e922807a838e6df3fc13e4b90379b37030065d1a280",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Player leads charmed zombie, demon eye and goblin archer through a wooded daytime scene; charm sparkles clear; no cursor or UI."
+    },
+    {
+      "path": "docs/screenshots/master-charm.png",
+      "kind": "capture",
+      "sha256": "38aaffcdfca6bbc9a4f4f41b6e5ba0ae8276aab60a852914609f8fe745a6b0d4",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Three charmed minions around the player, all clear and on the ground or flying; no cursor or UI."
+    },
+    {
+      "path": "docs/screenshots/ranged-flyers.png",
+      "kind": "capture",
+      "sha256": "5ad3115a3f1fc315485bf44cea24f1cd6c11dde2a20d325131dfe75ea2144549",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Charmed hornet and ranged skeleton stand out against the trees with charm sparkles; enemy to the right; no cursor or UI."
+    },
+    {
+      "path": "docs/screenshots/too-strong.png",
+      "kind": "capture",
+      "sha256": "fee2fe8b41e3b429f62107ed9a082aae20bddb5837fe628eb56e3eecfde1f4be",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The refusal message is readable and complete beside the mummy it refers to; hotbar belongs to the held charm."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "91ffa4e3d03444743ff5134567863b9d936d3279c11412bbe9cd474d69d706c0",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "One charm pendant, pixel art on a plain background, readable at 64 px."
+    }
+  ]
+}

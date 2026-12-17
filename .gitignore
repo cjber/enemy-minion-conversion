@@ -10,3 +10,5 @@ dist/
 .dotnet-home/
 .cache/
 tests/capture/EnemyMinionsCapture/Localization/
+
+__pycache__/

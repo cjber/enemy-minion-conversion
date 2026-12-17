@@ -1,15 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
-using Terraria.GameInput;
+using Terraria.Graphics;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
-using Terraria.ModLoader.Config;
 using Terraria.UI;
 
 namespace EnemyMinionsCapture;
@@ -19,9 +19,10 @@ public class EnemyMinionsCaptureMod : Mod
 }
 
 /// <summary>
-/// Test-only client screenshot helper for scripts/capture.sh. It stages fixed scenes in a fresh
-/// generated world with real silver armour, inventory and enemies, lets the mod's own conversion
-/// and minion AI run, and saves the game backbuffer as PNGs. Never packaged with the mod.
+/// Test-only client screenshot helper for scripts/capture.sh. It stages fixed scenes on a wooded
+/// stretch of a fresh generated world with real armour, a believable inventory and real enemies,
+/// lets the mod's own conversion and minion AI run, and saves the game backbuffer as PNGs.
+/// Never packaged with the mod.
 /// </summary>
 public class EnemyMinionsCaptureSystem : ModSystem
 {
@@ -32,34 +33,36 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         "charmed-patrol.png",
         "ranged-flyers.png",
-        "charm-tiers.png",
         "master-charm.png",
         "celestial-squad.png",
+        "charm-tiers.png",
         "too-strong.png",
-        "config.png",
     };
+
+    // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
+    const float GroundLine = 0.86f;
+    const int ShotTimeout = 3600;
 
     bool active;
     bool done;
     string captureDir = "";
     int shotIndex = -1;
     int savedCount;
-    int phase;
     int timer;
     bool waitingForSave;
-    string pendingFile = "";
-    int drawTimer;
+    readonly List<string> unclear = new();
     int baseX;
     int groundY;
     Vector2 cameraFocus;
-    bool hasCameraFocus;
+    float zoom = 3f;
+    NPC target;
+    readonly List<int> hostiles = new();
     int minionType;
     int shotType;
     int basicCharm;
     int greaterCharm;
     int masterCharm;
     int celestialCharm;
-    int targetLifeBefore;
 
     public override void Load()
     {
@@ -90,13 +93,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         if (File.Exists(path))
             return;
         Directory.CreateDirectory(players);
-        Player player = new();
-        player.name = CapturePlayerName;
-        player.difficulty = 0;
-        player.statLifeMax = 120;
-        player.statLife = 120;
-        player.statManaMax = 20;
-        player.statMana = 20;
+        var player = new Player { name = CapturePlayerName, difficulty = 0, statLifeMax = 400, statLife = 400, statManaMax = 200, statMana = 200 };
         PlayerFileData.CreateAndSave(player);
         Mod.Logger.Info($"{Prefix} created capture player");
     }
@@ -105,689 +102,405 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         if (!active || Main.dedServ)
             return;
-        done = false;
-        savedCount = 0;
-        shotIndex = -1;
-        phase = 0;
-        timer = 0;
-        waitingForSave = false;
-        hasCameraFocus = false;
-    }
-
-    public override void ModifyScreenPosition()
-    {
-        if (!active || done || Main.dedServ || Main.gameMenu || !hasCameraFocus)
-            return;
-        Main.screenPosition = cameraFocus - new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
-    }
-
-    public override void PostUpdateEverything()
-    {
-        if (!active || done || Main.dedServ || Main.gameMenu)
-            return;
-        Player player = Main.LocalPlayer;
-        if (player == null || !player.active)
-            return;
-        if (shotIndex < 0)
-        {
-            if (savedCount >= ShotFiles.Length)
-                return;
-            StartShot(savedCount);
-            return;
-        }
-        player.statLife = player.statLifeMax;
-        player.statMana = player.statManaMax;
-        player.immune = true;
-        player.immuneTime = 60;
-        ApplyAmbientState();
-        timer++;
-        switch (shotIndex)
-        {
-            case 0:
-                UpdateLeadShot();
-                break;
-            case 1:
-                UpdateRangedShot();
-                break;
-            case 2:
-                UpdateTierShot();
-                break;
-            case 3:
-                UpdateMasterShot();
-                break;
-            case 4:
-                UpdateCelestialShot();
-                break;
-            case 5:
-                UpdateTooStrongShot();
-                break;
-            default:
-                UpdateConfigShot();
-                break;
-        }
-    }
-
-    void StartShot(int index)
-    {
-        shotIndex = index;
-        phase = 0;
-        timer = 0;
-        waitingForSave = false;
-        Main.playerInventory = false;
-        Main.HoverItem = new Item();
-        Main.hoverItemName = "";
-        Main.mouseText = false;
-        Main.mouseX = 5;
-        Main.mouseY = Main.screenHeight - 5;
-        PlayerInput.MouseX = Main.mouseX;
-        PlayerInput.MouseY = Main.mouseY;
-        ClearClutter();
-        Player player = Main.LocalPlayer;
-        ResetPlayer(player);
         Mod mod = ModLoader.GetMod("EnemyMinions");
-        if (mod == null)
-        {
-            Fail("EnemyMinions mod not loaded");
-            return;
-        }
         minionType = mod.Find<ModNPC>("ConvertedMinion").Type;
         shotType = mod.Find<ModProjectile>("MinionShot").Type;
         basicCharm = mod.Find<ModItem>("ObedienceCharm").Type;
         greaterCharm = mod.Find<ModItem>("GreaterObedienceCharm").Type;
         masterCharm = mod.Find<ModItem>("MasterObedienceCharm").Type;
         celestialCharm = mod.Find<ModItem>("CelestialObedienceCharm").Type;
+        FindForestSite();
+        Mod.Logger.Info($"{Prefix} base=({baseX},{groundY})");
+    }
 
-        Main.dayTime = true;
-        Main.time = 16200.0;
-        Main.dayRate = 0.0;
-        Main.raining = false;
-        Main.maxRaining = 0f;
-        Main.cloudAlpha = 0f;
-        Main.bloodMoon = false;
-        Main.eclipse = false;
-        Main.pumpkinMoon = false;
-        Main.snowMoon = false;
-        Main.GameZoomTarget = 2f;
+    bool Staging => active && !done && !Main.dedServ && !Main.gameMenu && shotIndex >= 0;
 
-        int flatStart = baseX;
-        int flatLength = FindLongestFlatRun(out flatStart);
-        baseX = flatStart + flatLength / 2;
-        groundY = FindGroundY(baseX);
-        Mod.Logger.Info($"{Prefix} flat run at {flatStart}..{flatStart + flatLength - 1} groundY={groundY}");
-        player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
-        player.velocity = Vector2.Zero;
-        player.fallStart = (int)(player.position.Y / 16f);
-        player.fallStart2 = player.fallStart;
+    public override void ModifyScreenPosition()
+    {
+        // The game zooms about the screen centre, so the unzoomed view is centred on the focus.
+        if (Staging)
+            Main.screenPosition = (cameraFocus - new Vector2(Main.screenWidth, Main.screenHeight) / 2f).Floor();
+    }
+
+    public override void ModifyTransformMatrix(ref SpriteViewMatrix transform)
+    {
+        if (Staging)
+            transform.Zoom = new Vector2(zoom);
+    }
+
+    public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
+    {
+        // A zero cursor scale draws no cursor, so the inventory can stay open with nothing pointing at it.
+        if (Staging)
+            Main.cursorScale = 0f;
+    }
+
+    public override void PostUpdateEverything()
+    {
+        if (!active || done || Main.dedServ || Main.gameMenu || waitingForSave)
+            return;
+        Player player = Main.LocalPlayer;
+        if (player == null || !player.active)
+            return;
+        if (shotIndex < 0)
+        {
+            StartShot(savedCount);
+            return;
+        }
+        Ambient(player);
+        timer++;
+        bool ready = false;
+        switch (shotIndex)
+        {
+            case 0:
+                if (timer == 5)
+                    LeadScene(player);
+                ready = timer > 5 && FightReady(player, 100f, 330f, 3);
+                break;
+            case 1:
+                if (timer == 5)
+                    RangedScene(player);
+                ready = timer > 5 && FightReady(player, 110f, 340f, 2);
+                break;
+            case 2:
+                if (timer == 5)
+                    MasterScene(player);
+                ready = timer >= 28 && MinionsPlaced(3);
+                break;
+            case 3:
+                if (timer == 5)
+                    CelestialScene(player);
+                ready = timer > 5 && FightReady(player, 110f, 340f, 3);
+                break;
+            case 4:
+                if (timer == 5)
+                    TierScene(player);
+                ready = timer >= 70 && MinionsPlaced(2) && Main.HoverItem.type == masterCharm;
+                break;
+            default:
+                if (timer == 5)
+                    TooStrongScene(player);
+                ready = timer >= 40 && Enemy(NPCID.Mummy) != null;
+                break;
+        }
+        if (ready)
+            waitingForSave = true;
+        else if (timer > ShotTimeout)
+        {
+            // Save the frame anyway so every image can be judged; the run fails at the end.
+            unclear.Add(ShotFiles[shotIndex]);
+            Mod.Logger.Warn($"{Prefix} UNCLEAR {ShotFiles[shotIndex]} never reached a clean composition");
+            waitingForSave = true;
+        }
+    }
+
+    void StartShot(int index)
+    {
+        shotIndex = index;
+        timer = 0;
+        target = null;
+        hostiles.Clear();
+        Main.hideUI = index < 4;
+        Main.playerInventory = false;
+        Main.chatMonitor.Clear();
+        InGameNotificationsTracker.Clear();
+        ClearEntities();
+        Player player = Main.LocalPlayer;
+        for (int i = 0; i < player.inventory.Length; i++) player.inventory[i].SetDefaults(ItemID.None);
+        for (int i = 0; i < player.armor.Length; i++) player.armor[i].SetDefaults(ItemID.None);
+        player.selectedItem = 0;
+        player.direction = 1;
+        FillBackpack(player);
 
         switch (index)
         {
             case 0:
-                StageLeadShot(player);
+                Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
+                player.inventory[0].SetDefaults(basicCharm);
+                Frame(player, 3f, 120f);
                 break;
             case 1:
-                StageRangedShot(player);
+                Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
+                player.inventory[0].SetDefaults(greaterCharm);
+                Frame(player, 3f, 130f);
                 break;
             case 2:
-                StageTierShot(player);
+                Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
+                player.inventory[0].SetDefaults(masterCharm);
+                Frame(player, 3f, 40f);
                 break;
             case 3:
-                StageMasterShot(player);
+                Wear(player, ItemID.VortexHelmet, ItemID.VortexBreastplate, ItemID.VortexLeggings);
+                player.inventory[0].SetDefaults(celestialCharm);
+                Frame(player, 2.6f, 140f);
                 break;
             case 4:
-                StageCelestialShot(player);
-                break;
-            case 5:
-                StageTooStrongShot(player);
+                Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
+                player.inventory[0].SetDefaults(masterCharm);
+                player.inventory[40].SetDefaults(basicCharm);
+                player.inventory[41].SetDefaults(greaterCharm);
+                player.inventory[42].SetDefaults(masterCharm);
+                player.inventory[43].SetDefaults(celestialCharm);
+                Main.playerInventory = true;
+                Frame(player, 3f, 120f);
                 break;
             default:
-                StageConfigShot(player);
+                Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
+                player.inventory[0].SetDefaults(basicCharm);
+                Frame(player, 3f, 90f);
                 break;
         }
-        hasCameraFocus = true;
-        Lighting.Clear();
-        Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]} player={player.Center} groundY={groundY}");
+        Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
     }
 
-    int FindGroundY(int x)
+    /// <summary>Stands the player on the site and frames the shot so the ground sits low in the picture.</summary>
+    void Frame(Player player, float shotZoom, float focusOffsetX)
     {
-        int start = Math.Clamp(Main.spawnTileY - 30, 40, Main.maxTilesY - 60);
-        for (int y = start; y < Main.maxTilesY - 40; y++)
-        {
-            Tile tile = Main.tile[x, y];
-            if (!tile.HasTile)
-                continue;
-            if (tile.TileType == TileID.Grass
-                || tile.TileType == TileID.Dirt
-                || tile.TileType == TileID.Stone
-                || tile.TileType == TileID.Sand
-                || tile.TileType == TileID.SnowBlock)
-            {
-                return y;
-            }
-        }
-        return Math.Clamp(Main.spawnTileY, 60, Main.maxTilesY - 60);
-    }
-
-    int FindLongestFlatRun(out int bestStart)
-    {
-        int left = Math.Max(60, Main.spawnTileX - 70);
-        int right = Math.Min(Main.maxTilesX - 60, Main.spawnTileX + 70);
-        bestStart = Main.spawnTileX;
-        int bestLength = 0;
-        int runStart = left;
-        int runY = FindGroundY(left);
-        for (int x = left + 1; x <= right + 1; x++)
-        {
-            int y = x <= right ? FindGroundY(x) : int.MinValue;
-            if (y == runY && x <= right)
-                continue;
-            int length = x - runStart;
-            if (length > bestLength)
-            {
-                bestLength = length;
-                bestStart = runStart;
-            }
-            runStart = x;
-            runY = y;
-        }
-        return Math.Max(1, bestLength);
-    }
-
-    void StageLeadShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(basicCharm);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(135f, -40f);
-        phase = 0;
-    }
-
-    void UpdateLeadShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, -130f, NPCID.Zombie);
-            SpawnEnemy(player, 120f, NPCID.GoblinArcher);
-            SpawnEnemy(player, 70f, NPCID.DemonEye, -90f);
-            int converted = 0;
-            for (int i = 0; i < 3; i++)
-                converted += ConvertCharm(player, 0);
-            Mod.Logger.Info($"{Prefix} lead converted={converted} minions={CountMinions()}");
-            if (converted != 3)
-            {
-                Fail($"lead scene converted {converted} of 3 enemies");
-                return;
-            }
-            NPC target = SpawnEnemy(player, 260f, NPCID.Zombie);
-            if (target == null)
-            {
-                Fail("lead target did not spawn");
-                return;
-            }
-            target.lifeMax = 360;
-            target.life = 360;
-            targetLifeBefore = target.life;
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 12)
-        {
-            Projectile shot = FindShot();
-            if (shot == null)
-            {
-                if (timer > 240)
-                    Fail($"lead scene saw no minion shot or damage (minions={CountMinions()})");
-                return;
-            }
-            Mod.Logger.Info($"{Prefix} lead shot active at timer={timer} pos={shot.Center}");
-            phase = 2;
-            timer = 0;
-            return;
-        }
-        if (phase == 2 && timer >= 1)
-        {
-            RequestSave();
-        }
-    }
-
-    void StageRangedShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(greaterCharm);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(150f, -55f);
-        phase = 0;
-    }
-
-    void UpdateRangedShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, 90f, NPCID.SkeletonArcher);
-            SpawnEnemy(player, 50f, NPCID.Hornet, -96f);
-            int converted = 0;
-            for (int i = 0; i < 2; i++)
-                converted += ConvertCharm(player, 1);
-            Mod.Logger.Info($"{Prefix} ranged converted={converted} minions={CountMinions()}");
-            if (converted != 2)
-            {
-                Fail($"ranged scene converted {converted} of 2 enemies");
-                return;
-            }
-            NPC target = SpawnEnemy(player, 285f, NPCID.Zombie);
-            if (target == null)
-            {
-                Fail("ranged target did not spawn");
-                return;
-            }
-            target.lifeMax = 420;
-            target.life = 420;
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 8)
-        {
-            Projectile shot = FindShot();
-            if (shot == null)
-            {
-                if (timer > 240)
-                    Fail($"ranged scene saw no minion shot (minions={CountMinions()}, flying={CountFlyingMinions()})");
-                return;
-            }
-            Mod.Logger.Info($"{Prefix} ranged shot active at timer={timer} flying={CountFlyingMinions()}");
-            phase = 2;
-            timer = 0;
-            return;
-        }
-        if (phase == 2 && timer >= 1)
-            RequestSave();
-    }
-
-    void StageTierShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(celestialCharm);
-        player.inventory[1].SetDefaults(masterCharm);
-        player.inventory[2].SetDefaults(greaterCharm);
-        player.inventory[3].SetDefaults(basicCharm);
-        player.inventory[4].SetDefaults(ItemID.SilverBroadsword);
-        player.inventory[5].SetDefaults(ItemID.SilverPickaxe);
-        player.inventory[6].SetDefaults(ItemID.Torch);
-        player.inventory[6].stack = 42;
-        player.inventory[7].SetDefaults(ItemID.FragmentVortex);
-        player.inventory[7].stack = 4;
-        player.inventory[8].SetDefaults(ItemID.FragmentSolar);
-        player.inventory[8].stack = 4;
-        player.inventory[9].SetDefaults(ItemID.FragmentNebula);
-        player.inventory[9].stack = 4;
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(120f, -55f);
-        phase = 0;
-    }
-
-    void UpdateTierShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, -110f, NPCID.Zombie);
-            SpawnEnemy(player, 130f, NPCID.SkeletonArcher);
-            int converted = ConvertCharm(player, 2);
-            Mod.Logger.Info($"{Prefix} tier converted={converted} minions={CountMinions()}");
-            if (converted != 2)
-            {
-                Fail($"tier scene converted {converted} of 2 enemies");
-                return;
-            }
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 35)
-        {
-            Main.playerInventory = true;
-            Main.mouseX = 42;
-            Main.mouseY = 42;
-            PlayerInput.MouseX = Main.mouseX;
-            PlayerInput.MouseY = Main.mouseY;
-            phase = 2;
-            timer = 0;
-            return;
-        }
-        if (phase == 2 && timer >= 25)
-            RequestSave();
-    }
-
-    void StageMasterShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(masterCharm);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(120f, -35f);
-        phase = 0;
-    }
-
-    void UpdateMasterShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, -150f, NPCID.Zombie);
-            SpawnEnemy(player, 110f, NPCID.Zombie);
-            SpawnEnemy(player, 180f, NPCID.SkeletonArcher);
-            int converted = ConvertCharm(player, 2);
-            Mod.Logger.Info($"{Prefix} master converted={converted} minions={CountMinions()}");
-            if (converted != 3)
-            {
-                Fail($"master scene converted {converted} of 3 enemies");
-                return;
-            }
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 8)
-            RequestSave();
-    }
-
-    void StageConfigShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(masterCharm);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(0f, -40f);
-        phase = 0;
-    }
-
-    void UpdateConfigShot()
-    {
-        if (phase == 0 && timer >= 45)
-        {
-            ModConfig config = GetConfig();
-            if (config == null)
-            {
-                Fail("EnemyMinions config not found");
-                return;
-            }
-            config.Open(null, null, true, false);
-            Mod.Logger.Info($"{Prefix} opened config UI");
-            drawTimer = 0;
-            phase = 1;
-            timer = 0;
-        }
-    }
-
-    void StageCelestialShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(celestialCharm);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(140f, -55f);
-        phase = 0;
-    }
-
-    void UpdateCelestialShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, -120f, NPCID.SolarSolenian);
-            SpawnEnemy(player, 100f, NPCID.VortexRifleman);
-            SpawnEnemy(player, 60f, NPCID.NebulaHeadcrab, -90f);
-            int converted = ConvertCharm(player, 3);
-            Mod.Logger.Info($"{Prefix} celestial converted={converted} minions={CountMinions()}");
-            if (converted != 3)
-            {
-                Fail($"celestial scene converted {converted} of 3 enemies");
-                return;
-            }
-            NPC target = SpawnEnemy(player, 280f, NPCID.Zombie);
-            if (target == null)
-            {
-                Fail("celestial target did not spawn");
-                return;
-            }
-            target.lifeMax = 2000;
-            target.life = 2000;
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 8)
-        {
-            if (FindShot() == null)
-            {
-                if (timer > 240)
-                    Fail($"celestial scene saw no minion shot (minions={CountMinions()})");
-                return;
-            }
-            phase = 2;
-            timer = 0;
-            return;
-        }
-        if (phase == 2 && timer >= 1)
-            RequestSave();
-    }
-
-    void StageTooStrongShot(Player player)
-    {
-        GiveStandardInventory(player);
-        player.selectedItem = 0;
-        cameraFocus = player.Center + new Vector2(60f, -40f);
-        phase = 0;
-    }
-
-    void UpdateTooStrongShot()
-    {
-        Player player = Main.LocalPlayer;
-        if (phase == 0 && timer >= 30)
-        {
-            ArmSilver(player);
-            SpawnEnemy(player, 110f, NPCID.SkeletonArcher);
-            int converted = ConvertCharm(player, 0, showFailure: true);
-            if (converted != 0)
-            {
-                Fail("the basic charm charmed a Hardmode skeleton archer");
-                return;
-            }
-            phase = 1;
-            timer = 0;
-            return;
-        }
-        if (phase == 1 && timer >= 20)
-            RequestSave();
-    }
-
-    void RequestSave()
-    {
-        if (waitingForSave)
-            return;
-        waitingForSave = true;
-        pendingFile = ShotFiles[shotIndex];
-    }
-
-    void OnPostDraw(GameTime gameTime)
-    {
-        if (!active || done || Main.dedServ)
-            return;
-        int configShot = ShotFiles.Length - 1;
-        if (shotIndex == configShot && phase == 1)
-        {
-            drawTimer++;
-            if (drawTimer >= 40)
-            {
-                phase = 2;
-                pendingFile = ShotFiles[configShot];
-                waitingForSave = true;
-            }
-        }
-        if (!waitingForSave)
-            return;
-        waitingForSave = false;
-        string path = Path.Combine(captureDir, pendingFile);
-        try
-        {
-            SaveScreenshot(path);
-            Mod.Logger.Info($"{Prefix} CAMERA {pendingFile} zoom={Main.GameViewMatrix.Zoom} target={Main.GameZoomTarget} screen={Main.screenWidth}x{Main.screenHeight} pos={Main.screenPosition} focus={cameraFocus}");
-        }
-        catch (Exception exception)
-        {
-            Fail($"could not save {pendingFile}: {exception}");
-            return;
-        }
-        Mod.Logger.Info($"{Prefix} SAVED {pendingFile}");
-        savedCount++;
-        shotIndex = -1;
-        phase = 0;
-        timer = 0;
-        if (savedCount >= ShotFiles.Length)
-        {
-            done = true;
-            Mod.Logger.Info($"{Prefix} DONE");
-            Main.instance.Exit();
-        }
-    }
-
-    void GiveStandardInventory(Player player)
-    {
-        ClearInventory(player);
-        player.inventory[0].SetDefaults(basicCharm);
-        player.inventory[1].SetDefaults(ItemID.SilverBroadsword);
-        player.inventory[2].SetDefaults(ItemID.SilverPickaxe);
-        player.inventory[3].SetDefaults(ItemID.Torch);
-        player.inventory[3].stack = 38;
-        player.inventory[4].SetDefaults(ItemID.LesserHealingPotion);
-        player.inventory[4].stack = 6;
-        player.inventory[5].SetDefaults(ItemID.Rope);
-        player.inventory[5].stack = 50;
-        player.inventory[6].SetDefaults(ItemID.Cobweb);
-        player.inventory[6].stack = 14;
-        player.inventory[7].SetDefaults(ItemID.Gel);
-        player.inventory[7].stack = 22;
-        player.inventory[8].SetDefaults(ItemID.Bone);
-        player.inventory[8].stack = 17;
-        player.inventory[9].SetDefaults(ItemID.FallenStar);
-        player.inventory[9].stack = 4;
-        player.selectedItem = 0;
-    }
-
-    void ArmSilver(Player player)
-    {
-        player.armor[0].SetDefaults(ItemID.SilverHelmet);
-        player.armor[1].SetDefaults(ItemID.SilverChainmail);
-        player.armor[2].SetDefaults(ItemID.SilverGreaves);
-        player.armor[3].SetDefaults(ItemID.Aglet);
-        player.armor[4].SetDefaults(ItemID.Shackle);
-        player.statLifeMax = 120;
-        player.statLife = 120;
-    }
-
-    void ClearInventory(Player player)
-    {
-        for (int i = 0; i < player.inventory.Length; i++)
-            player.inventory[i].SetDefaults(ItemID.None);
-        for (int i = 0; i < player.armor.Length; i++)
-            player.armor[i].SetDefaults(ItemID.None);
-        for (int i = 0; i < player.dye.Length; i++)
-            player.dye[i].SetDefaults(ItemID.None);
-        for (int i = 0; i < player.miscEquips.Length; i++)
-        {
-            player.miscEquips[i].SetDefaults(ItemID.None);
-            player.miscDyes[i].SetDefaults(ItemID.None);
-        }
-    }
-
-    void ResetPlayer(Player player)
-    {
-        ClearInventory(player);
-        player.selectedItem = 0;
-        player.itemAnimation = 0;
-        player.itemTime = 0;
-        player.statLifeMax = 120;
-        player.statLife = 120;
-        player.statManaMax = 20;
-        player.statMana = 20;
+        zoom = shotZoom;
+        player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
-        player.direction = 1;
-        player.dead = false;
-        player.noItems = false;
-        player.stealth = 0f;
-        player.head = 0;
-        player.body = 0;
-        player.legs = 0;
+        player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
+        cameraFocus = new Vector2(player.Center.X + focusOffsetX, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / zoom);
     }
 
-    void ApplyAmbientState()
+    void Ambient(Player player)
     {
         Main.dayTime = true;
-        Main.time = 16200.0;
         Main.dayRate = 0.0;
-        Main.raining = false;
-        Main.maxRaining = 0f;
-        Main.cloudAlpha = 0f;
+        Main.time = 16200.0;
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.pumpkinMoon = false;
         Main.snowMoon = false;
-        Main.GameZoomTarget = 2f;
-    }
-
-    void ClearClutter()
-    {
-        InGameNotificationsTracker.Clear();
-        Main.chatMonitor.Clear();
-        for (int i = 0; i < Main.npc.Length; i++)
+        if (Main.raining)
+            Main.StopRain();
+        player.statLife = player.statLifeMax2;
+        player.statMana = player.statManaMax2;
+        player.immune = true;
+        player.immuneNoBlink = true;
+        player.immuneTime = 2;
+        foreach (CombatText text in Main.combatText) text.active = false;
+        foreach (PopupText text in Main.popupText) text.active = false;
+        // Keep the scene to the enemies staged here: no natural spawns wander in, and nothing dies.
+        for (int i = 0; i < Main.maxNPCs; i++)
         {
-            if (Main.npc[i].active)
+            NPC npc = Main.npc[i];
+            if (!npc.active)
+                continue;
+            if (npc.type == minionType)
             {
-                Main.npc[i].active = false;
-                Main.npc[i].life = 0;
+                npc.life = npc.lifeMax;
+                continue;
             }
+            if (!hostiles.Contains(i))
+                npc.active = false;
+            else
+                npc.life = npc.lifeMax;
         }
-        for (int i = 0; i < Main.projectile.Length; i++)
-        {
-            if (Main.projectile[i].active)
-                Main.projectile[i].active = false;
-        }
-        for (int i = 0; i < Main.item.Length; i++)
-        {
-            if (Main.item[i].active)
-                Main.item[i].active = false;
-        }
-        for (int i = 0; i < Main.popupText.Length; i++)
-            Main.popupText[i].active = false;
-        for (int i = 0; i < Main.dust.Length; i++)
-            Main.dust[i].active = false;
     }
 
-    NPC SpawnEnemy(Player player, float dx, int type, float dy = float.NaN)
+    void FillBackpack(Player player)
+    {
+        int[] stuff =
+        {
+            ItemID.SilverBroadsword, ItemID.SilverPickaxe, ItemID.SilverAxe, ItemID.Torch, ItemID.LesserHealingPotion,
+            ItemID.Rope, ItemID.Cobweb, ItemID.Gel, ItemID.Bone, ItemID.FallenStar,
+        };
+        int[] stacks = { 1, 1, 1, 38, 6, 50, 14, 22, 17, 4 };
+        for (int i = 1; i < stuff.Length; i++)
+        {
+            player.inventory[i].SetDefaults(stuff[i - 1]);
+            player.inventory[i].stack = stacks[i - 1];
+        }
+        int[] more =
+        {
+            ItemID.Wood, ItemID.StoneBlock, ItemID.IronBar, ItemID.GoldBar, ItemID.Silk, ItemID.HallowedBar,
+            ItemID.CrystalShard, ItemID.SoulofLight, ItemID.SoulofNight, ItemID.Mushroom, ItemID.Lens, ItemID.Chain,
+            ItemID.WoodenArrow, ItemID.HealingPotion, ItemID.Acorn,
+        };
+        int[] moreStacks = { 250, 180, 24, 12, 9, 14, 11, 7, 6, 8, 5, 4, 220, 10, 30 };
+        for (int i = 0; i < more.Length; i++)
+        {
+            player.inventory[10 + i].SetDefaults(more[i]);
+            player.inventory[10 + i].stack = moreStacks[i];
+        }
+        player.inventory[44].SetDefaults(ItemID.ObsidianSkull);
+        player.inventory[45].SetDefaults(ItemID.WaterWalkingBoots);
+        player.inventory[46].SetDefaults(ItemID.Shackle);
+        player.inventory[47].SetDefaults(ItemID.Aglet);
+        player.inventory[48].SetDefaults(ItemID.MagicMirror);
+        player.inventory[49].SetDefaults(ItemID.RecallPotion);
+        player.inventory[49].stack = 3;
+    }
+
+    // Scenes: each converts real enemies with the mod's own charm code and lets the minion AI run.
+
+    void LeadScene(Player player)
+    {
+        SpawnEnemy(player, -70f, NPCID.Zombie);
+        SpawnEnemy(player, 70f, NPCID.GoblinArcher);
+        SpawnEnemy(player, 20f, NPCID.DemonEye, -80f);
+        Convert(player, 0, 3);
+        target = SpawnHostile(player, 250f, NPCID.Zombie);
+    }
+
+    void RangedScene(Player player)
+    {
+        SpawnEnemy(player, 80f, NPCID.SkeletonArcher);
+        SpawnEnemy(player, 40f, NPCID.Hornet, -80f);
+        Convert(player, 1, 2);
+        target = SpawnHostile(player, 290f, NPCID.Zombie);
+    }
+
+    void MasterScene(Player player)
+    {
+        SpawnEnemy(player, -120f, NPCID.BlueArmoredBones);
+        SpawnEnemy(player, 90f, NPCID.Lihzahrd);
+        SpawnEnemy(player, 20f, NPCID.DungeonSpirit, -70f);
+        Convert(player, 2, 3);
+    }
+
+    void CelestialScene(Player player)
+    {
+        SpawnEnemy(player, -100f, NPCID.SolarSolenian);
+        SpawnEnemy(player, 90f, NPCID.VortexRifleman);
+        SpawnEnemy(player, 30f, NPCID.NebulaHeadcrab, -80f);
+        Convert(player, 3, 3);
+        target = SpawnHostile(player, 300f, NPCID.Zombie);
+    }
+
+    void TierScene(Player player)
+    {
+        SpawnEnemy(player, 70f, NPCID.Zombie);
+        SpawnEnemy(player, 110f, NPCID.GoblinArcher);
+        Convert(player, 2, 2);
+    }
+
+    void TooStrongScene(Player player)
+    {
+        SpawnHostile(player, 110f, NPCID.Mummy);
+        Convert(player, 0, 0, showFailure: true);
+    }
+
+    int Convert(Player player, int tier, int expected, bool showFailure = false)
+    {
+        // A charm of the first tiers takes one enemy per use, so use it until the wanted enemies are charmed.
+        int converted = 0;
+        for (int use = 0; use < Math.Max(expected, 1) && (converted < expected || use == 0); use++)
+            converted += ConvertCharm(player, tier, showFailure);
+        Mod.Logger.Info($"{Prefix} converted={converted} minions={CountMinions()}");
+        if (converted != expected)
+            Fail($"{ShotFiles[shotIndex]} converted {converted} of {expected} enemies");
+        return converted;
+    }
+
+    // The tier shot keeps the tooltip on the Master charm in the bottom inventory row.
+    public override void PostUpdateInput()
+    {
+        if (!Staging || shotIndex != 4)
+            return;
+        // Slot centres: hotbar at (41, 41), 43.6 px apart in the default 0.85 inventory scale at the config UI scale.
+        Main.mouseX = 41 + (int)(43.6f * 2);
+        Main.mouseY = 41 + (int)(43.6f * 4);
+        Terraria.GameInput.PlayerInput.MouseX = Main.mouseX;
+        Terraria.GameInput.PlayerInput.MouseY = Main.mouseY;
+    }
+
+    /// <summary>True once the fight is composed: minions in frame and grounded, the hostile ahead, a shot flying.</summary>
+    bool FightReady(Player player, float minOffset, float maxOffset, int minions)
+    {
+        if (!MinionsPlaced(minions) || target == null || !target.active)
+            return false;
+        float offset = target.Center.X - player.Center.X;
+        if (offset < minOffset || offset > maxOffset || !InFrame(target.Center, 24f) || target.velocity.Y != 0f)
+            return false;
+        foreach (Projectile shot in Main.projectile)
+        {
+            if (shot.active && shot.type == shotType && InFrame(shot.Center, 0f) && Vector2.Distance(shot.Center, player.Center) > 40f)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>True when the wanted minions all stand in frame, walkers on the ground.</summary>
+    bool MinionsPlaced(int wanted)
+    {
+        int count = 0;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != minionType)
+                continue;
+            if (!InFrame(npc.Center, 24f))
+                return false;
+            if (!npc.noTileCollide && npc.velocity.Y != 0f)
+                return false;
+            count++;
+        }
+        return count >= wanted;
+    }
+
+    NPC Enemy(int type)
+    {
+        foreach (NPC npc in Main.npc)
+        {
+            if (npc.active && npc.type == type && InFrame(npc.Center, 24f))
+                return npc;
+        }
+        return null;
+    }
+
+    bool InFrame(Vector2 point, float margin)
+    {
+        Vector2 offset = point - cameraFocus;
+        return Math.Abs(offset.X) <= Main.screenWidth / 2f / zoom - margin && Math.Abs(offset.Y) <= Main.screenHeight / 2f / zoom - margin;
+    }
+
+    int SurfaceY(int x)
+    {
+        for (int y = groundY - 40; y < groundY + 40; y++)
+        {
+            Tile tile = Main.tile[x, y];
+            if (tile.HasTile && Main.tileSolid[tile.TileType])
+                return y;
+        }
+        return groundY;
+    }
+
+    int Spawn(Player player, float dx, int type, float dy)
     {
         float x = player.Center.X + dx;
         bool flying = !float.IsNaN(dy);
-        float y = flying ? player.Center.Y + dy : FindGroundY((int)(x / 16f)) * 16f - 24f;
-        int index = NPC.NewNPC(new EntitySource_WorldEvent(), (int)x, (int)y, type);
+        float y = flying ? player.Center.Y + dy : SurfaceY((int)(x / 16f)) * 16f;
+        int index = NPC.NewNPC(new EntitySource_Misc("capture"), (int)x, (int)y, type);
         if (index < 0 || index >= Main.maxNPCs)
-            return null;
+        {
+            Fail($"enemy {type} did not spawn");
+            return 0;
+        }
         NPC npc = Main.npc[index];
-        npc.active = true;
         if (!flying)
         {
-            npc.position.Y = FindGroundY((int)(x / 16f)) * 16f - npc.height;
+            npc.position.Y = SurfaceY((int)(x / 16f)) * 16f - npc.height;
             npc.velocity = Vector2.Zero;
         }
+        return index;
+    }
+
+    void SpawnEnemy(Player player, float dx, int type, float dy = float.NaN)
+    {
+        hostiles.Add(Spawn(player, dx, type, dy));
+    }
+
+    NPC SpawnHostile(Player player, float dx, int type)
+    {
+        int index = Spawn(player, dx, type, float.NaN);
+        hostiles.Add(index);
+        NPC npc = Main.npc[index];
+        npc.lifeMax = npc.life = 2000;
         return npc;
     }
 
-    int ConvertCharm(Player player, int tier, bool showFailure = false)
+    int ConvertCharm(Player player, int tier, bool showFailure)
     {
         Mod mod = ModLoader.GetMod("EnemyMinions");
         Assembly assembly = mod.GetType().Assembly;
@@ -805,38 +518,113 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         int count = 0;
         foreach (NPC npc in Main.npc)
+        {
             if (npc.active && npc.type == minionType)
                 count++;
+        }
         return count;
     }
 
-    int CountFlyingMinions()
+    static void Wear(Player player, int helmet, int body, int legs)
     {
-        int count = 0;
-        foreach (NPC npc in Main.npc)
-            if (npc.active && npc.type == minionType && npc.noTileCollide)
-                count++;
-        return count;
+        player.armor[0].SetDefaults(helmet);
+        player.armor[1].SetDefaults(body);
+        player.armor[2].SetDefaults(legs);
+        player.armor[3].SetDefaults(ItemID.Aglet);
+        player.armor[4].SetDefaults(ItemID.Shackle);
     }
 
-    Projectile FindShot()
+    static void ClearEntities()
     {
-        foreach (Projectile projectile in Main.projectile)
-            if (projectile.active && projectile.type == shotType)
-                return projectile;
-        return null;
+        foreach (NPC npc in Main.npc) npc.active = false;
+        foreach (Item item in Main.item) item.active = false;
+        foreach (Projectile projectile in Main.projectile) projectile.active = false;
+        foreach (Gore gore in Main.gore) gore.active = false;
+        foreach (Dust dust in Main.dust) dust.active = false;
     }
 
-    static ModConfig GetConfig()
+    /// <summary>Picks the flattest stretch of natural, wooded grassland near spawn.</summary>
+    void FindForestSite()
     {
-        Mod mod = ModLoader.GetMod("EnemyMinions");
-        if (mod == null)
-            return null;
-        Type configType = mod.GetType().Assembly.GetType("EnemyMinions.Common.MinionConfig");
-        if (configType == null)
-            return null;
-        PropertyInfo instance = configType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
-        return instance?.GetValue(null) as ModConfig;
+        const int reach = 26;
+        const int core = 14;
+        int left = Math.Max(200, Main.spawnTileX - 800);
+        int right = Math.Min(Main.maxTilesX - 200, Main.spawnTileX + 800);
+        var surface = new int[right - left + 1];
+        for (int x = left; x <= right; x++)
+            surface[x - left] = GrassSurface(x);
+        int best = int.MinValue;
+        for (int x = left + reach; x <= right - reach; x++)
+        {
+            int trees = 0;
+            int coreLow = int.MaxValue, coreHigh = 0, low = int.MaxValue, high = 0;
+            bool grass = true;
+            for (int dx = -reach; dx <= reach && grass; dx++)
+            {
+                int y = surface[x + dx - left];
+                grass = y > 0;
+                low = Math.Min(low, y);
+                high = Math.Max(high, y);
+                if (Math.Abs(dx) <= core)
+                {
+                    coreLow = Math.Min(coreLow, y);
+                    coreHigh = Math.Max(coreHigh, y);
+                }
+                if (grass && Main.tile[x + dx, y - 1].HasTile && Main.tile[x + dx, y - 1].TileType == TileID.Trees)
+                    trees++;
+            }
+            int score = trees * 2 - (coreHigh - coreLow) * 6 - (high - low);
+            if (!grass || score <= best)
+                continue;
+            best = score;
+            baseX = x;
+            groundY = surface[x - left];
+        }
+        if (best == int.MinValue)
+            Fail("no wooded grassland near spawn");
+    }
+
+    /// <summary>The y of open-air grass in a column, or 0 when the surface there is anything else.</summary>
+    static int GrassSurface(int x)
+    {
+        for (int y = Main.spawnTileY - 60; y < Main.spawnTileY + 60; y++)
+        {
+            Tile tile = Main.tile[x, y];
+            if (tile.LiquidAmount > 0 || tile.WallType != WallID.None)
+                return 0;
+            if (tile.HasTile && Main.tileSolid[tile.TileType])
+                return tile.TileType == TileID.Grass ? y : 0;
+        }
+        return 0;
+    }
+
+    void OnPostDraw(GameTime gameTime)
+    {
+        if (!waitingForSave || done)
+            return;
+        string name = ShotFiles[shotIndex];
+        try
+        {
+            SaveScreenshot(Path.Combine(captureDir, name));
+        }
+        catch (Exception exception)
+        {
+            Fail($"could not save {name}: {exception}");
+            return;
+        }
+        Mod.Logger.Info($"{Prefix} SAVED {name}");
+        waitingForSave = false;
+        shotIndex = -1;
+        if (++savedCount < ShotFiles.Length)
+            return;
+        if (unclear.Count > 0)
+        {
+            Fail("unclear compositions: " + string.Join(", ", unclear));
+            return;
+        }
+        done = true;
+        Mod.Logger.Info($"{Prefix} DONE");
+        Main.instance.Exit();
     }
 
     void SaveScreenshot(string path)
@@ -844,9 +632,9 @@ public class EnemyMinionsCaptureSystem : ModSystem
         GraphicsDevice graphics = Main.instance.GraphicsDevice;
         int width = graphics.PresentationParameters.BackBufferWidth;
         int height = graphics.PresentationParameters.BackBufferHeight;
-        Color[] data = new Color[width * height];
+        var data = new Color[width * height];
         graphics.GetBackBufferData(data);
-        using Texture2D texture = new(graphics, width, height);
+        using var texture = new Texture2D(graphics, width, height);
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);

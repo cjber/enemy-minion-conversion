@@ -1,29 +1,33 @@
 # Enemy Minions
 
-A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into loyal minions. Around 240 vanilla enemies can be charmed, from forest zombies to Lunar Event soldiers. Each one follows you, keeps its own sprite and fights in a way that suits it: walkers brawl, slimes hop, bats and eyes fly, archers and casters shoot, and armoured enemies guard you.
+A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into loyal minions. Around 240 vanilla enemies can be charmed, from forest zombies to Lunar Event soldiers. Each one follows you, keeps its own sprite and fights in a way that suits it: walkers brawl, slimes hop, bats and eyes fly, archers and casters shoot, and armored enemies guard you.
 
 [![CI](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/enemy-minion-conversion/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/releases)
 
-![A zombie, skeleton archer and demon eye fighting a hostile zombie beside a player in silver armour](docs/screenshots/charmed-patrol.png)
+![A zombie, a goblin archer and a demon eye minion beside a player, facing a hostile zombie](docs/screenshots/charmed-patrol.png)
 
-Three charmed enemies fight a zombie in the forest.
+A zombie, a goblin archer and a demon eye charmed with an Obedience Charm fight a hostile zombie beside the player.
 
-![A skeleton archer and hornet minion firing at a hostile zombie](docs/screenshots/ranged-flyers.png)
+![A skeleton archer and a hornet minion firing at a hostile zombie](docs/screenshots/ranged-flyers.png)
 
-A skeleton archer and hornet minion keep their distance and fire charm bolts at a hostile zombie.
+A charmed skeleton archer and hornet keep their distance and fire charm bolts at a hostile zombie.
 
-![Three charm tiers in the inventory with the Master Obedience Charm tooltip open](docs/screenshots/charm-tiers.png)
+![A Blue Armored Bones, a Lihzahrd and a Dungeon Spirit minion standing with the player](docs/screenshots/master-charm.png)
 
-Three of the charm tiers in the inventory, with the Master Obedience Charm tooltip showing its bonuses, range and active minion count.
+One Master Obedience Charm charms three post-Plantera enemies at once: a Blue Armored Bones, a Lihzahrd and a Dungeon Spirit.
 
-![The Master Obedience Charm turning three enemies into minions at once](docs/screenshots/master-charm.png)
+![A Selenian, a Storm Diver and a Brain Suckler minion beside the player, facing a hostile zombie](docs/screenshots/celestial-squad.png)
 
-The Master Obedience Charm charms three enemies at once.
+The Celestial Obedience Charm reaches Lunar Event enemies: a Selenian, a Storm Diver and a Brain Suckler fight a hostile zombie for the player.
 
-![Enemy Minions settings in Mod Configuration](docs/screenshots/config.png)
+![The inventory with the Master Obedience Charm tooltip open](docs/screenshots/charm-tiers.png)
 
-The Enemy Minions settings in Mod Configuration.
+The Master Obedience Charm tooltip shows what it works on, its range, the minion slots in use and its bonuses.
+
+![A hostile mummy with the chat message naming the charm needed](docs/screenshots/too-strong.png)
+
+Using a charm on an enemy it cannot reach says which charm that enemy needs.
 
 ## Install
 

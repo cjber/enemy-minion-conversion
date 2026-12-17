@@ -1,6 +1,43 @@
 {
   "name": "Enemy Minions",
   "summary": "Charm around 240 Terraria enemies, from zombies to Lunar Event soldiers, into minions that keep their own look and fight as brawlers, hoppers, flyers, shooters or guards.",
-  "categories": ["Gameplay", "Utility"],
-  "game_versions": ["1.4.4"]
+  "categories": [
+    "Gameplay",
+    "Utility"
+  ],
+  "game_versions": [
+    "1.4.4"
+  ],
+  "gallery": [
+    {
+      "file": "docs/screenshots/charmed-patrol.png",
+      "title": "Charmed patrol",
+      "description": "A zombie, a goblin archer and a demon eye charmed with an Obedience Charm fight a hostile zombie beside the player."
+    },
+    {
+      "file": "docs/screenshots/ranged-flyers.png",
+      "title": "Ranged and flying minions",
+      "description": "A charmed skeleton archer and hornet keep their distance and fire charm bolts at a hostile zombie."
+    },
+    {
+      "file": "docs/screenshots/master-charm.png",
+      "title": "Master Obedience Charm",
+      "description": "One Master Obedience Charm charms three post-Plantera enemies at once: a Blue Armored Bones, a Lihzahrd and a Dungeon Spirit."
+    },
+    {
+      "file": "docs/screenshots/celestial-squad.png",
+      "title": "Celestial squad",
+      "description": "The Celestial Obedience Charm reaches Lunar Event enemies: a Selenian, a Storm Diver and a Brain Suckler fight a hostile zombie for the player."
+    },
+    {
+      "file": "docs/screenshots/charm-tiers.png",
+      "title": "Charm tiers",
+      "description": "The Master Obedience Charm tooltip shows what it works on, its range, the minion slots in use and its bonuses."
+    },
+    {
+      "file": "docs/screenshots/too-strong.png",
+      "title": "A charm that is too weak",
+      "description": "Using a charm on an enemy it cannot reach says which charm that enemy needs."
+    }
+  ]
 }
