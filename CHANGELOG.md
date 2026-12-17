@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Converted minions now stand on the ground instead of sinking into it.
+- Converted minions now face the way they walk and attack.
 
 ### Changed
 

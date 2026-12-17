@@ -1,6 +1,6 @@
 # Enemy Minions
 
-A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into loyal minions. Around 240 vanilla enemies can be charmed, from forest zombies to Lunar Event soldiers. Each one follows you, keeps its own sprite and fights in a way that suits it: walkers brawl, slimes hop, bats and eyes fly, archers and casters shoot, and armoured enemies guard you.
+A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into loyal minions. Around 240 vanilla enemies can be charmed, from forest zombies to Lunar Event soldiers. Each one follows you, keeps its own sprite and fights in a way that suits it: walkers brawl, slimes hop, bats and eyes fly, archers and casters shoot, and armored enemies guard you.
 
 [![CI](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/enemy-minion-conversion/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/releases)
@@ -13,9 +13,9 @@ A zombie, a goblin archer and a demon eye charmed with an Obedience Charm fight 
 
 A charmed skeleton archer and hornet keep their distance and fire charm bolts at a hostile zombie.
 
-![An armoured skeleton, a mummy and a wraith minion standing with the player](docs/screenshots/master-charm.png)
+![A Blue Armored Bones, a Lihzahrd and a Dungeon Spirit minion standing with the player](docs/screenshots/master-charm.png)
 
-One Master Obedience Charm charms three post-Plantera enemies at once: an armoured skeleton, a mummy and a wraith.
+One Master Obedience Charm charms three post-Plantera enemies at once: a Blue Armored Bones, a Lihzahrd and a Dungeon Spirit.
 
 ![A Selenian, a Storm Diver and a Brain Suckler minion beside the player, facing a hostile zombie](docs/screenshots/celestial-squad.png)
 

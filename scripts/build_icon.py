@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the mod icons from the Obedience Charm pendant on a plain dark background.
 
-The 40x40 canvas holds the 32x32 sprite with a four pixel margin so the 80 px icon is an
-exact 2x enlargement and the 400 px store icon is an exact 10x enlargement.
+The 40x40 canvas is enlarged exactly 2x for the 80 px icon and 10x for the 400 px store icon.
+The 30 px icon holds the sprite at its own size; only its dark outline can touch the edge.
 """
 from pathlib import Path
 from PIL import Image

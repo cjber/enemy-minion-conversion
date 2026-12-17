@@ -55,7 +55,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     int groundY;
     Vector2 cameraFocus;
     float zoom = 3f;
-    bool showCursor;
     NPC target;
     readonly List<int> hostiles = new();
     int minionType;
@@ -132,7 +131,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
     {
         // A zero cursor scale draws no cursor, so the inventory can stay open with nothing pointing at it.
-        if (Staging && !showCursor)
+        if (Staging)
             Main.cursorScale = 0f;
     }
 
@@ -201,7 +200,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
         timer = 0;
         target = null;
         hostiles.Clear();
-        showCursor = false;
         Main.hideUI = index < 4;
         Main.playerInventory = false;
         Main.chatMonitor.Clear();
@@ -356,9 +354,9 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     void MasterScene(Player player)
     {
-        SpawnEnemy(player, -120f, NPCID.ArmoredSkeleton);
-        SpawnEnemy(player, 90f, NPCID.Mummy);
-        SpawnEnemy(player, 20f, NPCID.Wraith, -70f);
+        SpawnEnemy(player, -120f, NPCID.BlueArmoredBones);
+        SpawnEnemy(player, 90f, NPCID.Lihzahrd);
+        SpawnEnemy(player, 20f, NPCID.DungeonSpirit, -70f);
         Convert(player, 2, 3);
     }
 

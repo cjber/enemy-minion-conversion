@@ -33,9 +33,9 @@ Stronger enemies need stronger charms. Each charm works on its own stage of the 
 
 The Master Obedience Charm tooltip shows what it works on, its range, the minion slots in use and its bonuses.
 
-![An armoured skeleton, a mummy and a wraith minion standing with the player](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/master-charm.png)
+![A Blue Armored Bones, a Lihzahrd and a Dungeon Spirit minion standing with the player](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/master-charm.png)
 
-One Master Obedience Charm charms three post-Plantera enemies at once: an armoured skeleton, a mummy and a wraith.
+One Master Obedience Charm charms three post-Plantera enemies at once: a Blue Armored Bones, a Lihzahrd and a Dungeon Spirit.
 
 ![A Selenian, a Storm Diver and a Brain Suckler minion beside the player, facing a hostile zombie](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/celestial-squad.png)
 
