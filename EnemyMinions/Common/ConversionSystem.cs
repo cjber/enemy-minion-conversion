@@ -1,4 +1,5 @@
 using System;
+using EnemyMinions.Content.Items;
 using EnemyMinions.Content.NPCs;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -21,7 +22,10 @@ public enum PacketType : byte
 
 public static class ConversionSystem
 {
-    public static int CountMinions(int ownerIndex)
+    /// <summary>
+    /// The minion slots a player's converted minions take up.
+    /// </summary>
+    public static int UsedSlots(int ownerIndex)
     {
         if (Main.npc == null)
             return 0;
@@ -32,12 +36,28 @@ public static class ConversionSystem
             if (!npc.active || npc.type != minionType)
                 continue;
             if (npc.ModNPC is ConvertedMinion minion && minion.OwnerIndex == ownerIndex)
-                count++;
+                count += minion.SlotCost;
         }
         return count;
     }
 
-    public static TargetSnapshot Snapshot(NPC npc, Vector2 referenceCenter)
+    public static TargetSnapshot Snapshot(NPC npc, Vector2 referenceCenter) => Snapshot(npc, referenceCenter, ConversionRules.NeverCharmable, 1);
+
+    /// <summary>
+    /// A snapshot for charming, carrying the charm tier the enemy needs and the slots it takes.
+    /// </summary>
+    public static TargetSnapshot CharmSnapshot(NPC npc, Vector2 referenceCenter, MinionConfig config)
+    {
+        if (!MinionRoster.TryGetEntry(npc, config, out RosterEntry entry))
+            return Snapshot(npc, referenceCenter, ConversionRules.NeverCharmable, 1);
+        return Snapshot(
+            npc,
+            referenceCenter,
+            ConversionRules.RequiredTier(entry.Rank, config.RequireStrongerCharms),
+            ConversionRules.SlotCost(entry, config.LargeEnemiesTakeMoreSlots));
+    }
+
+    static TargetSnapshot Snapshot(NPC npc, Vector2 referenceCenter, int requiredTier, int slotCost)
     {
         bool critter = NPCID.Sets.CountsAsCritter[npc.type]
             || npc.lifeMax <= 5
@@ -51,7 +71,9 @@ public static class ConversionSystem
             npc.immortal,
             npc.dontTakeDamage,
             critter,
-            Vector2.Distance(npc.Center, referenceCenter));
+            Vector2.Distance(npc.Center, referenceCenter),
+            requiredTier,
+            slotCost);
     }
 
     public static TargetChoice FindCharmTarget(Player player, CharmTier tier)
@@ -59,27 +81,30 @@ public static class ConversionSystem
         MinionConfig config = ModContent.GetInstance<MinionConfig>();
         float range = ConversionRules.EffectiveRangePixels(config.ConversionRangeTiles, tier);
         int maxMinions = ConversionRules.EffectiveMaxMinions(config.MaxMinions, tier);
-        return FindCharmTarget(player, range, maxMinions);
+        return FindCharmTarget(player, range, maxMinions, tier, config);
     }
 
-    static TargetChoice FindCharmTarget(Player player, float rangePixels, int maxMinions)
+    static TargetChoice FindCharmTarget(Player player, float rangePixels, int maxSlots, CharmTier tier, MinionConfig config)
     {
-        int minions = CountMinions(player.whoAmI);
+        int used = UsedSlots(player.whoAmI);
         int count = Math.Min(Main.maxNPCs, Main.npc.Length);
         TargetSnapshot[] snapshots = new TargetSnapshot[count];
         for (int i = 0; i < count; i++)
-            snapshots[i] = Snapshot(Main.npc[i], player.Center);
-        return ConversionRules.ChooseConvertTarget(snapshots, minions, maxMinions, rangePixels);
+            snapshots[i] = CharmSnapshot(Main.npc[i], player.Center, config);
+        return ConversionRules.ChooseConvertTarget(snapshots, used, maxSlots, rangePixels, tier);
     }
 
-    public static bool CanCharmAny(Player player, CharmTier tier, out ConvertFailure failure)
+    public static bool CanCharmAny(Player player, CharmTier tier, out TargetChoice choice)
     {
-        TargetChoice choice = FindCharmTarget(player, tier);
-        failure = choice.Failure;
+        choice = FindCharmTarget(player, tier);
         return choice.Failure == ConvertFailure.None && choice.Index >= 0;
     }
 
-    public static int ConvertWithCharm(Player player, CharmTier tier, out ConvertFailure failure)
+    /// <summary>
+    /// Charms up to the tier's charm count of the nearest charmable enemies. Returns how many were
+    /// converted; when none were, failure says why, with the charm tier the nearest enemy needed.
+    /// </summary>
+    public static int ConvertWithCharm(Player player, CharmTier tier, out TargetChoice failure)
     {
         MinionConfig config = ModContent.GetInstance<MinionConfig>();
         float range = ConversionRules.EffectiveRangePixels(config.ConversionRangeTiles, tier);
@@ -88,29 +113,29 @@ public static class ConversionSystem
         int healthPercent = ConversionRules.EffectiveHealthPercent(config.MinionHealthPercent, tier);
         int attempts = ConversionRules.CharmCount(tier);
         int converted = 0;
-        failure = ConvertFailure.None;
+        failure = new TargetChoice(-1, ConvertFailure.None);
 
         for (int i = 0; i < attempts; i++)
         {
-            TargetChoice choice = FindCharmTarget(player, range, maxMinions);
+            TargetChoice choice = FindCharmTarget(player, range, maxMinions, tier, config);
             if (choice.Failure != ConvertFailure.None || choice.Index < 0 || choice.Index >= Main.maxNPCs)
             {
                 if (converted == 0)
-                    failure = choice.Failure;
+                    failure = choice;
                 break;
             }
 
             NPC target = Main.npc[choice.Index];
-            if (!target.active || target.life <= 0)
+            if (!target.active || target.life <= 0 || !MinionRoster.TryGetEntry(target, config, out RosterEntry entry))
             {
                 if (converted == 0)
-                    failure = ConvertFailure.NoTarget;
+                    failure = new TargetChoice(-1, ConvertFailure.NoTarget);
                 break;
             }
-            if (!ConvertTarget(player, target, damagePercent, healthPercent))
+            if (!ConvertTarget(player, target, entry, ConversionRules.SlotCost(entry, config.LargeEnemiesTakeMoreSlots), damagePercent, healthPercent))
             {
                 if (converted == 0)
-                    failure = ConvertFailure.NoTarget;
+                    failure = new TargetChoice(-1, ConvertFailure.NoTarget);
                 break;
             }
             converted++;
@@ -118,15 +143,8 @@ public static class ConversionSystem
         return converted;
     }
 
-    public static bool TryConvertNearest(Player player, CharmTier tier, out ConvertFailure failure)
+    static bool ConvertTarget(Player player, NPC target, RosterEntry entry, int slotCost, int damagePercent, int healthPercent)
     {
-        return ConvertWithCharm(player, tier, out failure) > 0;
-    }
-
-    static bool ConvertTarget(Player player, NPC target, int damagePercent, int healthPercent)
-    {
-        bool flying = IsFlyingEnemy(target);
-        RangedStyle ranged = RangedStyleFor(target.type);
         var source = new EnemySnapshot(
             target.lifeMax,
             target.damage,
@@ -134,8 +152,7 @@ public static class ConversionSystem
             target.knockBackResist,
             target.width,
             target.height,
-            flying,
-            ranged);
+            entry with { SlotCost = slotCost });
         MinionStats stats = ConversionRules.ComputeStats(source, damagePercent, healthPercent);
         Vector2 center = target.Center;
         int sourceType = target.type;
@@ -201,65 +218,6 @@ public static class ConversionSystem
             || ai == NPCAIStyleID.DD2Flying;
     }
 
-    public static RangedStyle RangedStyleFor(int sourceType) => sourceType switch
-    {
-        NPCID.SkeletonArcher
-            or NPCID.GoblinArcher
-            or NPCID.ElfArcher
-            or NPCID.CultistArcherBlue
-            or NPCID.CultistArcherWhite
-            or NPCID.Harpy => RangedStyle.Arrow,
-        NPCID.SkeletonSniper
-            or NPCID.TacticalSkeleton
-            or NPCID.SkeletonCommando
-            or NPCID.PirateDeadeye
-            or NPCID.RayGunner
-            or NPCID.GigaZapper
-            or NPCID.VortexRifleman
-            or NPCID.VortexSoldier
-            or NPCID.GrayGrunt
-            or NPCID.MartianOfficer
-            or NPCID.BrainScrambler => RangedStyle.Gun,
-        NPCID.FireImp => RangedStyle.Fire,
-        NPCID.GoblinSorcerer
-            or NPCID.DarkCaster
-            or NPCID.Tim
-            or NPCID.RuneWizard
-            or NPCID.RaggedCaster
-            or NPCID.RaggedCasterOpenCoat
-            or NPCID.Necromancer
-            or NPCID.NecromancerArmored
-            or NPCID.DiabolistRed
-            or NPCID.DiabolistWhite
-            or NPCID.DesertDjinn => RangedStyle.Magic,
-        NPCID.Hornet
-            or NPCID.MossHornet
-            or NPCID.HornetFatty
-            or NPCID.HornetHoney
-            or NPCID.HornetLeafy
-            or NPCID.HornetSpikey
-            or NPCID.HornetStingy
-            or NPCID.BigHornetFatty
-            or NPCID.BigHornetHoney
-            or NPCID.BigHornetLeafy
-            or NPCID.BigHornetSpikey
-            or NPCID.BigHornetStingy
-            or NPCID.LittleHornetFatty
-            or NPCID.LittleHornetHoney
-            or NPCID.LittleHornetLeafy
-            or NPCID.LittleHornetSpikey
-            or NPCID.LittleHornetStingy
-            or NPCID.BigMossHornet
-            or NPCID.LittleMossHornet
-            or NPCID.TinyMossHornet
-            or NPCID.GiantMossHornet => RangedStyle.Sting,
-        NPCID.BoneThrowingSkeleton
-            or NPCID.BoneThrowingSkeleton2
-            or NPCID.BoneThrowingSkeleton3
-            or NPCID.BoneThrowingSkeleton4 => RangedStyle.Bone,
-        _ => RangedStyle.None,
-    };
-
     /// <summary>
     /// Plays an effect locally in single player and sends it to every client on a server.
     /// </summary>
@@ -282,18 +240,20 @@ public static class ConversionSystem
             PlayDismissEffect(center);
     }
 
-    public static void SendFailure(int playerIndex, ConvertFailure failure)
+    public static void SendFailure(int playerIndex, TargetChoice failure)
     {
         ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
         packet.Write((byte)PacketType.CharmFailed);
-        packet.Write((byte)failure);
+        packet.Write((byte)failure.Failure);
+        packet.Write((byte)Math.Max(0, failure.RequiredTier));
         packet.Send(toClient: playerIndex);
     }
 
-    public static void ShowFailure(ConvertFailure failure)
+    public static void ShowFailure(TargetChoice failure)
     {
-        string key = ConversionRules.FailureMessageKey(failure);
-        Main.NewText(Language.GetTextValue(key), 255, 220, 120);
+        string key = ConversionRules.FailureMessageKey(failure.Failure);
+        string charm = Lang.GetItemNameValue(CharmItem.ItemTypeFor(ConversionRules.NormalizeTier(failure.RequiredTier)));
+        Main.NewText(Language.GetTextValue(key, charm), 255, 220, 120);
     }
 
     public static void PlayCharmEffect(Vector2 center)

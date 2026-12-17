@@ -22,12 +22,19 @@ public class ConvertedMinion : ModNPC
     public int OwnerIndex = -1;
     public string OwnerName = "";
     public int SourceType = -1;
-    public bool Flying;
-    public RangedStyle Ranged;
+    public RosterEntry Entry;
     public int AttackCooldown;
     public bool Initialized;
 
     int jumpCooldown;
+
+    public bool Flying => Entry.Flying;
+
+    public RangedStyle Ranged => Entry.Ranged;
+
+    public MinionRole Role => Entry.Role;
+
+    public int SlotCost => Math.Max(1, Entry.SlotCost);
 
     public override void SetStaticDefaults()
     {
@@ -69,8 +76,7 @@ public class ConvertedMinion : ModNPC
         OwnerIndex = ownerIndex;
         OwnerName = ownerName ?? "";
         SourceType = sourceType;
-        Flying = stats.Flying;
-        Ranged = stats.Ranged;
+        Entry = ConversionRules.SanitizeEntry(stats.Entry);
         AttackCooldown = 0;
         jumpCooldown = 0;
         NPC.width = stats.Width;
@@ -92,8 +98,7 @@ public class ConvertedMinion : ModNPC
         OwnerIndex = ownerIndex;
         OwnerName = clean.OwnerName;
         SourceType = clean.SourceType;
-        Flying = clean.Flying;
-        Ranged = clean.Ranged;
+        Entry = clean.Entry;
         AttackCooldown = 0;
         jumpCooldown = 0;
         NPC.width = clean.Width;
@@ -114,8 +119,7 @@ public class ConvertedMinion : ModNPC
         return ConversionRules.SanitizeRecord(new MinionRecord(
             OwnerName,
             SourceType,
-            Flying,
-            Ranged,
+            Entry,
             NPC.Center.X,
             NPC.Center.Y,
             NPC.damage,
@@ -132,8 +136,11 @@ public class ConvertedMinion : ModNPC
         writer.Write(OwnerName ?? "");
         writer.Write((short)OwnerIndex);
         writer.Write((short)SourceType);
-        writer.Write(Flying);
-        writer.Write((byte)Ranged);
+        writer.Write((byte)Entry.Rank);
+        writer.Write((byte)Entry.Role);
+        writer.Write((byte)Entry.Ranged);
+        writer.Write(Entry.Flying);
+        writer.Write((byte)Entry.SlotCost);
         writer.Write(AttackCooldown);
         writer.Write(Initialized);
         writer.Write(NPC.damage);
@@ -150,8 +157,12 @@ public class ConvertedMinion : ModNPC
         OwnerName = reader.ReadString();
         OwnerIndex = reader.ReadInt16();
         SourceType = reader.ReadInt16();
-        Flying = reader.ReadBoolean();
-        Ranged = (RangedStyle)Math.Clamp((int)reader.ReadByte(), 0, (int)RangedStyle.Bone);
+        EnemyRank rank = (EnemyRank)reader.ReadByte();
+        MinionRole role = (MinionRole)reader.ReadByte();
+        RangedStyle ranged = (RangedStyle)reader.ReadByte();
+        bool flying = reader.ReadBoolean();
+        int slotCost = reader.ReadByte();
+        Entry = ConversionRules.SanitizeEntry(new RosterEntry(rank, role, ranged, flying, slotCost));
         AttackCooldown = reader.ReadInt32();
         Initialized = reader.ReadBoolean();
         NPC.damage = reader.ReadInt32();
@@ -202,10 +213,14 @@ public class ConvertedMinion : ModNPC
         }
 
         Vector2 goal;
-        if (target != null)
+        if (target != null && Role == MinionRole.Hopper)
+        {
+            goal = target.Center;
+        }
+        else if (target != null)
         {
             float side = ConversionRules.FlankDirection(NPC.whoAmI);
-            if (Ranged != RangedStyle.None)
+            if (Role == MinionRole.Shooter)
             {
                 float standOff = ConversionRules.RangedStandOffDistance(target.width, NPC.width);
                 if (Flying)
@@ -239,6 +254,8 @@ public class ConvertedMinion : ModNPC
 
         if (Flying)
             MoveFlying(goal);
+        else if (Role == MinionRole.Hopper)
+            MoveHopper(goal);
         else
             MoveGround(goal, target);
 
@@ -251,13 +268,13 @@ public class ConvertedMinion : ModNPC
 
         if (target != null && ConversionRules.ReadyToStrike(AttackCooldown))
         {
-            if (Ranged != RangedStyle.None)
+            if (Role == MinionRole.Shooter)
             {
                 if (Collision.CanHitLine(NPC.position, NPC.width, NPC.height, target.position, target.width, target.height))
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                         FireShot(target);
-                    AttackCooldown = ConversionRules.AttackCooldownTicks;
+                    AttackCooldown = ConversionRules.ShotFor(Ranged).CooldownTicks;
                 }
             }
             else if (InReach(target))
@@ -265,9 +282,9 @@ public class ConvertedMinion : ModNPC
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     int direction = target.Center.X >= NPC.Center.X ? 1 : -1;
-                    NPC.StrikeOtherNPC(target, NPC.damage, 2.5f, direction, false, false);
+                    NPC.StrikeOtherNPC(target, NPC.damage, Role == MinionRole.Guard ? 6f : 2.5f, direction, false, false);
                 }
-                AttackCooldown = ConversionRules.AttackCooldownTicks;
+                AttackCooldown = ConversionRules.MeleeCooldownTicks(Role);
             }
         }
     }
@@ -275,10 +292,12 @@ public class ConvertedMinion : ModNPC
     void FireShot(NPC target)
     {
         Vector2 center = NPC.Center;
-        Vec2 aim = ConversionRules.AimVelocity(
+        ShotProfile profile = ConversionRules.ShotFor(Ranged);
+        Vec2 aim = ConversionRules.AimWithDrop(
             new Vec2(center.X, center.Y),
             new Vec2(target.Center.X, target.Center.Y),
-            ConversionRules.ProjectileSpeed);
+            profile.Speed,
+            profile.Gravity);
         Vector2 velocity = new(aim.X, aim.Y);
         float offset = Math.Max(NPC.width, NPC.height) * 0.4f;
         Vector2 spawn = velocity.LengthSquared() > 0f
@@ -289,16 +308,18 @@ public class ConvertedMinion : ModNPC
             spawn,
             velocity,
             ModContent.ProjectileType<MinionShot>(),
-            NPC.damage,
+            ConversionRules.ShotDamage(NPC.damage, Ranged),
             2.5f,
-            OwnerIndex);
+            OwnerIndex,
+            (float)Ranged);
         SoundEngine.PlaySound(SoundID.Item8, center);
     }
 
     NPC FindTarget(Player owner)
     {
         MinionConfig config = ModContent.GetInstance<MinionConfig>();
-        float aggroRange = ConversionRules.AggroRangePixels(config.AggroRangeTiles);
+        float aggroRange = ConversionRules.AttackRangePixels(Role, config.AggroRangeTiles);
+        Vector2 reference = ConversionRules.MeasuresFromOwner(Role) ? owner.Center : NPC.Center;
         int count = Math.Min(Main.maxNPCs, Main.npc.Length);
         TargetSnapshot[] snapshots = new TargetSnapshot[count];
         for (int i = 0; i < count; i++)
@@ -308,7 +329,7 @@ public class ConvertedMinion : ModNPC
                 && other.whoAmI != NPC.whoAmI
                 && Vector2.Distance(other.Center, owner.Center) <= ConversionRules.GiveUpRangePixels;
             snapshots[i] = eligible
-                ? ConversionSystem.Snapshot(other, NPC.Center)
+                ? ConversionSystem.Snapshot(other, reference)
                 : new TargetSnapshot(false, false, false, false, false, false, false, 0f);
         }
         int index = ConversionRules.PickAttackTarget(snapshots, aggroRange, config.AttackBosses);
@@ -323,6 +344,8 @@ public class ConvertedMinion : ModNPC
             float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.2f + NPC.whoAmI) * 12f;
             return new Vector2(owner.Center.X + side * 72f, owner.Center.Y - 48f + bob);
         }
+        if (Role == MinionRole.Guard)
+            return new Vector2(owner.Center.X + owner.direction * ConversionRules.GuardFollowPixels, owner.Bottom.Y - NPC.height * 0.5f);
         return new Vector2(owner.Center.X + side * ConversionRules.FollowDistancePixels, owner.Bottom.Y - NPC.height * 0.5f);
     }
 
@@ -359,6 +382,20 @@ public class ConvertedMinion : ModNPC
             NPC.velocity.Y = ConversionRules.JumpVelocity;
             jumpCooldown = 18;
         }
+    }
+
+    void MoveHopper(Vector2 goal)
+    {
+        bool onGround = NPC.velocity.Y == 0f;
+        NPC.velocity.Y = Math.Min(NPC.velocity.Y + ConversionRules.GravityPerTick, ConversionRules.MaxFallSpeed);
+        if (!onGround)
+            return;
+        NPC.velocity.X *= ConversionRules.HopGroundFriction;
+        if (jumpCooldown > 0 || Math.Abs(goal.X - NPC.Center.X) < ConversionRules.HopSettleDistance)
+            return;
+        Vec2 hop = ConversionRules.HopToward(new Vec2(NPC.Center.X, NPC.Center.Y), new Vec2(goal.X, goal.Y));
+        NPC.velocity = new Vector2(hop.X, hop.Y);
+        jumpCooldown = ConversionRules.HopCooldownTicks;
     }
 
     bool InReach(NPC target)

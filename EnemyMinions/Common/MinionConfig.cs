@@ -4,6 +4,19 @@ using Terraria.ModLoader.Config;
 
 namespace EnemyMinions.Common;
 
+/// <summary>
+/// Which charm, if any, can charm enemies added by other mods. Each value after Never is one
+/// more than the EnemyRank whose charm tier it names.
+/// </summary>
+public enum ModdedEnemyCharm
+{
+    Never = 0,
+    Basic = 1,
+    Greater = 2,
+    Master = 3,
+    Celestial = 4,
+}
+
 public class MinionConfig : ModConfig
 {
     public static MinionConfig Instance => ModContent.GetInstance<MinionConfig>();
@@ -39,6 +52,16 @@ public class MinionConfig : ModConfig
     [Slider]
     [DefaultValue(ConversionRules.DefaultAggroRangeTiles)]
     public int AggroRangeTiles { get; set; } = ConversionRules.DefaultAggroRangeTiles;
+
+    [DefaultValue(true)]
+    public bool RequireStrongerCharms { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool LargeEnemiesTakeMoreSlots { get; set; } = true;
+
+    [DrawTicks]
+    [DefaultValue(ModdedEnemyCharm.Greater)]
+    public ModdedEnemyCharm ModdedEnemies { get; set; } = ModdedEnemyCharm.Greater;
 
     [DefaultValue(true)]
     public bool AttackBosses { get; set; } = true;

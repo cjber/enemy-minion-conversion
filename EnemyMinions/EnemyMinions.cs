@@ -18,7 +18,11 @@ public sealed class EnemyMinions : Mod
         if (type == PacketType.CharmFailed)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
-                ConversionSystem.ShowFailure((ConvertFailure)reader.ReadByte());
+            {
+                ConvertFailure failure = (ConvertFailure)reader.ReadByte();
+                int requiredTier = reader.ReadByte();
+                ConversionSystem.ShowFailure(new TargetChoice(-1, failure, requiredTier));
+            }
             return;
         }
         if (type == PacketType.CharmEffect || type == PacketType.DismissEffect)
@@ -48,7 +52,7 @@ public sealed class EnemyMinions : Mod
         if (type == PacketType.Charm)
         {
             CharmTier tier = ConversionRules.NormalizeTier(tierByte);
-            if (!ConversionSystem.TryConvertNearest(player, tier, out ConvertFailure failure))
+            if (ConversionSystem.ConvertWithCharm(player, tier, out TargetChoice failure) == 0)
                 ConversionSystem.SendFailure(playerIndex, failure);
         }
         else if (type == PacketType.Dismiss)

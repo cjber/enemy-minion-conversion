@@ -9,7 +9,7 @@ using Terraria.ModLoader.IO;
 namespace EnemyMinions.Common;
 
 /// <summary>
-/// Saves the owner, captured enemy, behaviour and scaled stats of live converted minions with the world
+/// Saves the owner, captured enemy, roster entry and scaled stats of live converted minions with the world
 /// and spawns them back beside their owner after a save and reload.
 /// </summary>
 public class MinionSaveSystem : ModSystem
@@ -168,8 +168,11 @@ public class MinionSaveSystem : ModSystem
         TagCompound tag = new();
         tag["owner"] = record.OwnerName;
         tag["source"] = record.SourceType;
-        tag["flying"] = record.Flying;
-        tag["ranged"] = (int)record.Ranged;
+        tag["rank"] = (int)record.Entry.Rank;
+        tag["role"] = (int)record.Entry.Role;
+        tag["ranged"] = (int)record.Entry.Ranged;
+        tag["flying"] = record.Entry.Flying;
+        tag["slots"] = record.Entry.SlotCost;
         tag["x"] = record.X;
         tag["y"] = record.Y;
         tag["damage"] = record.Damage;
@@ -194,8 +197,12 @@ public class MinionSaveSystem : ModSystem
         record = ConversionRules.SanitizeRecord(new MinionRecord(
             owner,
             sourceType,
-            tag.GetBool("flying"),
-            (RangedStyle)System.Math.Clamp(tag.GetInt("ranged"), 0, (int)RangedStyle.Bone),
+            new RosterEntry(
+                (EnemyRank)tag.GetInt("rank"),
+                (MinionRole)tag.GetInt("role"),
+                (RangedStyle)tag.GetInt("ranged"),
+                tag.GetBool("flying"),
+                tag.GetInt("slots")),
             tag.GetFloat("x"),
             tag.GetFloat("y"),
             tag.GetInt("damage"),

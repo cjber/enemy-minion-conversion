@@ -26,8 +26,13 @@ TargetSnapshot Target(
     bool invulnerable = false,
     bool dontTakeDamage = false,
     bool critter = false,
-    float distance = 100f) =>
-    new(active, friendly, town, boss, invulnerable, dontTakeDamage, critter, distance);
+    float distance = 100f,
+    int requiredTier = 0,
+    int slotCost = 1) =>
+    new(active, friendly, town, boss, invulnerable, dontTakeDamage, critter, distance, requiredTier, slotCost);
+
+RosterEntry walker = new(EnemyRank.PreHardmode, MinionRole.Brawler, RangedStyle.None, false, 1);
+RosterEntry flyer = new(EnemyRank.PreHardmode, MinionRole.Flyer, RangedStyle.None, true, 1);
 
 // Config clamping and range
 Check("default max minions is 3", ConversionRules.DefaultMaxMinions == 3);
@@ -52,29 +57,29 @@ Check("aggro range tiles convert to pixels", ConversionRules.AggroRangePixels(25
 
 // Target validation
 Check("ordinary enemy in range can be charmed",
-    ConversionRules.ValidateTarget(Target(), 0, 3, 720f) == ConvertFailure.None);
+    ConversionRules.ValidateTarget(Target(), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.None);
 Check("inactive target gives no target",
-    ConversionRules.ValidateTarget(Target(active: false), 0, 3, 720f) == ConvertFailure.NoTarget);
+    ConversionRules.ValidateTarget(Target(active: false), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.NoTarget);
 Check("friendly NPC is not hostile",
-    ConversionRules.ValidateTarget(Target(friendly: true), 0, 3, 720f) == ConvertFailure.NotHostile);
+    ConversionRules.ValidateTarget(Target(friendly: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.NotHostile);
 Check("town NPC is not hostile",
-    ConversionRules.ValidateTarget(Target(town: true), 0, 3, 720f) == ConvertFailure.NotHostile);
+    ConversionRules.ValidateTarget(Target(town: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.NotHostile);
 Check("critter is not hostile",
-    ConversionRules.ValidateTarget(Target(critter: true), 0, 3, 720f) == ConvertFailure.NotHostile);
+    ConversionRules.ValidateTarget(Target(critter: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.NotHostile);
 Check("boss cannot be charmed",
-    ConversionRules.ValidateTarget(Target(boss: true), 0, 3, 720f) == ConvertFailure.Boss);
+    ConversionRules.ValidateTarget(Target(boss: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.Boss);
 Check("invulnerable enemy cannot be charmed",
-    ConversionRules.ValidateTarget(Target(invulnerable: true), 0, 3, 720f) == ConvertFailure.Invulnerable);
+    ConversionRules.ValidateTarget(Target(invulnerable: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.Invulnerable);
 Check("target that takes no damage cannot be charmed",
-    ConversionRules.ValidateTarget(Target(dontTakeDamage: true), 0, 3, 720f) == ConvertFailure.Invulnerable);
+    ConversionRules.ValidateTarget(Target(dontTakeDamage: true), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.Invulnerable);
 Check("target beyond range is out of range",
-    ConversionRules.ValidateTarget(Target(distance: 721f), 0, 3, 720f) == ConvertFailure.OutOfRange);
+    ConversionRules.ValidateTarget(Target(distance: 721f), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.OutOfRange);
 Check("target exactly at range is allowed",
-    ConversionRules.ValidateTarget(Target(distance: 720f), 0, 3, 720f) == ConvertFailure.None);
+    ConversionRules.ValidateTarget(Target(distance: 720f), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.None);
 Check("target at minion cap is refused",
-    ConversionRules.ValidateTarget(Target(), 3, 3, 720f) == ConvertFailure.MinionCap);
+    ConversionRules.ValidateTarget(Target(), 3, 3, 720f, CharmTier.Basic) == ConvertFailure.MinionCap);
 Check("one below cap is allowed",
-    ConversionRules.ValidateTarget(Target(), 2, 3, 720f) == ConvertFailure.None);
+    ConversionRules.ValidateTarget(Target(), 2, 3, 720f, CharmTier.Basic) == ConvertFailure.None);
 
 // Nearest-target choice
 var targets = new List<TargetSnapshot>
@@ -83,7 +88,7 @@ var targets = new List<TargetSnapshot>
     Target(distance: 250f),
     Target(distance: 90f),
 };
-TargetChoice near = ConversionRules.ChooseConvertTarget(targets, 0, 3, 720f);
+TargetChoice near = ConversionRules.ChooseConvertTarget(targets, 0, 3, 720f, CharmTier.Basic);
 Check("nearest convertible enemy is chosen", near.Index == 2 && near.Failure == ConvertFailure.None);
 
 var bossBehind = new List<TargetSnapshot>
@@ -91,23 +96,23 @@ var bossBehind = new List<TargetSnapshot>
     Target(distance: 50f, boss: true),
     Target(distance: 200f),
 };
-TargetChoice skipBoss = ConversionRules.ChooseConvertTarget(bossBehind, 0, 3, 720f);
+TargetChoice skipBoss = ConversionRules.ChooseConvertTarget(bossBehind, 0, 3, 720f, CharmTier.Basic);
 Check("a boss in front does not block charming a zombie behind it", skipBoss.Index == 1 && skipBoss.Failure == ConvertFailure.None);
 
 var onlyBoss = new List<TargetSnapshot> { Target(distance: 50f, boss: true) };
-TargetChoice bossOnly = ConversionRules.ChooseConvertTarget(onlyBoss, 0, 3, 720f);
+TargetChoice bossOnly = ConversionRules.ChooseConvertTarget(onlyBoss, 0, 3, 720f, CharmTier.Basic);
 Check("only a boss reports boss failure", bossOnly.Index == -1 && bossOnly.Failure == ConvertFailure.Boss);
 
 var outOfRange = new List<TargetSnapshot> { Target(distance: 800f) };
-TargetChoice farAway = ConversionRules.ChooseConvertTarget(outOfRange, 0, 3, 720f);
+TargetChoice farAway = ConversionRules.ChooseConvertTarget(outOfRange, 0, 3, 720f, CharmTier.Basic);
 Check("enemy outside range reports out of range", farAway.Index == -1 && farAway.Failure == ConvertFailure.OutOfRange);
 
 var full = new List<TargetSnapshot> { Target(distance: 100f) };
-TargetChoice capped = ConversionRules.ChooseConvertTarget(full, 3, 3, 720f);
+TargetChoice capped = ConversionRules.ChooseConvertTarget(full, 3, 3, 720f, CharmTier.Basic);
 Check("full minion slots report minion cap", capped.Index == -1 && capped.Failure == ConvertFailure.MinionCap);
 
 var empty = new List<TargetSnapshot> { Target(active: false), Target(distance: 500f, friendly: true) };
-TargetChoice none = ConversionRules.ChooseConvertTarget(empty, 0, 3, 720f);
+TargetChoice none = ConversionRules.ChooseConvertTarget(empty, 0, 3, 720f, CharmTier.Basic);
 Check("no hostile enemy reports not hostile", none.Index == -1 && none.Failure == ConvertFailure.NotHostile);
 
 // Attack targeting allows bosses but not friendly or invulnerable NPCs
@@ -138,38 +143,57 @@ Check("attack selection with boss attacks off and only a boss picks nothing",
     ConversionRules.PickAttackTarget(new List<TargetSnapshot> { Target(boss: true) }, 640f, false) == -1);
 
 // Enemy stats to minion stats
-MinionStats zombie = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false, RangedStyle.None));
+MinionStats zombie = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, walker));
 Check("zombie minion damage is 60 percent of enemy damage", zombie.Damage == 12);
 Check("zombie minion health is 80 percent of enemy health", zombie.MaxLife == 36);
 Check("zombie minion keeps defense", zombie.Defense == 5);
 Check("zombie minion keeps knockback resist", Math.Abs(zombie.KnockBackResist - 0.5f) < 0.0001f);
 Check("zombie minion keeps body size", zombie.Width == 18 && zombie.Height == 40);
-Check("zombie minion walks", !zombie.Flying);
+Check("zombie minion walks", !zombie.Entry.Flying);
 
-MinionStats demonEye = ConversionRules.ComputeStats(new EnemySnapshot(60, 18, 0, 0.8f, 30, 30, true, RangedStyle.None));
+MinionStats demonEye = ConversionRules.ComputeStats(new EnemySnapshot(60, 18, 0, 0.8f, 30, 30, flyer));
 Check("demon eye minion damage rounds away from zero", demonEye.Damage == 11);
 Check("demon eye minion health is 48", demonEye.MaxLife == 48);
-Check("demon eye minion flies", demonEye.Flying);
+Check("demon eye minion flies", demonEye.Entry.Flying);
 
-MinionStats boosted = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false, RangedStyle.None), 150, 200);
+MinionStats boosted = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, walker), 150, 200);
 Check("damage percent scales minion damage", boosted.Damage == 30);
 Check("health percent scales minion health", boosted.MaxLife == 90);
-MinionStats reduced = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, false, RangedStyle.None), 1, 1);
+MinionStats reduced = ConversionRules.ComputeStats(new EnemySnapshot(45, 20, 5, 0.5f, 18, 40, walker), 1, 1);
 Check("out of range percentages clamp to the minimum", reduced.Damage == 5 && reduced.MaxLife == 20);
-MinionStats cappedScale = ConversionRules.ComputeStats(new EnemySnapshot(1000, 100, 5, 0.5f, 18, 40, false, RangedStyle.None), 999, 999);
-Check("out of range percentages clamp to the maximum", cappedScale.Damage == 120 && cappedScale.MaxLife == 600);
+MinionStats cappedScale = ConversionRules.ComputeStats(new EnemySnapshot(1000, 100, 5, 0.5f, 18, 40, walker), 999, 999);
+Check("out of range percentages clamp to the pre-Hardmode caps", cappedScale.Damage == 40 && cappedScale.MaxLife == 400);
 
-MinionStats tiny = ConversionRules.ComputeStats(new EnemySnapshot(5, 1, -10, 2f, 4, 4, false, RangedStyle.None));
+MinionStats tiny = ConversionRules.ComputeStats(new EnemySnapshot(5, 1, -10, 2f, 4, 4, walker));
 Check("weak enemy minion damage has floor 1", tiny.Damage == ConversionRules.MinDamage);
 Check("weak enemy minion life has floor 20", tiny.MaxLife == ConversionRules.MinLife);
 Check("negative defense clamps to zero", tiny.Defense == 0);
 Check("knockback resist clamps high", tiny.KnockBackResist == 1f);
 Check("body size clamps low", tiny.Width == ConversionRules.MinBodySize && tiny.Height == ConversionRules.MinBodySize);
 
-MinionStats giant = ConversionRules.ComputeStats(new EnemySnapshot(5000, 999, 120, -1f, 400, 400, false, RangedStyle.None));
-Check("huge enemy minion damage clamps at 120", giant.Damage == ConversionRules.MaxDamage);
-Check("huge enemy minion life clamps at 600", giant.MaxLife == ConversionRules.MaxLife);
-Check("huge enemy minion defense clamps at 50", giant.Defense == ConversionRules.MaxDefense);
+MinionStats giant = ConversionRules.ComputeStats(new EnemySnapshot(5000, 999, 120, -1f, 400, 400, walker));
+Check("huge pre-Hardmode enemy damage clamps at its rank cap", giant.Damage == ConversionRules.RankMaxDamage(EnemyRank.PreHardmode));
+Check("huge pre-Hardmode enemy life clamps at its rank cap", giant.MaxLife == ConversionRules.RankMaxLife(EnemyRank.PreHardmode));
+Check("huge enemy minion defense clamps at the defense cap", giant.Defense == ConversionRules.MaxDefense);
+MinionStats lunarGiant = ConversionRules.ComputeStats(new EnemySnapshot(5000, 999, 120, 0f, 40, 40, walker with { Rank = EnemyRank.Lunar }));
+Check("rank caps rise with progression",
+    lunarGiant.Damage == ConversionRules.RankMaxDamage(EnemyRank.Lunar)
+    && ConversionRules.RankMaxDamage(EnemyRank.PreHardmode) < ConversionRules.RankMaxDamage(EnemyRank.Hardmode)
+    && ConversionRules.RankMaxDamage(EnemyRank.Hardmode) < ConversionRules.RankMaxDamage(EnemyRank.PostPlantera)
+    && ConversionRules.RankMaxDamage(EnemyRank.PostPlantera) < ConversionRules.RankMaxDamage(EnemyRank.Lunar)
+    && ConversionRules.RankMaxLife(EnemyRank.PreHardmode) < ConversionRules.RankMaxLife(EnemyRank.Lunar));
+
+RosterEntry guardEntry = new(EnemyRank.PreHardmode, MinionRole.Guard, RangedStyle.None, false, 1);
+MinionStats guard = ConversionRules.ComputeStats(new EnemySnapshot(100, 20, 10, 0.5f, 18, 40, guardEntry));
+Check("guards get extra defense and health and cannot be knocked back",
+    guard.Defense == 10 * ConversionRules.GuardDefensePercent / 100 + ConversionRules.GuardDefenseBonus
+    && guard.MaxLife == 100
+    && guard.KnockBackResist == 0f);
+Check("guards only fight enemies close to their owner",
+    ConversionRules.AttackRangePixels(MinionRole.Guard, 40) == ConversionRules.GuardRadiusTiles * 16
+    && ConversionRules.AttackRangePixels(MinionRole.Brawler, 40) == 40 * 16
+    && ConversionRules.MeasuresFromOwner(MinionRole.Guard)
+    && !ConversionRules.MeasuresFromOwner(MinionRole.Shooter));
 Check("negative knockback resist clamps to zero", giant.KnockBackResist == 0f);
 Check("body size clamps high", giant.Width == ConversionRules.MaxBodyWidth && giant.Height == ConversionRules.MaxBodyHeight);
 
@@ -177,15 +201,86 @@ Check("body size clamps high", giant.Width == ConversionRules.MaxBodyWidth && gi
 Check("basic charm adds no slots or stats", ConversionRules.TierSlotBonus(CharmTier.Basic) == 0 && ConversionRules.TierStatBonusPercent(CharmTier.Basic) == 0);
 Check("greater charm adds one slot", ConversionRules.TierSlotBonus(CharmTier.Greater) == 1 && ConversionRules.EffectiveMaxMinions(3, CharmTier.Greater) == 4);
 Check("master charm adds three slots", ConversionRules.TierSlotBonus(CharmTier.Master) == 3 && ConversionRules.EffectiveMaxMinions(3, CharmTier.Master) == 6);
-Check("effective minion cap clamps at the tier ceiling", ConversionRules.EffectiveMaxMinions(9, CharmTier.Master) == ConversionRules.MaxEffectiveMinions);
 Check("tier stat bonus scales configured percentages", ConversionRules.EffectiveDamagePercent(60, CharmTier.Greater) == 80 && ConversionRules.EffectiveHealthPercent(80, CharmTier.Master) == 130);
 Check("tier stat bonus clamps at the configured maximum", ConversionRules.EffectiveDamagePercent(200, CharmTier.Master) == ConversionRules.MaxDamagePercent);
 Check("tier range scales configured tiles", ConversionRules.EffectiveRangeTiles(45, CharmTier.Basic) == 45 && ConversionRules.EffectiveRangeTiles(45, CharmTier.Master) == 68);
 Check("tier range pixels scale by the tier percentage", Math.Abs(ConversionRules.EffectiveRangePixels(45, CharmTier.Greater) - 45 * 16 * 1.2f) < 0.01f);
-Check("only the master charm converts three enemies at once", ConversionRules.CharmCount(CharmTier.Basic) == 1 && ConversionRules.CharmCount(CharmTier.Greater) == 1 && ConversionRules.CharmCount(CharmTier.Master) == 3);
-Check("tier normalisation clamps out of range values", ConversionRules.NormalizeTier(-2) == CharmTier.Basic && ConversionRules.NormalizeTier(9) == CharmTier.Master);
-Check("tier effective cap allows values above the config maximum", ConversionRules.ValidateTarget(Target(), 10, 12, 720f) == ConvertFailure.None);
-Check("ranged style carries through stats", ConversionRules.ComputeStats(new EnemySnapshot(80, 20, 4, 0.5f, 20, 40, false, RangedStyle.Arrow)).Ranged == RangedStyle.Arrow);
+Check("celestial charm adds five slots", ConversionRules.EffectiveMaxMinions(3, CharmTier.Celestial) == 8 && ConversionRules.EffectiveMaxMinions(9, CharmTier.Celestial) == ConversionRules.MaxEffectiveMinions);
+Check("master and celestial charms convert several enemies at once",
+    ConversionRules.CharmCount(CharmTier.Basic) == 1 && ConversionRules.CharmCount(CharmTier.Greater) == 1
+    && ConversionRules.CharmCount(CharmTier.Master) == 3 && ConversionRules.CharmCount(CharmTier.Celestial) == 4);
+Check("tier normalisation clamps out of range values", ConversionRules.NormalizeTier(-2) == CharmTier.Basic && ConversionRules.NormalizeTier(9) == CharmTier.Celestial);
+Check("tier effective cap allows values above the config maximum", ConversionRules.ValidateTarget(Target(), 10, 12, 720f, CharmTier.Basic) == ConvertFailure.None);
+RosterEntry archerEntry = new(EnemyRank.Hardmode, MinionRole.Shooter, RangedStyle.Arrow, false, 1);
+Check("ranged style carries through stats", ConversionRules.ComputeStats(new EnemySnapshot(80, 20, 4, 0.5f, 20, 40, archerEntry)).Entry.Ranged == RangedStyle.Arrow);
+
+// Progression gating and slot cost
+Check("each rank needs its matching charm when gating is on",
+    ConversionRules.RequiredTier(EnemyRank.PreHardmode, true) == (int)CharmTier.Basic
+    && ConversionRules.RequiredTier(EnemyRank.Hardmode, true) == (int)CharmTier.Greater
+    && ConversionRules.RequiredTier(EnemyRank.PostPlantera, true) == (int)CharmTier.Master
+    && ConversionRules.RequiredTier(EnemyRank.Lunar, true) == (int)CharmTier.Celestial);
+Check("every rank needs only the basic charm when gating is off", ConversionRules.RequiredTier(EnemyRank.Lunar, false) == (int)CharmTier.Basic);
+Check("a weaker charm reports the enemy is too strong",
+    ConversionRules.ValidateTarget(Target(requiredTier: 1), 0, 3, 720f, CharmTier.Basic) == ConvertFailure.TooStrong
+    && ConversionRules.ValidateTarget(Target(requiredTier: 1), 0, 3, 720f, CharmTier.Greater) == ConvertFailure.None);
+Check("an enemy off the roster cannot be charmed by any charm",
+    ConversionRules.ValidateTarget(Target(requiredTier: ConversionRules.NeverCharmable), 0, 3, 720f, CharmTier.Celestial) == ConvertFailure.NotOnRoster);
+Check("a two slot enemy needs two free slots",
+    ConversionRules.ValidateTarget(Target(slotCost: 2), 2, 3, 720f, CharmTier.Basic) == ConvertFailure.MinionCap
+    && ConversionRules.ValidateTarget(Target(slotCost: 2), 1, 3, 720f, CharmTier.Basic) == ConvertFailure.None);
+TargetChoice gated = ConversionRules.ChooseConvertTarget(
+    new List<TargetSnapshot> { Target(distance: 50f, requiredTier: 2), Target(distance: 300f, requiredTier: 0) }, 0, 3, 720f, CharmTier.Basic);
+Check("a too strong enemy in front does not block a weaker one behind it", gated.Index == 1 && gated.Failure == ConvertFailure.None);
+TargetChoice onlyStrong = ConversionRules.ChooseConvertTarget(new List<TargetSnapshot> { Target(distance: 50f, requiredTier: 2) }, 0, 3, 720f, CharmTier.Basic);
+Check("only a too strong enemy reports the charm it needs",
+    onlyStrong.Index == -1 && onlyStrong.Failure == ConvertFailure.TooStrong && onlyStrong.RequiredTier == 2);
+RosterEntry big = walker with { SlotCost = 2 };
+Check("large enemy slot cost follows the config", ConversionRules.SlotCost(big, true) == 2 && ConversionRules.SlotCost(big, false) == 1);
+Check("slot cost clamps to the allowed range", ConversionRules.SlotCost(walker with { SlotCost = 9 }, true) == ConversionRules.MaxSlotCost);
+Check("too strong failure shows the too strong message", ConversionRules.FailureMessageKey(ConvertFailure.TooStrong) == "Mods.EnemyMinions.Messages.TooStrong");
+Check("off roster failure shows cannot charm", ConversionRules.FailureMessageKey(ConvertFailure.NotOnRoster) == "Mods.EnemyMinions.Messages.CannotCharm");
+
+// Roster entries stay consistent
+Check("a shooter without a shot style becomes a brawler or flyer",
+    ConversionRules.SanitizeEntry(new RosterEntry(EnemyRank.Hardmode, MinionRole.Shooter, RangedStyle.None, false, 1)).Role == MinionRole.Brawler
+    && ConversionRules.SanitizeEntry(new RosterEntry(EnemyRank.Hardmode, MinionRole.Shooter, RangedStyle.None, true, 1)).Role == MinionRole.Flyer);
+Check("flyers always fly and walkers never do",
+    ConversionRules.SanitizeEntry(flyer with { Flying = false }).Flying
+    && !ConversionRules.SanitizeEntry(walker with { Flying = true }).Flying);
+Check("a melee role drops a stray shot style", ConversionRules.SanitizeEntry(walker with { Ranged = RangedStyle.Gun }).Ranged == RangedStyle.None);
+Check("bad saved role, rank and style values are repaired",
+    ConversionRules.SanitizeEntry(new RosterEntry((EnemyRank)9, (MinionRole)42, (RangedStyle)77, false, 0)) == new RosterEntry(EnemyRank.Lunar, MinionRole.Brawler, RangedStyle.None, false, 1));
+Check("modded enemies get a plain brawler or flyer entry",
+    ConversionRules.UnlistedEntry(EnemyRank.Hardmode, true) == new RosterEntry(EnemyRank.Hardmode, MinionRole.Flyer, RangedStyle.None, true, 1)
+    && ConversionRules.UnlistedEntry(EnemyRank.Hardmode, false).Role == MinionRole.Brawler);
+
+// Shot styles
+foreach (RangedStyle style in Enum.GetValues<RangedStyle>())
+{
+    ShotProfile shot = ConversionRules.ShotFor(style);
+    Check($"{style} shot has sane values", shot.CooldownTicks > 0 && shot.Speed > 0f && shot.Gravity >= 0f && shot.Pierce >= 1 && shot.DamagePercent > 0);
+}
+Check("stingers poison, fire burns and ichor lowers defense",
+    ConversionRules.ShotFor(RangedStyle.Sting).Debuff == ShotDebuff.Poisoned
+    && ConversionRules.ShotFor(RangedStyle.Fire).Debuff == ShotDebuff.OnFire
+    && ConversionRules.ShotFor(RangedStyle.Ichor).Debuff == ShotDebuff.Ichor);
+Check("magic bolts home and bones pierce",
+    ConversionRules.ShotFor(RangedStyle.Magic).Homing && ConversionRules.ShotFor(RangedStyle.Bone).Pierce > 1);
+Check("guns fire fastest for less damage per shot",
+    ConversionRules.ShotFor(RangedStyle.Gun).CooldownTicks < ConversionRules.ShotFor(RangedStyle.Arrow).CooldownTicks
+    && ConversionRules.ShotDamage(20, RangedStyle.Gun) == 17);
+Check("shot damage never drops below one", ConversionRules.ShotDamage(0, RangedStyle.Gun) == ConversionRules.MinDamage);
+Vec2 straight = ConversionRules.AimWithDrop(new Vec2(0f, 0f), new Vec2(100f, 0f), 10f, 0f);
+Vec2 lobbed = ConversionRules.AimWithDrop(new Vec2(0f, 0f), new Vec2(100f, 0f), 10f, 0.2f);
+Check("shots without gravity aim straight", Math.Abs(straight.Y) < 0.0001f);
+Check("falling shots aim above the target", lobbed.Y < 0f && Math.Abs(lobbed.Length - 10f) < 0.001f);
+
+// Hopping
+Vec2 hop = ConversionRules.HopToward(new Vec2(0f, 0f), new Vec2(500f, 0f));
+Check("hops toward a far goal at the hop speed cap", hop.X == ConversionRules.HopMaxSpeed && hop.Y == ConversionRules.HopVelocity);
+Check("hops go higher when the goal is above", ConversionRules.HopToward(new Vec2(0f, 0f), new Vec2(-50f, -100f)).Y == ConversionRules.HighHopVelocity);
+Check("hops move left toward a goal on the left", ConversionRules.HopToward(new Vec2(0f, 0f), new Vec2(-50f, 0f)).X < 0f);
 
 // Ranged aiming and stand-off
 Check("ranged stand off distance adds a wider gap",
@@ -196,24 +291,29 @@ Vec2 sameSpot = ConversionRules.AimVelocity(new Vec2(10f, 10f), new Vec2(10f, 10
 Check("aim velocity from the same spot points right", sameSpot.X == 5f && sameSpot.Y == 0f);
 
 // Saved minion records keep valid values
-MinionRecord dirtyRecord = new("Owner", -3, true, RangedStyle.Sting, 12f, 34f, 999, -5, 9999, 999, 3f, 2, 9999);
+RosterEntry hornetEntry = new(EnemyRank.PreHardmode, MinionRole.Shooter, RangedStyle.Sting, true, 1);
+MinionRecord dirtyRecord = new("Owner", -3, hornetEntry, 12f, 34f, 999, -5, 9999, 999, 3f, 2, 9999);
 MinionRecord cleanRecord = ConversionRules.SanitizeRecord(dirtyRecord);
-Check("saved minion record clamps stats and source", cleanRecord.SourceType == 0 && cleanRecord.Damage == ConversionRules.MaxDamage && cleanRecord.LifeMax == ConversionRules.MaxLife && cleanRecord.Life == 1);
+Check("saved minion record clamps stats to its rank and source", cleanRecord.SourceType == 0 && cleanRecord.Damage == ConversionRules.RankMaxDamage(EnemyRank.PreHardmode) && cleanRecord.LifeMax == ConversionRules.RankMaxLife(EnemyRank.PreHardmode) && cleanRecord.Life == 1);
 Check("saved minion record clamps defense, body and knockback", cleanRecord.Defense == ConversionRules.MaxDefense && cleanRecord.KnockBackResist == 1f && cleanRecord.Width == ConversionRules.MinBodySize && cleanRecord.Height == ConversionRules.MaxBodyHeight);
-Check("saved minion record keeps flying and ranged style", cleanRecord.Flying && cleanRecord.Ranged == RangedStyle.Sting);
+Check("saved minion record keeps its roster entry", cleanRecord.Entry == hornetEntry);
 
 // Attack cooldown and teleport rules
 Check("ready to strike at zero cooldown", ConversionRules.ReadyToStrike(0));
 Check("not ready to strike during cooldown", !ConversionRules.ReadyToStrike(1));
 Check("cooldown ticks down", ConversionRules.TickCooldown(24) == 23);
-int cooldown = ConversionRules.AttackCooldownTicks;
+int cooldown = ConversionRules.MeleeCooldownTicks(MinionRole.Brawler);
 int blockedTicks = 0;
 while (!ConversionRules.ReadyToStrike(cooldown))
 {
     blockedTicks++;
     cooldown = ConversionRules.TickCooldown(cooldown);
 }
-Check("cooldown blocks exactly 24 ticks after a strike", blockedTicks == ConversionRules.AttackCooldownTicks && cooldown == 0);
+Check("cooldown blocks exactly 24 ticks after a brawler strike", blockedTicks == 24 && cooldown == 0);
+Check("flyers strike faster and guards and hoppers slower than brawlers",
+    ConversionRules.MeleeCooldownTicks(MinionRole.Flyer) < 24
+    && ConversionRules.MeleeCooldownTicks(MinionRole.Guard) > 24
+    && ConversionRules.MeleeCooldownTicks(MinionRole.Hopper) > 24);
 Check("cooldown never goes below zero", ConversionRules.TickCooldown(0) == 0 && ConversionRules.TickCooldown(-5) == 0);
 Check("owner within teleport range is not teleported", !ConversionRules.ShouldTeleport(999f));
 Check("owner beyond teleport range teleports minion", ConversionRules.ShouldTeleport(1001f));
