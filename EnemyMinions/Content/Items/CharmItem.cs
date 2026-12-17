@@ -79,7 +79,7 @@ public abstract class CharmItem : ModItem
                 else
                 {
                     Main.NewText(Language.GetTextValue("Mods.EnemyMinions.Messages.Dismissed"), 120, 235, 255);
-                    SendPacket(PacketType.Dismiss, player, 0);
+                    SendPacket(PacketType.Dismiss, player);
                 }
                 return true;
             }
