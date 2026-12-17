@@ -111,32 +111,11 @@ Configs: {
 	}
 
 	ModdedEnemyCharm: {
-		Never: {
-			Label: Never
-			Tooltip: ""
-		}
-
-		Basic: {
-			Label: Obedience Charm
-			Tooltip: ""
-		}
-
-		Greater: {
-			Label: Greater Obedience Charm
-			Tooltip: ""
-		}
-
-		Master: {
-			Label: Master Obedience Charm
-			Tooltip: ""
-		}
-
-		Celestial: {
-			Label: Celestial Obedience Charm
-			Tooltip: ""
-		}
-
-		Tooltip: ""
+		Never.Label: Never
+		Basic.Label: Obedience Charm
+		Greater.Label: Greater Obedience Charm
+		Master.Label: Master Obedience Charm
+		Celestial.Label: Celestial Obedience Charm
 	}
 }
 
