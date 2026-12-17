@@ -432,7 +432,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     readonly Dictionary<int, float> pinned = new();
 
-    static readonly Actor[] HallowAllies = { new(NPCID.Unicorn, 85f), new(NPCID.Pixie, 150f, -50f) };
+    static readonly Actor[] HallowAllies = { new(NPCID.GoblinArcher, 85f), new(NPCID.Harpy, 150f, -60f) };
     static readonly Actor[] DuskAllies = { new(NPCID.GiantTortoise, 90f), new(NPCID.Hornet, 150f, -55f) };
 
     bool Dusk => ShotFiles[shotIndex] == "lead-hallow-dusk.png";
@@ -463,7 +463,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     Actor[] LeadAllies() => Dusk ? DuskAllies : HallowAllies;
 
-    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 225f) : new Actor(NPCID.Zombie, 225f);
+    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 225f) : new Actor(NPCID.Skeleton, 225f);
 
     Actor[] LeadHostiles() => Dusk
         ? new Actor[] { new(NPCID.Derpling, 330f), new(NPCID.Derpling, 395f) }
@@ -496,12 +496,15 @@ public class EnemyMinionsCaptureSystem : ModSystem
         }
         if (!turned)
         {
+            if (pinned.Count == 0 && CountMinions() >= LeadAllies().Length)
+            {
+                foreach (Actor ally in LeadAllies())
+                    PinMinion(player, ally);
+            }
             if (timer < 45 || !MinionsPlaced(LeadAllies().Length))
                 return false;
             turned = true;
             turnTick = timer;
-            foreach (Actor ally in LeadAllies())
-                PinMinion(player, ally);
             Actor turning = LeadTurning();
             Spawn(player, turning.Dx, turning.Type, turning.Dy);
             Convert(player, 2, 1);
