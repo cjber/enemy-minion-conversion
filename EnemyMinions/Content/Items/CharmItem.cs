@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 namespace EnemyMinions.Content.Items;
 
 /// <summary>
-/// Shared behaviour for the three Obedience Charm tiers: left-click charms nearby enemies,
+/// Shared behaviour for the four Obedience Charm tiers: left-click charms nearby enemies,
 /// right-click dismisses every converted minion the player owns.
 /// </summary>
 public abstract class CharmItem : ModItem
@@ -99,7 +99,7 @@ public abstract class CharmItem : ModItem
                 ConversionSystem.ShowFailure(choice);
                 return true;
             }
-            SendPacket(PacketType.Charm, player, (byte)tier);
+            SendPacket(PacketType.Charm, player);
             return true;
         }
 
@@ -124,13 +124,11 @@ public abstract class CharmItem : ModItem
         tooltips.Add(new TooltipLine(Mod, "EnemyMinionsDismiss", Language.GetTextValue("Mods.EnemyMinions.Tooltips.Dismiss")));
     }
 
-    void SendPacket(PacketType type, Player player, byte tier)
+    void SendPacket(PacketType type, Player player)
     {
         ModPacket packet = Mod.GetPacket();
         packet.Write((byte)type);
         packet.Write((byte)player.whoAmI);
-        if (type == PacketType.Charm)
-            packet.Write(tier);
         packet.Send();
     }
 }

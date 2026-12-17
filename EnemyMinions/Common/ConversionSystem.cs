@@ -90,7 +90,11 @@ public static class ConversionSystem
         int count = Math.Min(Main.maxNPCs, Main.npc.Length);
         TargetSnapshot[] snapshots = new TargetSnapshot[count];
         for (int i = 0; i < count; i++)
-            snapshots[i] = CharmSnapshot(Main.npc[i], player.Center, config);
+        {
+            // Converted minions are never targets, so they stay out of the failure report too.
+            NPC npc = Main.npc[i];
+            snapshots[i] = npc.ModNPC is ConvertedMinion ? default : CharmSnapshot(npc, player.Center, config);
+        }
         return ConversionRules.ChooseConvertTarget(snapshots, used, maxSlots, rangePixels, tier);
     }
 

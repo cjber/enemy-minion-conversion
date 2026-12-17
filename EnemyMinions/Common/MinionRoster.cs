@@ -148,7 +148,7 @@ public static class MinionRoster
         FlyingShooters(late, RangedStyle.Gun, NPCID.ElfCopter);
         FlyingShooters(late, RangedStyle.Frost, NPCID.Flocko);
 
-        // Lunar Events: the Celestial Obedience Charm, crafted after the Moon Lord.
+        // Lunar Events: the Celestial Obedience Charm, crafted from pillar fragments.
         EnemyRank lunar = EnemyRank.Lunar;
         Brawlers(lunar, NPCID.SolarSpearman, NPCID.SolarSroller, NPCID.NebulaBeast, NPCID.StardustSpiderBig, NPCID.StardustSoldier);
         Guards(lunar, NPCID.SolarSolenian);

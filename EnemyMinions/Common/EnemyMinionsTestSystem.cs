@@ -161,7 +161,7 @@ public class EnemyMinionsTestSystem : ModSystem
                 (greaterItem, 1), (ItemID.HallowedBar, 12), (ItemID.CrystalShard, 8)));
         Check("celestial charm has an Ancient Manipulator recipe",
             HasRecipe(celestialItem, TileID.LunarCraftingStation, -1, 0,
-                (masterItem, 1), (ItemID.LunarBar, 10), (ItemID.FragmentSolar, 4), (ItemID.FragmentVortex, 4),
+                (masterItem, 1), (ItemID.FragmentSolar, 4), (ItemID.FragmentVortex, 4),
                 (ItemID.FragmentNebula, 4), (ItemID.FragmentStardust, 4)));
 
         RunRosterChecks(Check);

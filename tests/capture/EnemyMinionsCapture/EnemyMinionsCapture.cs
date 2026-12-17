@@ -420,8 +420,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.inventory[5].SetDefaults(ItemID.SilverPickaxe);
         player.inventory[6].SetDefaults(ItemID.Torch);
         player.inventory[6].stack = 42;
-        player.inventory[7].SetDefaults(ItemID.LunarBar);
-        player.inventory[7].stack = 10;
+        player.inventory[7].SetDefaults(ItemID.FragmentVortex);
+        player.inventory[7].stack = 4;
         player.inventory[8].SetDefaults(ItemID.FragmentSolar);
         player.inventory[8].stack = 4;
         player.inventory[9].SetDefaults(ItemID.FragmentNebula);

@@ -233,6 +233,16 @@ TargetChoice gated = ConversionRules.ChooseConvertTarget(
     new List<TargetSnapshot> { Target(distance: 50f, requiredTier: 2), Target(distance: 300f, requiredTier: 0) }, 0, 3, 720f, CharmTier.Basic);
 Check("a too strong enemy in front does not block a weaker one behind it", gated.Index == 1 && gated.Failure == ConvertFailure.None);
 TargetChoice onlyStrong = ConversionRules.ChooseConvertTarget(new List<TargetSnapshot> { Target(distance: 50f, requiredTier: 2) }, 0, 3, 720f, CharmTier.Basic);
+TargetChoice behindFriend = ConversionRules.ChooseConvertTarget(
+    new List<TargetSnapshot> { Target(distance: 20f, friendly: true), Target(distance: 50f, requiredTier: 1) }, 0, 3, 720f, CharmTier.Basic);
+Check("a too strong enemy is reported over a nearer friendly",
+    behindFriend.Failure == ConvertFailure.TooStrong && behindFriend.RequiredTier == 1);
+TargetChoice offRosterFar = ConversionRules.ChooseConvertTarget(
+    new List<TargetSnapshot> { Target(distance: 5000f, requiredTier: ConversionRules.NeverCharmable) }, 0, 3, 720f, CharmTier.Basic);
+Check("an uncharmable enemy out of range reports nothing in range", offRosterFar.Failure == ConvertFailure.OutOfRange);
+TargetChoice friendOverFar = ConversionRules.ChooseConvertTarget(
+    new List<TargetSnapshot> { Target(distance: 100f, critter: true), Target(distance: 900f) }, 0, 3, 720f, CharmTier.Basic);
+Check("a critter in range is reported over an enemy out of range", friendOverFar.Failure == ConvertFailure.NotHostile);
 Check("only a too strong enemy reports the charm it needs",
     onlyStrong.Index == -1 && onlyStrong.Failure == ConvertFailure.TooStrong && onlyStrong.RequiredTier == 2);
 RosterEntry big = walker with { SlotCost = 2 };
@@ -269,8 +279,11 @@ Check("magic bolts home and bones pierce",
     ConversionRules.ShotFor(RangedStyle.Magic).Homing && ConversionRules.ShotFor(RangedStyle.Bone).Pierce > 1);
 Check("guns fire fastest for less damage per shot",
     ConversionRules.ShotFor(RangedStyle.Gun).CooldownTicks < ConversionRules.ShotFor(RangedStyle.Arrow).CooldownTicks
-    && ConversionRules.ShotDamage(20, RangedStyle.Gun) == 17);
-Check("shot damage never drops below one", ConversionRules.ShotDamage(0, RangedStyle.Gun) == ConversionRules.MinDamage);
+    && ConversionRules.ShotDamage(20, RangedStyle.Gun, EnemyRank.PreHardmode) == 17);
+Check("shot damage never drops below one", ConversionRules.ShotDamage(0, RangedStyle.Gun, EnemyRank.PreHardmode) == ConversionRules.MinDamage);
+Check("shot damage stays within the stage cap",
+    ConversionRules.ShotDamage(ConversionRules.RankMaxDamage(EnemyRank.PreHardmode), RangedStyle.Magic, EnemyRank.PreHardmode) == ConversionRules.RankMaxDamage(EnemyRank.PreHardmode)
+    && ConversionRules.ShotDamage(ConversionRules.RankMaxDamage(EnemyRank.Lunar), RangedStyle.Bone, EnemyRank.Lunar) == ConversionRules.RankMaxDamage(EnemyRank.Lunar));
 Vec2 straight = ConversionRules.AimWithDrop(new Vec2(0f, 0f), new Vec2(100f, 0f), 10f, 0f);
 Vec2 lobbed = ConversionRules.AimWithDrop(new Vec2(0f, 0f), new Vec2(100f, 0f), 10f, 0.2f);
 Check("shots without gravity aim straight", Math.Abs(straight.Y) < 0.0001f);

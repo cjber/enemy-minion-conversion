@@ -7,15 +7,15 @@ A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into 
 
 ![A zombie, skeleton archer and demon eye fighting a hostile zombie beside a player in silver armour](docs/screenshots/charmed-patrol.png)
 
-Three charmed enemies fight a zombie in the forest, with the Obedience Charm selected in the hotbar.
+Three charmed enemies fight a zombie in the forest.
 
 ![A skeleton archer and hornet minion firing at a hostile zombie](docs/screenshots/ranged-flyers.png)
 
 A skeleton archer and hornet minion keep their distance and fire charm bolts at a hostile zombie.
 
-![The three charm tiers in the inventory with the Master Obedience Charm tooltip open](docs/screenshots/charm-tiers.png)
+![Three charm tiers in the inventory with the Master Obedience Charm tooltip open](docs/screenshots/charm-tiers.png)
 
-The three charm tiers in the inventory, with the Master Obedience Charm tooltip showing its bonuses, range and active minion count.
+Three of the charm tiers in the inventory, with the Master Obedience Charm tooltip showing its bonuses, range and active minion count.
 
 ![The Master Obedience Charm turning three enemies into minions at once](docs/screenshots/master-charm.png)
 
@@ -55,9 +55,9 @@ Stronger enemies need stronger charms. Each charm works on its own stage of the 
 | Obedience Charm | 10 Wood of any type, 5 Gel, 3 Cobweb | Work Bench | Pre-Hardmode enemies | None |
 | Greater Obedience Charm | Obedience Charm, 10 Bone, 5 Silk, 3 Fallen Star | Anvil | Hardmode enemies | +1 slot, +20% stats and range |
 | Master Obedience Charm | Greater Obedience Charm, 12 Hallowed Bar, 8 Crystal Shard, 5 Soul of Light or Soul of Night | Mythril or Orichalcum Anvil | Post-Plantera enemies | +3 slots, +50% stats and range, charms 3 enemies at once |
-| Celestial Obedience Charm | Master Obedience Charm, 10 Luminite Bar, 4 each of Solar, Vortex, Nebula and Stardust Fragment | Ancient Manipulator | Lunar Event enemies | +5 slots, +80% stats, +75% range, charms 4 enemies at once |
+| Celestial Obedience Charm | Master Obedience Charm, 4 each of Solar, Vortex, Nebula and Stardust Fragment | Ancient Manipulator | Lunar Event enemies | +5 slots, +80% stats, +75% range, charms 4 enemies at once |
 
-The slot and range bonuses are added to your configured values. Each charm's tooltip shows what it works on, its range, the minion slots in use and its bonus. Using a charm that is too weak for the nearest enemy tells you which charm it needs.
+The Lunatic Cultist drops the Ancient Manipulator, so you can craft the Celestial charm while the pillars are still up. The slot and range bonuses are added to your configured values. Each charm's tooltip shows what it works on, its range, the minion slots in use and its bonus. Using a charm that is too weak for the nearest enemy tells you which charm it needs.
 
 ## The roster
 

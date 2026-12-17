@@ -52,7 +52,7 @@ Configs: {
 
 		MaxMinions: {
 			Label: Maximum minions
-			Tooltip: The most converted enemies a basic charm can have at once
+			Tooltip: Minion slots for a basic charm. Most enemies take 1 slot and large enemies take 2; upgraded charms add more slots
 		}
 
 		ConversionRangeTiles: {

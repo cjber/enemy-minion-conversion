@@ -313,8 +313,11 @@ public static class ConversionRules
         _ => new ShotProfile(24, 8.5f, 0f, 1, false, 100, ShotDebuff.None, 0),
     };
 
-    public static int ShotDamage(int minionDamage, RangedStyle style) =>
-        Math.Max(MinDamage, RoundAway(minionDamage * ShotFor(style).DamagePercent / 100f));
+    /// <summary>
+    /// A shot's damage from the minion's damage and the shot style, kept within the enemy's stage cap.
+    /// </summary>
+    public static int ShotDamage(int minionDamage, RangedStyle style, EnemyRank rank) =>
+        Math.Clamp(RoundAway(minionDamage * ShotFor(style).DamagePercent / 100f), MinDamage, RankMaxDamage(rank));
 
     /// <summary>
     /// How far a minion looks for enemies. Guards only fight enemies close to their owner.
@@ -371,6 +374,8 @@ public static class ConversionRules
     {
         if (!target.Active)
             return ConvertFailure.NoTarget;
+        if (target.Distance < 0f || target.Distance > Math.Max(0f, rangePixels))
+            return ConvertFailure.OutOfRange;
         if (target.Friendly || target.TownNPC || target.IsCritter)
             return ConvertFailure.NotHostile;
         if (target.Boss)
@@ -379,9 +384,6 @@ public static class ConversionRules
             return ConvertFailure.Invulnerable;
         if (target.RequiredTier < 0)
             return ConvertFailure.NotOnRoster;
-        float range = Math.Max(0f, rangePixels);
-        if (target.Distance < 0f || target.Distance > range)
-            return ConvertFailure.OutOfRange;
         if (target.RequiredTier > (int)tier)
             return ConvertFailure.TooStrong;
         int cap = Math.Clamp(maxSlots, MinMaxMinions, MaxEffectiveMinions);
@@ -391,8 +393,21 @@ public static class ConversionRules
     }
 
     /// <summary>
-    /// Picks the nearest enemy that can be charmed. If none can be charmed, reports the
-    /// failure of the nearest hostile in range so the player gets a useful message.
+    /// How useful a failure is to report, lowest first: a fix the player can make (a better
+    /// charm, a free slot) beats an enemy that can never be charmed, which beats a friendly or
+    /// critter, which beats nothing in range.
+    /// </summary>
+    static int FailurePriority(ConvertFailure failure) => failure switch
+    {
+        ConvertFailure.TooStrong or ConvertFailure.MinionCap => 0,
+        ConvertFailure.NotHostile => 2,
+        ConvertFailure.OutOfRange => 3,
+        _ => 1,
+    };
+
+    /// <summary>
+    /// Picks the nearest enemy that can be charmed. If none can be charmed, reports the most
+    /// useful failure, nearest first, so the player gets a message that matches what they aimed at.
     /// </summary>
     public static TargetChoice ChooseConvertTarget(IReadOnlyList<TargetSnapshot> targets, int usedSlots, int maxSlots, float rangePixels, CharmTier tier)
     {
@@ -420,7 +435,10 @@ public static class ConversionRules
                     bestDistance = target.Distance;
                 }
             }
-            else if (failure != ConvertFailure.NoTarget && target.Distance < nearestFailureDistance)
+            else if (failure != ConvertFailure.NoTarget
+                && (nearestFailure == ConvertFailure.NoTarget
+                    || FailurePriority(failure) < FailurePriority(nearestFailure)
+                    || (FailurePriority(failure) == FailurePriority(nearestFailure) && target.Distance < nearestFailureDistance)))
             {
                 nearestFailure = failure;
                 nearestFailureTier = target.RequiredTier;

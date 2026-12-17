@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A roster of around 240 vanilla enemies, from pre-Hardmode to the Lunar Events. Stronger enemies need a stronger charm, and a charm that is too weak names the one you need.
-- Celestial Obedience Charm, crafted after the Moon Lord, which works on Lunar Event enemies, adds 5 minion slots and charms up to 4 enemies at once.
+- Celestial Obedience Charm, crafted from pillar fragments at the Ancient Manipulator, which works on Lunar Event enemies, adds 5 minion slots and charms up to 4 enemies at once.
 - Five minion roles: brawlers, hoppers, flyers, shooters and guards. Guards stay beside you, take more hits and knock enemies back.
 - Shots that match the enemy: arcing arrows, fast bullets, homing magic, piercing bones, and poison, fire, frost, cursed flame and ichor shots that apply their debuff.
 - Large enemies such as mimics and tortoises take 2 minion slots, and minion damage and health are capped by the enemy's stage.

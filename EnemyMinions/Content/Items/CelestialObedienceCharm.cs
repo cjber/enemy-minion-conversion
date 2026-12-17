@@ -12,7 +12,6 @@ public class CelestialObedienceCharm : CharmItem
     {
         CreateRecipe()
             .AddIngredient(ModContent.ItemType<MasterObedienceCharm>(), 1)
-            .AddIngredient(ItemID.LunarBar, 10)
             .AddIngredient(ItemID.FragmentSolar, 4)
             .AddIngredient(ItemID.FragmentVortex, 4)
             .AddIngredient(ItemID.FragmentNebula, 4)

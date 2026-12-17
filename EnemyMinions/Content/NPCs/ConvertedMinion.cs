@@ -308,7 +308,7 @@ public class ConvertedMinion : ModNPC
             spawn,
             velocity,
             ModContent.ProjectileType<MinionShot>(),
-            ConversionRules.ShotDamage(NPC.damage, Ranged),
+            ConversionRules.ShotDamage(NPC.damage, Ranged, Entry.Rank),
             2.5f,
             OwnerIndex,
             (float)Ranged);

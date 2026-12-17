@@ -19,7 +19,7 @@ Stronger enemies need stronger charms. Each charm works on its own stage of the 
 - Obedience Charm: pre-Hardmode enemies.
 - Greater Obedience Charm: crafted at an Anvil from an Obedience Charm, 10 Bone, 5 Silk and 3 Fallen Star. Works on Hardmode enemies. Adds 1 minion slot and 20% to minion damage, health and charm range.
 - Master Obedience Charm: crafted at a Mythril or Orichalcum Anvil from a Greater Obedience Charm, 12 Hallowed Bar, 8 Crystal Shard and 5 Soul of Light or Soul of Night. Works on post-Plantera enemies. Adds 3 minion slots and 50% to minion damage, health and charm range, and charms up to 3 enemies at once.
-- Celestial Obedience Charm: crafted at an Ancient Manipulator from a Master Obedience Charm, 10 Luminite Bar and 4 each of Solar, Vortex, Nebula and Stardust Fragment. Works on Lunar Event enemies. Adds 5 minion slots, 80% to minion damage and health and 75% to charm range, and charms up to 4 enemies at once.
+- Celestial Obedience Charm: crafted at an Ancient Manipulator from a Master Obedience Charm and 4 each of Solar, Vortex, Nebula and Stardust Fragment, so you can make it while the pillars are up. Works on Lunar Event enemies. Adds 5 minion slots, 80% to minion damage and health and 75% to charm range, and charms up to 4 enemies at once.
 
 ![The Master Obedience Charm and its tooltip in the inventory](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/charm-tiers.png)
 
