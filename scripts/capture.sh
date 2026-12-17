@@ -7,7 +7,7 @@ export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
 export SDL_AUDIODRIVER=dummy
 export ALSOFT_DRIVERS=null
-# Keep the helper build from leaving a compiler server holding a capture lock.
+# Keep the helper build from leaving a compiler server running.
 export DOTNET_CLI_USE_MSBUILD_SERVER=0
 export UseSharedCompilation=false
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
