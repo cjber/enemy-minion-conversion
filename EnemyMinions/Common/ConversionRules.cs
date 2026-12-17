@@ -14,6 +14,24 @@ public enum ConvertFailure
     MinionCap,
 }
 
+public enum CharmTier
+{
+    Basic = 0,
+    Greater = 1,
+    Master = 2,
+}
+
+public enum RangedStyle
+{
+    None = 0,
+    Arrow = 1,
+    Gun = 2,
+    Magic = 3,
+    Fire = 4,
+    Sting = 5,
+    Bone = 6,
+}
+
 public readonly record struct TargetSnapshot(
     bool Active,
     bool Friendly,
@@ -31,7 +49,8 @@ public readonly record struct EnemySnapshot(
     float KnockBackResist,
     int Width,
     int Height,
-    bool Flying);
+    bool Flying,
+    RangedStyle Ranged);
 
 public readonly record struct MinionStats(
     int Damage,
@@ -40,7 +59,8 @@ public readonly record struct MinionStats(
     float KnockBackResist,
     int Width,
     int Height,
-    bool Flying);
+    bool Flying,
+    RangedStyle Ranged);
 
 public readonly record struct TargetChoice(int Index, ConvertFailure Failure);
 
@@ -57,6 +77,21 @@ public readonly record struct Vec2(float X, float Y)
     public static Vec2 operator *(Vec2 a, float scale) => new(a.X * scale, a.Y * scale);
 }
 
+public readonly record struct MinionRecord(
+    string OwnerName,
+    int SourceType,
+    bool Flying,
+    RangedStyle Ranged,
+    float X,
+    float Y,
+    int Damage,
+    int Life,
+    int LifeMax,
+    int Defense,
+    float KnockBackResist,
+    int Width,
+    int Height);
+
 /// <summary>
 /// Pure rules for charming ordinary enemies into minions and directing them in combat.
 /// This file has no Terraria types so tests can run without tModLoader.
@@ -68,6 +103,7 @@ public static class ConversionRules
     public const int DefaultMaxMinions = 3;
     public const int MinMaxMinions = 1;
     public const int MaxMaxMinions = 9;
+    public const int MaxEffectiveMinions = 12;
 
     public const int DefaultRangeTiles = 45;
     public const int MinRangeTiles = 10;
@@ -84,6 +120,14 @@ public static class ConversionRules
     public const int MinAggroRangeTiles = 5;
     public const int MaxAggroRangeTiles = 120;
 
+    public const int GreaterSlotBonus = 1;
+    public const int MasterSlotBonus = 3;
+    public const int GreaterStatBonusPercent = 20;
+    public const int MasterStatBonusPercent = 50;
+    public const int GreaterRangePercent = 120;
+    public const int MasterRangePercent = 150;
+    public const int MasterCharmCount = 3;
+
     public const int MinDamage = 1;
     public const int MaxDamage = 120;
     public const int MinLife = 20;
@@ -96,8 +140,10 @@ public static class ConversionRules
     public const int AttackCooldownTicks = 24;
     public const float GiveUpRangePixels = 1400f;
     public const float StandOffPadding = 10f;
+    public const float RangedStandOffPadding = 120f;
     public const float FollowDistancePixels = 56f;
     public const float TeleportDistancePixels = 1000f;
+    public const float ProjectileSpeed = 8.5f;
 
     public const float GroundMoveSpeed = 5.0f;
     public const float GroundAcceleration = 0.3f;
@@ -121,6 +167,46 @@ public static class ConversionRules
 
     public static float AggroRangePixels(int tiles) => NormalizeAggroRangeTiles(tiles) * TilePixels;
 
+    public static CharmTier NormalizeTier(int tier) => (CharmTier)Math.Clamp(tier, (int)CharmTier.Basic, (int)CharmTier.Master);
+
+    public static int TierSlotBonus(CharmTier tier) => tier switch
+    {
+        CharmTier.Greater => GreaterSlotBonus,
+        CharmTier.Master => MasterSlotBonus,
+        _ => 0,
+    };
+
+    public static int TierStatBonusPercent(CharmTier tier) => tier switch
+    {
+        CharmTier.Greater => GreaterStatBonusPercent,
+        CharmTier.Master => MasterStatBonusPercent,
+        _ => 0,
+    };
+
+    public static int TierRangePercent(CharmTier tier) => tier switch
+    {
+        CharmTier.Greater => GreaterRangePercent,
+        CharmTier.Master => MasterRangePercent,
+        _ => 100,
+    };
+
+    public static int EffectiveMaxMinions(int maxMinions, CharmTier tier) =>
+        Math.Min(MaxEffectiveMinions, NormalizeMaxMinions(maxMinions) + TierSlotBonus(tier));
+
+    public static int EffectiveDamagePercent(int damagePercent, CharmTier tier) =>
+        NormalizeDamagePercent(damagePercent + TierStatBonusPercent(tier));
+
+    public static int EffectiveHealthPercent(int healthPercent, CharmTier tier) =>
+        NormalizeHealthPercent(healthPercent + TierStatBonusPercent(tier));
+
+    public static float EffectiveRangePixels(int rangeTiles, CharmTier tier) =>
+        RangePixels(rangeTiles) * TierRangePercent(tier) / 100f;
+
+    public static int EffectiveRangeTiles(int rangeTiles, CharmTier tier) =>
+        RoundAway(NormalizeRangeTiles(rangeTiles) * TierRangePercent(tier) / 100f);
+
+    public static int CharmCount(CharmTier tier) => tier == CharmTier.Master ? MasterCharmCount : 1;
+
     public static bool IsAttackable(TargetSnapshot target) =>
         target.Active
         && !target.Friendly
@@ -142,7 +228,8 @@ public static class ConversionRules
         float range = Math.Max(0f, rangePixels);
         if (target.Distance < 0f || target.Distance > range)
             return ConvertFailure.OutOfRange;
-        if (currentMinions >= NormalizeMaxMinions(maxMinions))
+        int cap = Math.Clamp(maxMinions, MinMaxMinions, MaxEffectiveMinions);
+        if (currentMinions >= cap)
             return ConvertFailure.MinionCap;
         return ConvertFailure.None;
     }
@@ -219,7 +306,27 @@ public static class ConversionRules
         float knockBackResist = Math.Clamp(enemy.KnockBackResist, 0f, 1f);
         int width = Math.Clamp(enemy.Width, MinBodySize, MaxBodyWidth);
         int height = Math.Clamp(enemy.Height, MinBodySize, MaxBodyHeight);
-        return new MinionStats(damage, life, defense, knockBackResist, width, height, enemy.Flying);
+        return new MinionStats(damage, life, defense, knockBackResist, width, height, enemy.Flying, enemy.Ranged);
+    }
+
+    public static MinionRecord SanitizeRecord(MinionRecord record)
+    {
+        int lifeMax = Math.Clamp(record.LifeMax, MinLife, MaxLife);
+        int life = Math.Clamp(record.Life, 1, lifeMax);
+        return new MinionRecord(
+            record.OwnerName ?? "",
+            Math.Max(0, record.SourceType),
+            record.Flying,
+            Enum.IsDefined(typeof(RangedStyle), record.Ranged) ? record.Ranged : RangedStyle.None,
+            record.X,
+            record.Y,
+            Math.Clamp(record.Damage, MinDamage, MaxDamage),
+            life,
+            lifeMax,
+            Math.Clamp(record.Defense, 0, MaxDefense),
+            Math.Clamp(record.KnockBackResist, 0f, 1f),
+            Math.Clamp(record.Width, MinBodySize, MaxBodyWidth),
+            Math.Clamp(record.Height, MinBodySize, MaxBodyHeight));
     }
 
     public static int TickCooldown(int cooldownTicks) => cooldownTicks > 0 ? cooldownTicks - 1 : 0;
@@ -232,6 +339,18 @@ public static class ConversionRules
 
     public static float StandOffDistance(int targetWidth, int minionWidth) =>
         targetWidth * 0.5f + minionWidth * 0.5f + StandOffPadding;
+
+    public static float RangedStandOffDistance(int targetWidth, int minionWidth) =>
+        targetWidth * 0.5f + minionWidth * 0.5f + RangedStandOffPadding;
+
+    public static Vec2 AimVelocity(Vec2 from, Vec2 to, float speed)
+    {
+        Vec2 delta = to - from;
+        float distance = delta.Length;
+        if (distance < 0.0001f || speed <= 0f)
+            return new Vec2(speed > 0f ? speed : 0f, 0f);
+        return delta * (speed / distance);
+    }
 
     /// <summary>
     /// Maps a charm failure to the localisation key shown to the player.

@@ -42,4 +42,7 @@ public class MinionConfig : ModConfig
 
     [DefaultValue(true)]
     public bool MinionsTakeDamage { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool KeepMinionsOnSave { get; set; } = true;
 }
