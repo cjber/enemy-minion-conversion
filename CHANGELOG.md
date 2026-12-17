@@ -7,15 +7,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A roster of around 240 vanilla enemies, from pre-Hardmode to the Lunar Events. Stronger enemies need a stronger charm, and a charm that is too weak names the one you need.
+- Celestial Obedience Charm, crafted after the Moon Lord, which works on Lunar Event enemies, adds 5 minion slots and charms up to 4 enemies at once.
+- Five minion roles: brawlers, hoppers, flyers, shooters and guards. Guards stay beside you, take more hits and knock enemies back.
+- Shots that match the enemy: arcing arrows, fast bullets, homing magic, piercing bones, and poison, fire, frost, cursed flame and ichor shots that apply their debuff.
+- Large enemies such as mimics and tortoises take 2 minion slots, and minion damage and health are capped by the enemy's stage.
+- Settings for charm gating, large enemy slots and which charm works on enemies from other mods.
 - Greater and Master Obedience Charms with bonus minion slots, stat and range scaling, upgrade recipes and the Master charm's three-target charm.
-- Ranged minion behaviour for skeleton and goblin archers, hornets, imps, casters and bone throwers, with a golden charm bolt projectile; flying minions hover and flank.
 - Minions save with the world and restore on reload with their captured enemy type and stats, with a config switch to turn saving off.
-- Hand-drawn Greater and Master charm sprites, a charm bolt projectile and a plain-background icon built from the Obedience Charm sprite.
+- Hand-drawn Greater, Master and Celestial charm sprites, a charm bolt projectile and a plain-background icon built from the Obedience Charm sprite.
 
 ### Changed
 
 - The Obedience Charm recipe now needs 10 Wood, 5 Gel and 3 Cobweb.
-- Updated README and store description for the new tiers, ranged and flying minions, saving and settings.
+- Worms and other multi-part enemies, event mini-bosses and vanilla enemies not on the roster can no longer be charmed.
+- Updated README and store description for the roster, the four tiers, minion roles, saving and settings.
 
 ## [1.1.0] - 2026-12-17
 

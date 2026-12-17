@@ -34,6 +34,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
         "ranged-flyers.png",
         "charm-tiers.png",
         "master-charm.png",
+        "celestial-squad.png",
+        "too-strong.png",
         "config.png",
     };
 
@@ -56,6 +58,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     int basicCharm;
     int greaterCharm;
     int masterCharm;
+    int celestialCharm;
     int targetLifeBefore;
 
     public override void Load()
@@ -152,6 +155,12 @@ public class EnemyMinionsCaptureSystem : ModSystem
             case 3:
                 UpdateMasterShot();
                 break;
+            case 4:
+                UpdateCelestialShot();
+                break;
+            case 5:
+                UpdateTooStrongShot();
+                break;
             default:
                 UpdateConfigShot();
                 break;
@@ -186,6 +195,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         basicCharm = mod.Find<ModItem>("ObedienceCharm").Type;
         greaterCharm = mod.Find<ModItem>("GreaterObedienceCharm").Type;
         masterCharm = mod.Find<ModItem>("MasterObedienceCharm").Type;
+        celestialCharm = mod.Find<ModItem>("CelestialObedienceCharm").Type;
 
         Main.dayTime = true;
         Main.time = 16200.0;
@@ -222,6 +232,12 @@ public class EnemyMinionsCaptureSystem : ModSystem
                 break;
             case 3:
                 StageMasterShot(player);
+                break;
+            case 4:
+                StageCelestialShot(player);
+                break;
+            case 5:
+                StageTooStrongShot(player);
                 break;
             default:
                 StageConfigShot(player);
@@ -293,7 +309,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         {
             ArmSilver(player);
             SpawnEnemy(player, -130f, NPCID.Zombie);
-            SpawnEnemy(player, 120f, NPCID.SkeletonArcher);
+            SpawnEnemy(player, 120f, NPCID.GoblinArcher);
             SpawnEnemy(player, 70f, NPCID.DemonEye, -90f);
             int converted = 0;
             for (int i = 0; i < 3; i++)
@@ -396,21 +412,20 @@ public class EnemyMinionsCaptureSystem : ModSystem
     void StageTierShot(Player player)
     {
         GiveStandardInventory(player);
-        player.inventory[0].SetDefaults(masterCharm);
-        player.inventory[1].SetDefaults(greaterCharm);
-        player.inventory[2].SetDefaults(basicCharm);
-        player.inventory[3].SetDefaults(ItemID.SilverBroadsword);
-        player.inventory[4].SetDefaults(ItemID.SilverPickaxe);
-        player.inventory[5].SetDefaults(ItemID.Torch);
-        player.inventory[5].stack = 42;
-        player.inventory[6].SetDefaults(ItemID.Gel);
-        player.inventory[6].stack = 18;
-        player.inventory[7].SetDefaults(ItemID.Cobweb);
-        player.inventory[7].stack = 12;
-        player.inventory[8].SetDefaults(ItemID.Bone);
-        player.inventory[8].stack = 24;
-        player.inventory[9].SetDefaults(ItemID.FallenStar);
-        player.inventory[9].stack = 5;
+        player.inventory[0].SetDefaults(celestialCharm);
+        player.inventory[1].SetDefaults(masterCharm);
+        player.inventory[2].SetDefaults(greaterCharm);
+        player.inventory[3].SetDefaults(basicCharm);
+        player.inventory[4].SetDefaults(ItemID.SilverBroadsword);
+        player.inventory[5].SetDefaults(ItemID.SilverPickaxe);
+        player.inventory[6].SetDefaults(ItemID.Torch);
+        player.inventory[6].stack = 42;
+        player.inventory[7].SetDefaults(ItemID.LunarBar);
+        player.inventory[7].stack = 10;
+        player.inventory[8].SetDefaults(ItemID.FragmentSolar);
+        player.inventory[8].stack = 4;
+        player.inventory[9].SetDefaults(ItemID.FragmentNebula);
+        player.inventory[9].stack = 4;
         player.selectedItem = 0;
         cameraFocus = player.Center + new Vector2(120f, -55f);
         phase = 0;
@@ -510,6 +525,88 @@ public class EnemyMinionsCaptureSystem : ModSystem
         }
     }
 
+    void StageCelestialShot(Player player)
+    {
+        GiveStandardInventory(player);
+        player.inventory[0].SetDefaults(celestialCharm);
+        player.selectedItem = 0;
+        cameraFocus = player.Center + new Vector2(140f, -55f);
+        phase = 0;
+    }
+
+    void UpdateCelestialShot()
+    {
+        Player player = Main.LocalPlayer;
+        if (phase == 0 && timer >= 30)
+        {
+            ArmSilver(player);
+            SpawnEnemy(player, -120f, NPCID.SolarSolenian);
+            SpawnEnemy(player, 100f, NPCID.VortexRifleman);
+            SpawnEnemy(player, 60f, NPCID.NebulaHeadcrab, -90f);
+            int converted = ConvertCharm(player, 3);
+            Mod.Logger.Info($"{Prefix} celestial converted={converted} minions={CountMinions()}");
+            if (converted != 3)
+            {
+                Fail($"celestial scene converted {converted} of 3 enemies");
+                return;
+            }
+            NPC target = SpawnEnemy(player, 280f, NPCID.Zombie);
+            if (target == null)
+            {
+                Fail("celestial target did not spawn");
+                return;
+            }
+            target.lifeMax = 2000;
+            target.life = 2000;
+            phase = 1;
+            timer = 0;
+            return;
+        }
+        if (phase == 1 && timer >= 8)
+        {
+            if (FindShot() == null)
+            {
+                if (timer > 240)
+                    Fail($"celestial scene saw no minion shot (minions={CountMinions()})");
+                return;
+            }
+            phase = 2;
+            timer = 0;
+            return;
+        }
+        if (phase == 2 && timer >= 1)
+            RequestSave();
+    }
+
+    void StageTooStrongShot(Player player)
+    {
+        GiveStandardInventory(player);
+        player.selectedItem = 0;
+        cameraFocus = player.Center + new Vector2(60f, -40f);
+        phase = 0;
+    }
+
+    void UpdateTooStrongShot()
+    {
+        Player player = Main.LocalPlayer;
+        if (phase == 0 && timer >= 30)
+        {
+            ArmSilver(player);
+            SpawnEnemy(player, 110f, NPCID.SkeletonArcher);
+            int converted = ConvertCharm(player, 0, showFailure: true);
+            if (converted != 0)
+            {
+                Fail("the basic charm charmed a Hardmode skeleton archer");
+                return;
+            }
+            phase = 1;
+            timer = 0;
+            return;
+        }
+        if (phase == 1 && timer >= 20)
+            RequestSave();
+    }
+
     void RequestSave()
     {
         if (waitingForSave)
@@ -522,13 +619,14 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         if (!active || done || Main.dedServ)
             return;
-        if (shotIndex == 4 && phase == 1)
+        int configShot = ShotFiles.Length - 1;
+        if (shotIndex == configShot && phase == 1)
         {
             drawTimer++;
             if (drawTimer >= 40)
             {
                 phase = 2;
-                pendingFile = ShotFiles[4];
+                pendingFile = ShotFiles[configShot];
                 waitingForSave = true;
             }
         }
@@ -689,7 +787,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         return npc;
     }
 
-    int ConvertCharm(Player player, int tier)
+    int ConvertCharm(Player player, int tier, bool showFailure = false)
     {
         Mod mod = ModLoader.GetMod("EnemyMinions");
         Assembly assembly = mod.GetType().Assembly;
@@ -697,7 +795,10 @@ public class EnemyMinionsCaptureSystem : ModSystem
         Type tierType = assembly.GetType("EnemyMinions.Common.CharmTier");
         MethodInfo method = conversionType.GetMethod("ConvertWithCharm", BindingFlags.Public | BindingFlags.Static);
         object[] args = { player, Enum.ToObject(tierType, tier), null };
-        return (int)method.Invoke(null, args);
+        int converted = (int)method.Invoke(null, args);
+        if (showFailure && converted == 0)
+            conversionType.GetMethod("ShowFailure", BindingFlags.Public | BindingFlags.Static).Invoke(null, new[] { args[2] });
+        return converted;
     }
 
     int CountMinions()
