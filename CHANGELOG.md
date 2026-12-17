@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Added
 
 - Config options for minion damage and health percentages, minion attack range, whether minions attack bosses, and whether minions take damage from enemies.
