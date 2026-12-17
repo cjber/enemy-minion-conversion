@@ -31,7 +31,7 @@ Bosses, critters, town NPCs, invulnerable enemies and target dummies cannot be c
 
 ## Saving and settings
 
-Your minions save with the world and return beside you when you load that save again. Turn this off in settings if you want temporary minions.
+Your minions save with the world and return where they were saved when you load that save again. Turn this off in settings if you want temporary minions.
 
 Settings > Mod Configuration > Enemy Minions lets you change the maximum minions, charm range, minion damage and health percentages, minion attack range, whether minions attack bosses, whether they take damage from enemies, and whether they are saved with the world.
 

@@ -67,13 +67,13 @@ Bosses, critters, town NPCs, invulnerable enemies and target dummies cannot be c
 
 ## Saving and reloading
 
-Your converted minions save with the world when the world saves, including their captured enemy type, behaviour and scaled stats. Load that world again and they return beside you. Turn **Keep minions after saving and reloading** off in settings to make them temporary instead.
+Your converted minions save with the world when the world saves, including their captured enemy type, behaviour and scaled stats. Load that world again and they return where they were saved. Turn **Keep minions after saving and reloading** off in settings to make them temporary instead.
 
 ## Settings
 
 Settings live in Settings > Mod Configuration > Enemy Minions and are server-side in multiplayer:
 
-- Maximum minions: 1 to 9, default 3 (the minimum count is raised by the Greater and Master charms).
+- Maximum minions: 1 to 9, default 3 (the maximum is raised by the Greater and Master charms).
 - Charm range: 10 to 100 tiles, default 45 (the range is raised by the Greater and Master charms).
 - Minion damage: 25% to 200% of the captured enemy's damage, default 60%.
 - Minion health: 25% to 200% of the captured enemy's health, default 80%.

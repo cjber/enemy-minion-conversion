@@ -148,11 +148,6 @@ public class MinionSaveSystem : ModSystem
         return minion;
     }
 
-    public static bool HasPendingRestore(string ownerName)
-    {
-        return ModContent.GetInstance<MinionSaveSystem>().pending.ContainsKey(ownerName);
-    }
-
     static void ClearActiveMinions()
     {
         if (Main.npc == null)
