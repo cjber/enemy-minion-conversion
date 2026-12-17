@@ -446,15 +446,15 @@ public class EnemyMinionsCaptureSystem : ModSystem
         {
             case "lead-dungeon.png":
                 BuildDungeon(baseX - 45, groundY + 48);
-                Frame(player, 3.4f, 95f);
+                Frame(player, 3.8f, 100f);
                 break;
             case "lead-jungle.png":
                 BuildJungle(baseX + 45, groundY + 48);
-                Frame(player, 3.4f, 95f);
+                Frame(player, 3.8f, 100f);
                 break;
             default:
                 BuildBloodMoonNight();
-                Frame(player, 3.2f, 95f);
+                Frame(player, 3.8f, 100f);
                 break;
         }
     }
@@ -563,8 +563,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     void PlaceWallTorches(int centerX, int floor, int style)
     {
-        for (int x = centerX - 34, n = 0; x <= centerX + 34; x += 6, n++)
-            WorldGen.PlaceTile(x, floor - (n % 2 == 0 ? 6 : 11), TileID.Torches, true, true, -1, style);
+        for (int x = centerX - 34, n = 0; x <= centerX + 34; x += 3, n++)
+            WorldGen.PlaceTile(x, floor - (n % 3 == 0 ? 5 : n % 3 == 1 ? 8 : 12), TileID.Torches, true, true, -1, style);
     }
 
     void BuildDungeon(int centerX, int floor)
@@ -599,7 +599,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         night = true;
         bloodMoon = true;
         WorldGen.PlaceObject(baseX - 8, SurfaceY(baseX - 8) - 1, TileID.Campfire, true, 0);
-        foreach (int dx in new[] { 8, 15 })
+        foreach (int dx in new[] { -16, 4, 8, 15, 22, 28 })
             WorldGen.PlaceTile(baseX + dx, SurfaceY(baseX + dx) - 1, TileID.Torches, true, true, -1, 0);
     }
 
