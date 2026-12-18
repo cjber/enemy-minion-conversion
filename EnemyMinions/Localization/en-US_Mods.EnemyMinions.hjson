@@ -18,6 +18,11 @@ Items: {
 		DisplayName: Celestial Obedience Charm
 		Tooltip: Charms ordinary and celestial enemies into loyal minions that fight for you
 	}
+
+	RallyStandard: {
+		DisplayName: Rally Standard
+		Tooltip: Plants a banner that your minions hold and defend
+	}
 }
 
 NPCs.ConvertedMinion.DisplayName: Charmed Enemy
@@ -35,6 +40,14 @@ Tooltips: {
 	ReachCelestial: Works on every enemy on the roster, including Lunar Event enemies
 	ReachAll: Works on every enemy on the roster
 	Dismiss: Right-click to dismiss all your minions
+	Rally: Plants a banner at the cursor. Your minions hold it and fight enemies within {0} tiles instead of following you. One banner at a time
+	Recall: Right-click to pull the banner up and call your minions back
+}
+
+Ranks: {
+	Veteran: Veteran {0}
+	Elite: Elite {0}
+	Champion: Champion {0}
 }
 
 Messages: {
@@ -44,6 +57,10 @@ Messages: {
 	MaxMinions: You already have all the minions your charm allows.
 	Dismissed: Dismissed your converted minions.
 	NoMinions: You have no converted minions to dismiss.
+	Rallied: Your minions rally to the banner.
+	Recalled: Your minions follow you again.
+	NoBanner: You have no banner planted.
+	RallyTooFar: That spot is too far away to plant a banner.
 }
 
 Configs: {
@@ -141,3 +158,4 @@ Configs: {
 }
 
 Projectiles.MinionShot.DisplayName: Minion Shot
+Projectiles.RallyBanner.DisplayName: Rally Banner

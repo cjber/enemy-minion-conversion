@@ -10,6 +10,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 ITEMS = ROOT / "EnemyMinions" / "Content" / "Items"
 PROJECTILES = ROOT / "EnemyMinions" / "Content" / "Projectiles"
+NPCS = ROOT / "EnemyMinions" / "Content" / "NPCs"
 
 OUTLINE = (22, 16, 40, 255)
 GOLD = (244, 190, 70, 255)
@@ -204,6 +205,131 @@ def build_shot() -> Image.Image:
     return image
 
 
+# Rank badges: a 12x16 shield per rank, stacked into one sheet. One chevron for a Veteran, two for an Elite,
+# three for a Champion, each in its own metal. Chevron rows are placed by hand below.
+SHIELD_ROWS = [
+    ".AAAAAAAAAA.",
+    "ALLLFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    "ALFFFFFFFFDA",
+    ".AFFFFFFFDA.",
+    "..AFFFFFDA..",
+    "...AFFFDA...",
+    "....AFDA....",
+    ".....AA.....",
+]
+
+CHEVRON = [(5, 0), (6, 0), (4, 1), (7, 1), (3, 2), (8, 2)]
+
+RANK_CHEVRON_ROWS = {
+    0: [4],
+    1: [3, 7],
+    2: [2, 6, 10],
+}
+
+RANK_METALS = [
+    {"L": (240, 170, 110, 255), "F": (196, 120, 60, 255), "D": (130, 76, 36, 255), "M": (70, 36, 18, 255)},
+    {"L": (240, 246, 255, 255), "F": (190, 200, 216, 255), "D": (120, 130, 150, 255), "M": (50, 58, 80, 255)},
+    {"L": (255, 240, 150, 255), "F": (240, 190, 60, 255), "D": (170, 116, 30, 255), "M": (96, 56, 10, 255)},
+]
+
+
+def build_rank_badges() -> Image.Image:
+    height = len(SHIELD_ROWS)
+    sheet = Image.new("RGBA", (12, height * 3), (0, 0, 0, 0))
+    pixels = sheet.load()
+    for frame, metal in enumerate(RANK_METALS):
+        colours = {"A": OUTLINE} | metal
+        for y, row in enumerate(SHIELD_ROWS):
+            for x, key in enumerate(row):
+                if key != ".":
+                    pixels[x, frame * height + y] = colours[key]
+        for top in RANK_CHEVRON_ROWS[frame]:
+            for x, dy in CHEVRON:
+                pixels[x, frame * height + top + dy] = metal["M"]
+    return sheet
+
+
+# Rally banner: a crimson cloth on a wooden pole with a gold finial. The cloth is drawn column by column;
+# the offsets lift or drop each column so the two world frames show the cloth rippling.
+CLOTH = (176, 38, 58, 255)
+CLOTH_LIGHT = (224, 84, 92, 255)
+CLOTH_DARK = (104, 20, 40, 255)
+POLE = (122, 82, 44, 255)
+POLE_LIGHT = (166, 118, 70, 255)
+EMBLEM = (255, 224, 120, 255)
+EMBLEM_DARK = (200, 146, 44, 255)
+
+
+def draw_banner(image: Image.Image, pole_x: int, pole_top: int, pole_bottom: int, flag_top: int, flag_w: int, flag_h: int, offsets: list[int]) -> None:
+    pixels = image.load()
+
+    def put(x: int, y: int, colour: tuple[int, int, int, int]) -> None:
+        if 0 <= x < image.width and 0 <= y < image.height:
+            pixels[x, y] = colour
+
+    for y in range(pole_top, pole_bottom + 1):
+        put(pole_x, y, OUTLINE)
+        put(pole_x + 1, y, POLE_LIGHT)
+        put(pole_x + 2, y, POLE)
+        put(pole_x + 3, y, OUTLINE)
+    for x, y, colour in [(1, 1, OUTLINE), (2, 1, OUTLINE), (1, 0, OUTLINE), (2, 0, EMBLEM), (0, 1, OUTLINE), (3, 1, OUTLINE),
+                         (1, 2, EMBLEM), (2, 2, EMBLEM_DARK), (0, 2, OUTLINE), (3, 2, OUTLINE)]:
+        put(pole_x + x, pole_top - 3 + y, colour)
+    for column, drop in enumerate(offsets[:flag_w]):
+        x = pole_x + 4 + column
+        top = flag_top + drop
+        # The free end is cut into a swallow tail: the last columns lose rows from the middle.
+        notch = (column - (flag_w - 4)) * 2 if column >= flag_w - 3 else 0
+        bottom = top + flag_h - 1
+        for y in range(top, bottom + 1):
+            middle = (top + bottom) / 2
+            if notch and abs(y - middle) < notch:
+                continue
+            edge = y in (top, bottom) or column == flag_w - 1
+            if edge:
+                put(x, y, OUTLINE)
+            elif y == top + 1:
+                put(x, y, CLOTH_LIGHT)
+            elif y >= bottom - 1:
+                put(x, y, CLOTH_DARK)
+            else:
+                put(x, y, CLOTH)
+    # A gold chevron on the cloth, the same mark the rank badges use, riding the cloth's lift at its column.
+    mark = [(0, 2), (1, 1), (2, 0), (3, 1), (4, 2)]
+    mark_x = pole_x + 4 + flag_w // 2 - 3
+    for dx, dy in mark:
+        column = mark_x - (pole_x + 4) + dx
+        drop = offsets[column] if column < len(offsets) else 0
+        y = flag_top + drop + flag_h // 2 - 2 + dy
+        put(mark_x + dx, y, EMBLEM)
+        put(mark_x + dx, y + 1, EMBLEM_DARK)
+
+
+def build_rally_item() -> Image.Image:
+    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    draw_banner(image, 6, 5, 30, 6, 20, 15, [0] * 20)
+    return image
+
+
+def build_rally_banner() -> Image.Image:
+    wave_a = [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+    wave_b = [0, 0, 0, 0, 0, 0, -1, -1, -1, 0, 0, 1, 1, 1, 1, 1]
+    sheet = Image.new("RGBA", (24, 112), (0, 0, 0, 0))
+    for frame, offsets in enumerate((wave_a, wave_b)):
+        part = Image.new("RGBA", (24, 56), (0, 0, 0, 0))
+        draw_banner(part, 2, 5, 55, 5, 16, 16, offsets)
+        sheet.paste(part, (0, frame * 56))
+    return sheet
+
+
 def main() -> None:
     base = Image.open(ITEMS / "ObedienceCharm.png").convert("RGBA")
     greater = build_tier(base, GREATER_PALETTE, GREATER_WING, gem=GREATER_GEM)
@@ -215,6 +341,9 @@ def main() -> None:
     shot = build_shot()
     PROJECTILES.mkdir(parents=True, exist_ok=True)
     shot.save(PROJECTILES / "MinionShot.png")
+    build_rank_badges().save(NPCS / "RankBadges.png")
+    build_rally_item().save(ITEMS / "RallyStandard.png")
+    build_rally_banner().save(PROJECTILES / "RallyBanner.png")
 
 
 if __name__ == "__main__":

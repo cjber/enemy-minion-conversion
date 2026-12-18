@@ -8,6 +8,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
+using Terraria.Localization;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -25,8 +26,11 @@ public class ConvertedMinion : ModNPC
     public RosterEntry Entry;
     public int AttackCooldown;
     public bool Initialized;
+    public int Xp;
 
     int jumpCooldown;
+
+    public Veterancy Rank => ConversionRules.RankForXp(Xp);
 
     public bool Flying => Entry.Flying;
 
@@ -79,6 +83,7 @@ public class ConvertedMinion : ModNPC
         Entry = ConversionRules.SanitizeEntry(stats.Entry);
         AttackCooldown = 0;
         jumpCooldown = 0;
+        Xp = 0;
         NPC.width = stats.Width;
         NPC.height = stats.Height;
         NPC.Center = center;
@@ -101,6 +106,7 @@ public class ConvertedMinion : ModNPC
         Entry = clean.Entry;
         AttackCooldown = 0;
         jumpCooldown = 0;
+        Xp = clean.Xp;
         NPC.width = clean.Width;
         NPC.height = clean.Height;
         NPC.Center = new Vector2(clean.X, clean.Y);
@@ -128,7 +134,39 @@ public class ConvertedMinion : ModNPC
             NPC.defense,
             NPC.knockBackResist,
             NPC.width,
-            NPC.height));
+            NPC.height,
+            Xp));
+    }
+
+    /// <summary>
+    /// Credits damage this minion dealt. Crossing a rank threshold raises damage and health by the
+    /// change in rank bonus, heals the gain and syncs the new rank to every client.
+    /// </summary>
+    public void AddXp(int damageDealt)
+    {
+        int gain = ConversionRules.XpGain(damageDealt);
+        if (gain == 0 || !Initialized)
+            return;
+        Veterancy before = Rank;
+        Xp = ConversionRules.NormalizeXp(Xp + gain);
+        Veterancy after = Rank;
+        if (after == before)
+            return;
+        NPC.damage = ConversionRules.PromoteStat(NPC.damage, before, after);
+        int lifeMax = ConversionRules.PromoteStat(NPC.lifeMax, before, after);
+        NPC.life += lifeMax - NPC.lifeMax;
+        NPC.lifeMax = lifeMax;
+        NPC.netUpdate = true;
+        ConversionSystem.PlayPromotionEffect(NPC.Center, after);
+        ConversionSystem.BroadcastPromotion(NPC.Center, after);
+    }
+
+    public override void ModifyTypeName(ref string typeName)
+    {
+        string source = SourceType > 0 && SourceType < NPCID.Count ? Lang.GetNPCNameValue(SourceType) : typeName;
+        typeName = Rank == Veterancy.Recruit
+            ? source
+            : Language.GetTextValue($"Mods.EnemyMinions.Ranks.{Rank}", source);
     }
 
     public override void SendExtraAI(BinaryWriter writer)
@@ -149,6 +187,7 @@ public class ConvertedMinion : ModNPC
         writer.Write(NPC.knockBackResist);
         writer.Write((short)NPC.width);
         writer.Write((short)NPC.height);
+        writer.Write(Xp);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -171,6 +210,7 @@ public class ConvertedMinion : ModNPC
         NPC.knockBackResist = reader.ReadSingle();
         int width = reader.ReadInt16();
         int height = reader.ReadInt16();
+        Xp = ConversionRules.NormalizeXp(reader.ReadInt32());
         NPC.width = width;
         NPC.height = height;
         NPC.Center = center;
@@ -204,11 +244,13 @@ public class ConvertedMinion : ModNPC
         if (jumpCooldown > 0)
             jumpCooldown--;
 
-        NPC target = FindTarget(owner);
-        float ownerDistance = Vector2.Distance(NPC.Center, owner.Center);
-        if (ConversionRules.ShouldTeleport(ownerDistance))
+        Vector2? rally = ConversionSystem.RallyPoint(OwnerIndex);
+        Vector2 anchor = rally ?? owner.Center;
+        float groundY = rally?.Y ?? owner.Bottom.Y;
+        NPC target = FindTarget(anchor, rally.HasValue);
+        if (ConversionRules.ShouldTeleport(Vector2.Distance(NPC.Center, anchor)))
         {
-            TeleportNear(owner);
+            TeleportNear(anchor);
             return;
         }
 
@@ -230,7 +272,7 @@ public class ConvertedMinion : ModNPC
                 }
                 else
                 {
-                    goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+                    goal = new Vector2(target.Center.X + side * standOff, groundY - NPC.height * 0.5f);
                 }
             }
             else
@@ -243,13 +285,13 @@ public class ConvertedMinion : ModNPC
                 }
                 else
                 {
-                    goal = new Vector2(target.Center.X + side * standOff, owner.Bottom.Y - NPC.height * 0.5f);
+                    goal = new Vector2(target.Center.X + side * standOff, groundY - NPC.height * 0.5f);
                 }
             }
         }
         else
         {
-            goal = FollowPoint(owner);
+            goal = rally.HasValue ? RallyHoldPoint(rally.Value) : FollowPoint(owner);
         }
 
         if (Flying)
@@ -282,7 +324,9 @@ public class ConvertedMinion : ModNPC
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     int direction = target.Center.X >= NPC.Center.X ? 1 : -1;
+                    int lifeBefore = target.life;
                     NPC.StrikeOtherNPC(target, NPC.damage, Role == MinionRole.Guard ? 6f : 2.5f, direction, false, false);
+                    AddXp(lifeBefore - Math.Max(0, target.life));
                 }
                 AttackCooldown = ConversionRules.MeleeCooldownTicks(Role);
             }
@@ -308,18 +352,21 @@ public class ConvertedMinion : ModNPC
             spawn,
             velocity,
             ModContent.ProjectileType<MinionShot>(),
-            ConversionRules.ShotDamage(NPC.damage, Ranged, Entry.Rank),
+            ConversionRules.ShotDamage(NPC.damage, Ranged, Entry.Rank, Rank),
             2.5f,
             OwnerIndex,
-            (float)Ranged);
+            (float)Ranged,
+            NPC.whoAmI);
         SoundEngine.PlaySound(SoundID.Item8, center);
     }
 
-    NPC FindTarget(Player owner)
+    NPC FindTarget(Vector2 anchor, bool rallied)
     {
         MinionConfig config = ModContent.GetInstance<MinionConfig>();
-        float aggroRange = ConversionRules.AttackRangePixels(Role, config.AggroRangeTiles);
-        Vector2 reference = ConversionRules.MeasuresFromOwner(Role) ? owner.Center : NPC.Center;
+        float aggroRange = rallied
+            ? ConversionRules.RallyAttackRangePixels(Role, config.AggroRangeTiles)
+            : ConversionRules.AttackRangePixels(Role, config.AggroRangeTiles);
+        Vector2 reference = rallied || ConversionRules.MeasuresFromOwner(Role) ? anchor : NPC.Center;
         int count = Math.Min(Main.maxNPCs, Main.npc.Length);
         TargetSnapshot[] snapshots = new TargetSnapshot[count];
         for (int i = 0; i < count; i++)
@@ -327,7 +374,7 @@ public class ConvertedMinion : ModNPC
             NPC other = Main.npc[i];
             bool eligible = other.active
                 && other.whoAmI != NPC.whoAmI
-                && Vector2.Distance(other.Center, owner.Center) <= ConversionRules.GiveUpRangePixels;
+                && Vector2.Distance(other.Center, anchor) <= ConversionRules.GiveUpRangePixels;
             snapshots[i] = eligible
                 ? ConversionSystem.Snapshot(other, reference)
                 : new TargetSnapshot(false, false, false, false, false, false, false, 0f);
@@ -347,6 +394,17 @@ public class ConvertedMinion : ModNPC
         if (Role == MinionRole.Guard)
             return new Vector2(owner.Center.X + owner.direction * ConversionRules.GuardFollowPixels, owner.Bottom.Y - NPC.height * 0.5f);
         return new Vector2(owner.Center.X + side * ConversionRules.FollowDistancePixels, owner.Bottom.Y - NPC.height * 0.5f);
+    }
+
+    Vector2 RallyHoldPoint(Vector2 banner)
+    {
+        float x = banner.X + ConversionRules.RallyOffset(NPC.whoAmI);
+        if (Flying)
+        {
+            float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 2.2f + NPC.whoAmI) * 12f;
+            return new Vector2(x, banner.Y - 72f + bob);
+        }
+        return new Vector2(x, banner.Y - NPC.height * 0.5f);
     }
 
     void MoveFlying(Vector2 goal)
@@ -405,12 +463,12 @@ public class ConvertedMinion : ModNPC
         return box.Intersects(target.Hitbox);
     }
 
-    void TeleportNear(Player owner)
+    void TeleportNear(Vector2 anchor)
     {
         float side = ConversionRules.FlankDirection(NPC.whoAmI);
         Vector2 destination = new Vector2(
-            owner.Center.X + side * 40f,
-            owner.Center.Y - (Flying ? 40f : 10f));
+            anchor.X + side * 40f,
+            anchor.Y - (Flying ? 40f : 10f));
         Vector2 oldCenter = NPC.Center;
         NPC.Center = destination;
         NPC.velocity = Vector2.Zero;
@@ -463,6 +521,7 @@ public class ConvertedMinion : ModNPC
             }
         }
         DrawMarker(spriteBatch, screenPos, marker);
+        DrawRankBadge(spriteBatch, screenPos);
         return false;
     }
 
@@ -472,5 +531,17 @@ public class ConvertedMinion : ModNPC
         float bob = (float)Math.Sin(Main.GlobalTimeWrappedHourly * 3f + NPC.whoAmI) * 2f;
         Vector2 markerPosition = new Vector2(NPC.Center.X, NPC.position.Y - 12f + bob) - screenPos;
         spriteBatch.Draw(marker, markerPosition, null, Color.White, 0f, new Vector2(marker.Width / 2f, marker.Height / 2f), pulse, SpriteEffects.None, 0f);
+    }
+
+    void DrawRankBadge(SpriteBatch spriteBatch, Vector2 screenPos)
+    {
+        Veterancy rank = Rank;
+        if (rank == Veterancy.Recruit)
+            return;
+        Texture2D sheet = ModContent.Request<Texture2D>("EnemyMinions/Content/NPCs/RankBadges").Value;
+        int frameHeight = sheet.Height / 3;
+        Rectangle frame = new(0, ((int)rank - 1) * frameHeight, sheet.Width, frameHeight);
+        Vector2 position = new Vector2(NPC.Center.X, NPC.position.Y - 28f) - screenPos;
+        spriteBatch.Draw(sheet, position, frame, Color.White, 0f, new Vector2(frame.Width / 2f, frame.Height / 2f), 1f, SpriteEffects.None, 0f);
     }
 }

@@ -47,6 +47,8 @@ public class EnemyMinionsTestSystem : ModSystem
         int celestialItem = ModContent.ItemType<CelestialObedienceCharm>();
         int minionType = ModContent.NPCType<ConvertedMinion>();
         int shotType = ModContent.ProjectileType<MinionShot>();
+        int rallyItem = ModContent.ItemType<RallyStandard>();
+        int bannerType = ModContent.ProjectileType<RallyBanner>();
         Check("all four charm items are registered",
             basicItem > 0 && greaterItem > 0 && masterItem > 0 && celestialItem > 0
             && ItemLoader.GetItem(basicItem) != null
@@ -61,6 +63,23 @@ public class EnemyMinionsTestSystem : ModSystem
         Check("Converted Minion NPC is registered", minionType > 0 && NPCLoader.GetNPC(minionType) != null);
         Check("Minion Shot projectile is registered", shotType > 0 && ProjectileLoader.GetProjectile(shotType) != null);
 
+        Check("Rally Standard and Rally Banner are registered",
+            rallyItem > 0 && ItemLoader.GetItem(rallyItem) != null && bannerType > 0 && ProjectileLoader.GetProjectile(bannerType) != null);
+        Check("Rally Standard text is localised",
+            IsLocalised("Mods.EnemyMinions.Items.RallyStandard.DisplayName")
+            && IsLocalised("Mods.EnemyMinions.Items.RallyStandard.Tooltip")
+            && IsLocalised("Mods.EnemyMinions.Projectiles.RallyBanner.DisplayName")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.Rally")
+            && IsLocalised("Mods.EnemyMinions.Tooltips.Recall")
+            && IsLocalised("Mods.EnemyMinions.Messages.Rallied")
+            && IsLocalised("Mods.EnemyMinions.Messages.Recalled")
+            && IsLocalised("Mods.EnemyMinions.Messages.NoBanner")
+            && IsLocalised("Mods.EnemyMinions.Messages.RallyTooFar"));
+        Check("rank titles are localised",
+            IsLocalised("Mods.EnemyMinions.Ranks.Veteran")
+            && IsLocalised("Mods.EnemyMinions.Ranks.Elite")
+            && IsLocalised("Mods.EnemyMinions.Ranks.Champion"));
+        Check("Rally Standard has a Work Bench recipe", HasRecipe(rallyItem, TileID.WorkBenches, RecipeGroupID.Wood, 8, (ItemID.Silk, 6)));
         Check("charm names are localised",
             IsLocalised("Mods.EnemyMinions.Items.ObedienceCharm.DisplayName")
             && IsLocalised("Mods.EnemyMinions.Items.GreaterObedienceCharm.DisplayName")
@@ -354,6 +373,116 @@ public class EnemyMinionsTestSystem : ModSystem
         check("master charm range and slots match the rules",
             EffectiveMaxMinions(config.MaxMinions, CharmTier.Master) == DefaultMaxMinions + MasterSlotBonus
             && Math.Abs(EffectiveRangePixels(config.ConversionRangeTiles, CharmTier.Master) - RangePixels(config.ConversionRangeTiles) * 1.5f) < 0.01f);
+        Reset(player);
+
+        RunVeterancyChecks(check, player, minionType, saveSystem);
+        RunRallyChecks(check, player, minionType);
+    }
+
+    void RunVeterancyChecks(Action<string, bool> check, Player player, int minionType, MinionSaveSystem saveSystem)
+    {
+        SpawnEnemy(player, 100f, NPCID.Zombie);
+        ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out _);
+        ConvertedMinion minion = FindOwnedMinion(minionType, player.whoAmI);
+        if (minion == null)
+        {
+            check("a zombie can be charmed for the veterancy checks", false);
+            return;
+        }
+        int baseDamage = minion.NPC.damage;
+        int baseLife = minion.NPC.lifeMax;
+        check("a new minion is a recruit with no experience", minion.Rank == Veterancy.Recruit && minion.Xp == 0);
+
+        minion.AddXp(VeteranXp - 1);
+        check("a minion short of the threshold stays a recruit", minion.Rank == Veterancy.Recruit && minion.NPC.damage == baseDamage);
+        minion.AddXp(1);
+        check("reaching the threshold promotes a minion to veteran with stronger stats",
+            minion.Rank == Veterancy.Veteran
+            && minion.NPC.damage == PromoteStat(baseDamage, Veterancy.Recruit, Veterancy.Veteran)
+            && minion.NPC.lifeMax == PromoteStat(baseLife, Veterancy.Recruit, Veterancy.Veteran)
+            && minion.NPC.life == minion.NPC.lifeMax);
+
+        string title = "Zombie";
+        minion.ModifyTypeName(ref title);
+        check("a veteran's hover name carries its rank and enemy", title.Contains("Veteran") && title.Contains(Lang.GetNPCNameValue(NPCID.Zombie)));
+
+        int xpBefore = minion.Xp;
+        ConversionSystem.GrantXp(minion.NPC.whoAmI, 40, player.whoAmI + 1);
+        check("experience credited by another player is ignored", minion.Xp == xpBefore);
+        ConversionSystem.GrantXp(minion.NPC.whoAmI, 40, player.whoAmI);
+        check("experience credited by the owner is added", minion.Xp == xpBefore + 40);
+
+        TagCompound tag = new();
+        saveSystem.SaveWorldData(tag);
+        ConversionSystem.DismissAll(player);
+        saveSystem.LoadWorldData(tag);
+        saveSystem.RestorePending(player);
+        ConvertedMinion restored = FindOwnedMinion(minionType, player.whoAmI);
+        check("rank, experience and stats survive a save and reload",
+            restored != null
+            && restored.Rank == Veterancy.Veteran
+            && restored.Xp == xpBefore + 40
+            && restored.NPC.damage == minion.NPC.damage
+            && restored.NPC.lifeMax == minion.NPC.lifeMax);
+
+        if (restored != null)
+        {
+            restored.AddXp(ChampionXp);
+            check("enough experience in one gain jumps straight to champion",
+                restored.Rank == Veterancy.Champion
+                && restored.NPC.damage == PromoteStat(baseDamage, Veterancy.Recruit, Veterancy.Champion));
+        }
+        Reset(player);
+    }
+
+    void RunRallyChecks(Action<string, bool> check, Player player, int minionType)
+    {
+        int bannerType = ModContent.ProjectileType<RallyBanner>();
+        SpawnEnemy(player, 100f, NPCID.Zombie);
+        ConversionSystem.ConvertWithCharm(player, CharmTier.Basic, out _);
+        ConvertedMinion minion = FindOwnedMinion(minionType, player.whoAmI);
+        if (minion == null)
+        {
+            check("a zombie can be charmed for the rally checks", false);
+            return;
+        }
+
+        Vector2 far = player.Center + new Vector2(RallyReachTiles * TilePixels + 200f, 0f);
+        check("a banner cannot be planted out of reach", !ConversionSystem.PlantBanner(player, far) && ConversionSystem.RallyPoint(player.whoAmI) == null);
+
+        Vector2 spot = player.Center + new Vector2(700f, 0f);
+        check("a banner can be planted within reach", ConversionSystem.PlantBanner(player, spot));
+        Vector2? first = ConversionSystem.RallyPoint(player.whoAmI);
+        check("the banner stands where it was planted", first.HasValue && Math.Abs(first.Value.X - spot.X) <= 16f);
+        ConversionSystem.PlantBanner(player, player.Center + new Vector2(500f, 0f));
+        int banners = 0;
+        foreach (Projectile projectile in Main.projectile)
+        {
+            if (projectile.active && projectile.type == bannerType && projectile.owner == player.whoAmI)
+                banners++;
+        }
+        Vector2? second = ConversionSystem.RallyPoint(player.whoAmI);
+        check("planting again moves the one banner", banners == 1 && second.HasValue && first.HasValue && second.Value.X < first.Value.X);
+
+        Player previous = Main.player[player.whoAmI];
+        Main.player[player.whoAmI] = player;
+        player.active = true;
+        player.dead = false;
+        player.Center = new Vector2(Main.spawnTileX * 16f, (Main.spawnTileY - 60) * 16f);
+        ConversionSystem.RecallBanner(player);
+        minion.NPC.Center = player.Center + new Vector2(300f, 0f);
+        minion.NPC.velocity = Vector2.Zero;
+        minion.AI();
+        bool followsOwner = minion.NPC.velocity.X < 0f;
+        ConversionSystem.PlantBanner(player, player.Center + new Vector2(600f, 0f));
+        minion.NPC.velocity = Vector2.Zero;
+        minion.AI();
+        bool holdsBanner = minion.NPC.velocity.X > 0f;
+        check("a rallied minion walks to the banner instead of following its owner", followsOwner && holdsBanner);
+
+        check("recalling removes the banner", ConversionSystem.RecallBanner(player) && ConversionSystem.RallyPoint(player.whoAmI) == null);
+        check("recalling with no banner reports nothing to recall", !ConversionSystem.RecallBanner(player));
+        Main.player[player.whoAmI] = previous;
         Reset(player);
     }
 

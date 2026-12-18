@@ -370,5 +370,58 @@ var reverseVelocity = new Vec2(ConversionRules.GroundMoveSpeed, 0f);
 reverseVelocity = ConversionRules.Approach(reverseVelocity, new Vec2(0f, 0f), new Vec2(-200f, 0f), ConversionRules.GroundMoveSpeed, 0.3f);
 Check("steering toward the opposite direction slows by acceleration first", Math.Abs(reverseVelocity.X - (ConversionRules.GroundMoveSpeed - 0.3f)) < 0.0005f);
 
+// Veterancy
+Check("a fresh minion is a recruit", ConversionRules.RankForXp(0) == Veterancy.Recruit && ConversionRules.RankForXp(-40) == Veterancy.Recruit);
+Check("ranks begin at their damage thresholds",
+    ConversionRules.RankForXp(ConversionRules.VeteranXp - 1) == Veterancy.Recruit
+    && ConversionRules.RankForXp(ConversionRules.VeteranXp) == Veterancy.Veteran
+    && ConversionRules.RankForXp(ConversionRules.EliteXp) == Veterancy.Elite
+    && ConversionRules.RankForXp(ConversionRules.ChampionXp - 1) == Veterancy.Elite
+    && ConversionRules.RankForXp(ConversionRules.ChampionXp) == Veterancy.Champion
+    && ConversionRules.RankForXp(int.MaxValue) == Veterancy.Champion);
+Check("next rank thresholds chain and end at champion",
+    ConversionRules.XpForNextRank(Veterancy.Recruit) == ConversionRules.VeteranXp
+    && ConversionRules.XpForNextRank(Veterancy.Veteran) == ConversionRules.EliteXp
+    && ConversionRules.XpForNextRank(Veterancy.Elite) == ConversionRules.ChampionXp
+    && ConversionRules.XpForNextRank(Veterancy.Champion) == -1);
+Check("rank bonuses rise with rank",
+    ConversionRules.VeterancyBonusPercent(Veterancy.Recruit) == 0
+    && ConversionRules.VeterancyBonusPercent(Veterancy.Veteran) < ConversionRules.VeterancyBonusPercent(Veterancy.Elite)
+    && ConversionRules.VeterancyBonusPercent(Veterancy.Elite) < ConversionRules.VeterancyBonusPercent(Veterancy.Champion));
+Check("promotion scales a stat by the change in bonus",
+    ConversionRules.PromoteStat(100, Veterancy.Recruit, Veterancy.Veteran) == 115
+    && ConversionRules.PromoteStat(115, Veterancy.Veteran, Veterancy.Elite) == 135
+    && ConversionRules.PromoteStat(100, Veterancy.Recruit, Veterancy.Champion) == 160);
+Check("promotion step by step matches promotion in one go",
+    ConversionRules.PromoteStat(ConversionRules.PromoteStat(200, Veterancy.Recruit, Veterancy.Veteran), Veterancy.Veteran, Veterancy.Elite)
+        == ConversionRules.PromoteStat(200, Veterancy.Recruit, Veterancy.Elite));
+Check("xp gain is bounded", ConversionRules.XpGain(-5) == 0 && ConversionRules.XpGain(40) == 40 && ConversionRules.XpGain(1000000) == ConversionRules.MaxXpGrant);
+MinionRecord champion = new("Owner", 3, walker, 0f, 0f, 60, 300, 600, 0, 0.5f, 24, 24, ConversionRules.ChampionXp);
+MinionRecord championClean = ConversionRules.SanitizeRecord(champion);
+Check("a champion record keeps stats above the stage cap and its xp",
+    championClean.Damage == 60 && championClean.LifeMax == 600 && championClean.Xp == ConversionRules.ChampionXp);
+MinionRecord recruitOver = ConversionRules.SanitizeRecord(champion with { Xp = 0 });
+Check("a recruit record is still clamped to the stage cap",
+    recruitOver.Damage == ConversionRules.RankMaxDamage(EnemyRank.PreHardmode) && recruitOver.LifeMax == ConversionRules.RankMaxLife(EnemyRank.PreHardmode));
+Check("saved xp is clamped", ConversionRules.SanitizeRecord(champion with { Xp = -9 }).Xp == 0 && ConversionRules.SanitizeRecord(champion with { Xp = int.MaxValue }).Xp == ConversionRules.MaxXp);
+Check("a champion shot may exceed the stage cap, a recruit shot may not",
+    ConversionRules.ShotDamage(60, RangedStyle.Gun, EnemyRank.PreHardmode, Veterancy.Champion) > ConversionRules.ShotDamage(60, RangedStyle.Gun, EnemyRank.PreHardmode));
+
+// Rally standard
+Check("rallied minions look for enemies only near the banner",
+    ConversionRules.RallyAttackRangePixels(MinionRole.Brawler, 120) == ConversionRules.RallyRadiusTiles * ConversionRules.TilePixels
+    && ConversionRules.RallyAttackRangePixels(MinionRole.Brawler, 10) == 10 * ConversionRules.TilePixels
+    && ConversionRules.RallyAttackRangePixels(MinionRole.Guard, 120) == ConversionRules.GuardRadiusTiles * ConversionRules.TilePixels);
+Check("a banner can be planted within reach only",
+    ConversionRules.RallyPlantAllowed(0f)
+    && ConversionRules.RallyPlantAllowed(ConversionRules.RallyReachTiles * ConversionRules.TilePixels)
+    && !ConversionRules.RallyPlantAllowed(ConversionRules.RallyReachTiles * ConversionRules.TilePixels + 1f)
+    && !ConversionRules.RallyPlantAllowed(-1f));
+var offsets = new HashSet<float>();
+for (int i = 0; i < 8; i++)
+    offsets.Add(ConversionRules.RallyOffset(i));
+Check("eight rallied minions take eight distinct spots, none on the banner", offsets.Count == 8 && !offsets.Contains(0f));
+Check("rally spots stay beside the banner", ConversionRules.RallyOffset(-3) != 0f && Math.Abs(ConversionRules.RallyOffset(1000)) <= ConversionRules.RallySpreadPixels * ConversionRules.RallySpreadSlots);
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;

@@ -36,6 +36,17 @@ public enum EnemyRank
 }
 
 /// <summary>
+/// How much fighting a minion has seen. Rank comes from damage dealt and raises its damage and health.
+/// </summary>
+public enum Veterancy
+{
+    Recruit = 0,
+    Veteran = 1,
+    Elite = 2,
+    Champion = 3,
+}
+
+/// <summary>
 /// How a charmed enemy moves and fights.
 /// </summary>
 public enum MinionRole
@@ -143,7 +154,8 @@ public readonly record struct MinionRecord(
     int Defense,
     float KnockBackResist,
     int Width,
-    int Height);
+    int Height,
+    int Xp = 0);
 
 /// <summary>
 /// Pure rules for charming ordinary enemies into minions and directing them in combat.
@@ -186,6 +198,20 @@ public static class ConversionRules
     public const int CelestialCharmCount = 4;
     public const int MaxSlotCost = 3;
     public const int NeverCharmable = -1;
+
+    public const int VeteranXp = 150;
+    public const int EliteXp = 600;
+    public const int ChampionXp = 1800;
+    public const int MaxXp = 100000;
+    public const int MaxXpGrant = 2000;
+    public const int VeteranBonusPercent = 15;
+    public const int EliteBonusPercent = 35;
+    public const int ChampionBonusPercent = 60;
+
+    public const int RallyRadiusTiles = 24;
+    public const int RallyReachTiles = 70;
+    public const float RallySpreadPixels = 22f;
+    public const int RallySpreadSlots = 4;
 
     public const int MinDamage = 1;
     public const int MinLife = 20;
@@ -291,6 +317,75 @@ public static class ConversionRules
         _ => 400,
     };
 
+    public static Veterancy NormalizeVeterancy(int rank) => (Veterancy)Math.Clamp(rank, (int)Veterancy.Recruit, (int)Veterancy.Champion);
+
+    public static int NormalizeXp(int xp) => Math.Clamp(xp, 0, MaxXp);
+
+    /// <summary>
+    /// The rank a minion holds after dealing this much damage in total.
+    /// </summary>
+    public static Veterancy RankForXp(int xp) => NormalizeXp(xp) switch
+    {
+        >= ChampionXp => Veterancy.Champion,
+        >= EliteXp => Veterancy.Elite,
+        >= VeteranXp => Veterancy.Veteran,
+        _ => Veterancy.Recruit,
+    };
+
+    /// <summary>
+    /// The damage a minion must have dealt to reach the next rank, or -1 at the top rank.
+    /// </summary>
+    public static int XpForNextRank(Veterancy rank) => NormalizeVeterancy((int)rank) switch
+    {
+        Veterancy.Recruit => VeteranXp,
+        Veterancy.Veteran => EliteXp,
+        Veterancy.Elite => ChampionXp,
+        _ => -1,
+    };
+
+    public static int VeterancyBonusPercent(Veterancy rank) => NormalizeVeterancy((int)rank) switch
+    {
+        Veterancy.Veteran => VeteranBonusPercent,
+        Veterancy.Elite => EliteBonusPercent,
+        Veterancy.Champion => ChampionBonusPercent,
+        _ => 0,
+    };
+
+    /// <summary>
+    /// Moves a damage or health value from one rank's bonus to another's, so a promotion raises
+    /// the stats the minion already has and a save and reload never compounds the bonus.
+    /// </summary>
+    public static int PromoteStat(int value, Veterancy from, Veterancy to) =>
+        RoundAway(value * (100 + VeterancyBonusPercent(to)) / (100f + VeterancyBonusPercent(from)));
+
+    /// <summary>
+    /// A stage stat cap raised by a rank's bonus, so a ranked minion saved by the world is not clamped back down.
+    /// </summary>
+    static int VeteranCap(int cap, Veterancy rank) => RoundAway(cap * (100 + VeterancyBonusPercent(rank)) / 100f);
+
+    /// <summary>
+    /// Damage a minion's owner credits to it after a hit, never more than one hit can plausibly deal.
+    /// </summary>
+    public static int XpGain(int damageDealt) => Math.Clamp(damageDealt, 0, MaxXpGrant);
+
+    /// <summary>
+    /// How far from its banner a rallied minion looks for enemies. Nothing outside the rally radius is engaged.
+    /// </summary>
+    public static float RallyAttackRangePixels(MinionRole role, int aggroRangeTiles) =>
+        Math.Min(AttackRangePixels(role, aggroRangeTiles), RallyRadiusTiles * TilePixels);
+
+    public static bool RallyPlantAllowed(float distancePixels) =>
+        distancePixels >= 0f && distancePixels <= RallyReachTiles * TilePixels;
+
+    /// <summary>
+    /// Where a rallied minion stands beside its banner, spread by index so a squad does not stack.
+    /// </summary>
+    public static float RallyOffset(int index)
+    {
+        int slot = ((index >> 1) % RallySpreadSlots + RallySpreadSlots) % RallySpreadSlots;
+        return FlankDirection(index) * (RallySpreadPixels * (slot + 1));
+    }
+
     public static int MeleeCooldownTicks(MinionRole role) => role switch
     {
         MinionRole.Flyer => 20,
@@ -316,8 +411,8 @@ public static class ConversionRules
     /// <summary>
     /// A shot's damage from the minion's damage and the shot style, kept within the enemy's stage cap.
     /// </summary>
-    public static int ShotDamage(int minionDamage, RangedStyle style, EnemyRank rank) =>
-        Math.Clamp(RoundAway(minionDamage * ShotFor(style).DamagePercent / 100f), MinDamage, RankMaxDamage(rank));
+    public static int ShotDamage(int minionDamage, RangedStyle style, EnemyRank rank, Veterancy veterancy = Veterancy.Recruit) =>
+        Math.Clamp(RoundAway(minionDamage * ShotFor(style).DamagePercent / 100f), MinDamage, VeteranCap(RankMaxDamage(rank), veterancy));
 
     /// <summary>
     /// How far a minion looks for enemies. Guards only fight enemies close to their owner.
@@ -517,7 +612,8 @@ public static class ConversionRules
     public static MinionRecord SanitizeRecord(MinionRecord record)
     {
         RosterEntry entry = SanitizeEntry(record.Entry);
-        int lifeMax = Math.Clamp(record.LifeMax, MinLife, RankMaxLife(entry.Rank));
+        Veterancy veterancy = RankForXp(record.Xp);
+        int lifeMax = Math.Clamp(record.LifeMax, MinLife, VeteranCap(RankMaxLife(entry.Rank), veterancy));
         int life = Math.Clamp(record.Life, 1, lifeMax);
         return new MinionRecord(
             record.OwnerName ?? "",
@@ -525,13 +621,14 @@ public static class ConversionRules
             entry,
             record.X,
             record.Y,
-            Math.Clamp(record.Damage, MinDamage, RankMaxDamage(entry.Rank)),
+            Math.Clamp(record.Damage, MinDamage, VeteranCap(RankMaxDamage(entry.Rank), veterancy)),
             life,
             lifeMax,
             Math.Clamp(record.Defense, 0, MaxDefense),
             Math.Clamp(record.KnockBackResist, 0f, 1f),
             Math.Clamp(record.Width, MinBodySize, MaxBodyWidth),
-            Math.Clamp(record.Height, MinBodySize, MaxBodyHeight));
+            Math.Clamp(record.Height, MinBodySize, MaxBodyHeight),
+            NormalizeXp(record.Xp));
     }
 
     public static int TickCooldown(int cooldownTicks) => cooldownTicks > 0 ? cooldownTicks - 1 : 0;
