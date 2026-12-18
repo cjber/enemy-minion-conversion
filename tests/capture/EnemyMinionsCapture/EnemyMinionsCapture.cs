@@ -193,9 +193,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
                 ready = timer >= 40 && Enemy(NPCID.Mummy) != null;
                 break;
             case 6:
-                if (timer == 5)
-                    RanksScene(player);
-                ready = timer > 30 && FightReady(player, 150f, 300f, 3);
+                ready = RanksMoment(player);
                 break;
             case 7:
                 if (timer == 5)
@@ -277,12 +275,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
             case 6:
                 Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
                 player.inventory[0].SetDefaults(masterCharm);
-                Frame(player, 3.2f, 150f);
+                pinned.Clear();
+                Frame(player, 3.6f, 135f);
                 break;
             case 7:
                 Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
                 player.inventory[0].SetDefaults(rallyStandard);
-                Frame(player, 3f, 150f);
+                Frame(player, 3.6f, 115f);
                 break;
             default:
                 StageLead(player);
@@ -318,7 +317,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.immuneNoBlink = true;
         player.immuneTime = 2;
         // The lead shows the allies' hits, so its damage numbers stay.
-        bool lead = shotIndex == LeadShot;
+        bool lead = shotIndex == LeadShot || shotIndex == 6;
         if (!lead)
         {
             foreach (CombatText text in Main.combatText) text.active = false;
@@ -412,14 +411,43 @@ public class EnemyMinionsCaptureSystem : ModSystem
         target = SpawnHostile(player, 300f, NPCID.Zombie);
     }
 
-    void RanksScene(Player player)
+    static readonly Actor[] RankAllies = { new(NPCID.Zombie, 50f), new(NPCID.GoblinArcher, 115f), new(NPCID.Lihzahrd, 180f) };
+
+    /// <summary>Three allies of rising rank in a row, held apart, facing a hostile zombie that takes their hits.</summary>
+    bool RanksMoment(Player player)
     {
-        SpawnEnemy(player, -50f, NPCID.Zombie);
-        SpawnEnemy(player, 60f, NPCID.GoblinArcher);
-        SpawnEnemy(player, 125f, NPCID.Lihzahrd);
-        Convert(player, 2, 3);
-        PromoteMinions(Veteran, Elite, Champion);
-        target = SpawnHostile(player, 330f, NPCID.Zombie);
+        HoldPinned();
+        if (timer < 5)
+            return false;
+        if (timer == 5)
+        {
+            foreach (Actor ally in RankAllies)
+                Spawn(player, ally.Dx, ally.Type, ally.Dy);
+            Convert(player, 2, RankAllies.Length);
+            return false;
+        }
+        if (!turned)
+        {
+            if (CountMinions() < RankAllies.Length)
+                return false;
+            PromoteMinions(Veteran, Elite, Champion);
+            foreach (Actor ally in RankAllies)
+                PinMinion(player, ally);
+            NPC npc = SpawnHostile(player, 265f, NPCID.Zombie);
+            npc.direction = npc.spriteDirection = -1;
+            pinned[npc.whoAmI] = player.Center.X + 265f;
+            turned = true;
+            return false;
+        }
+        player.direction = 1;
+        if (timer < 70 || !MinionsPlaced(RankAllies.Length))
+            return false;
+        foreach (int index in hostiles)
+        {
+            if (!Main.npc[index].active || !InFrame(Main.npc[index].Center, 12f))
+                return false;
+        }
+        return HitLanded();
     }
 
     void RallyScene(Player player)
@@ -431,7 +459,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         PromoteMinions(Veteran, Recruit, Recruit);
         Type conversionType = ModLoader.GetMod("EnemyMinions").GetType().Assembly.GetType("EnemyMinions.Common.ConversionSystem");
         bool planted = (bool)conversionType.GetMethod("PlantBanner", BindingFlags.Public | BindingFlags.Static)
-            .Invoke(null, new object[] { player, player.Center + new Vector2(200f, 0f) });
+            .Invoke(null, new object[] { player, player.Center + new Vector2(150f, 0f) });
         if (!planted)
             Fail("the rally banner could not be planted");
     }
@@ -453,8 +481,10 @@ public class EnemyMinionsCaptureSystem : ModSystem
             Type type = minion.GetType();
             MethodInfo addXp = type.GetMethod("AddXp", BindingFlags.Public | BindingFlags.Instance);
             PropertyInfo rank = type.GetProperty("Rank", BindingFlags.Public | BindingFlags.Instance);
-            for (int i = 0; i < 100 && (int)rank.GetValue(minion) < ranks[next]; i++)
-                addXp.Invoke(minion, new object[] { 2000 });
+            // One grant per rank, sized to land exactly on its threshold.
+            int[] thresholds = { 0, 150, 600, 1800 };
+            if (ranks[next] > Recruit)
+                addXp.Invoke(minion, new object[] { thresholds[ranks[next]] });
             if ((int)rank.GetValue(minion) != ranks[next])
                 Fail($"minion {next} did not reach rank {ranks[next]}");
             next++;
@@ -464,7 +494,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     /// <summary>True when every minion stands within a short walk of the banner, in frame and grounded.</summary>
     bool RallyGathered(Player player)
     {
-        Vector2 banner = player.Center + new Vector2(200f, 0f);
+        Vector2 banner = player.Center + new Vector2(150f, 0f);
         int count = 0;
         foreach (NPC npc in Main.npc)
         {
@@ -510,7 +540,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         ConvertSite(BiomeConversionID.Hallow);
         clock = 43000.0;
         pinned.Clear();
-        Frame(player, 4f, 150f);
+        Frame(player, 4f, 130f);
     }
 
     /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>

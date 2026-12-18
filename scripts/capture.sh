@@ -184,7 +184,7 @@ setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -noliste
   export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
   export XDG_CACHE_HOME="$CAPTURE_SAVE/home/.cache"
   export LD_LIBRARY_PATH="$CAPTURE_TML/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-  export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
+  export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=/dev/null SDL_DISKAUDIODELAY=0 ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
   unset WAYLAND_DISPLAY
   cd "$CAPTURE_TML"
   exec dotnet "$CAPTURE_TML/tModLoader.dll" -nosteam -nosound \
@@ -193,7 +193,7 @@ setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -noliste
 ' > "$save/client.stdout.log" 2>&1 &
 client_pid=$!
 
-deadline=$((SECONDS + 300))
+deadline=$((SECONDS + 900))
 captured=0
 while (( SECONDS < deadline )); do
   if grep -q 'ENEMY_MINIONS_CAPTURE DONE' "$clientlog" 2>/dev/null; then
