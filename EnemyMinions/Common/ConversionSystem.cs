@@ -265,8 +265,7 @@ public static class ConversionSystem
 
     /// <summary>
     /// Credits damage to the minion at an NPC index, on the server only. A client that landed a
-    /// minion's shot sends the credit in a packet, which the server checks against the sender and
-    /// bounds by what one hit of that minion can deal (a critical hit at most quadruples its damage).
+    /// minion's shot sends the credit in a packet, which the server checks against the sender.
     /// </summary>
     public static void GrantXp(int minionIndex, int damageDealt, int ownerIndex)
     {
@@ -274,7 +273,7 @@ public static class ConversionSystem
             return;
         NPC npc = Main.npc[minionIndex];
         if (npc.active && npc.ModNPC is ConvertedMinion minion && minion.OwnerIndex == ownerIndex)
-            minion.AddXp(Math.Min(damageDealt, npc.damage * 4));
+            minion.AddXp(damageDealt);
     }
 
     public static void ReportShotHit(int minionIndex, int damageDealt, int ownerIndex)
