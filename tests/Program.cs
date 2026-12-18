@@ -379,11 +379,6 @@ Check("ranks begin at their damage thresholds",
     && ConversionRules.RankForXp(ConversionRules.ChampionXp - 1) == Veterancy.Elite
     && ConversionRules.RankForXp(ConversionRules.ChampionXp) == Veterancy.Champion
     && ConversionRules.RankForXp(int.MaxValue) == Veterancy.Champion);
-Check("next rank thresholds chain and end at champion",
-    ConversionRules.XpForNextRank(Veterancy.Recruit) == ConversionRules.VeteranXp
-    && ConversionRules.XpForNextRank(Veterancy.Veteran) == ConversionRules.EliteXp
-    && ConversionRules.XpForNextRank(Veterancy.Elite) == ConversionRules.ChampionXp
-    && ConversionRules.XpForNextRank(Veterancy.Champion) == -1);
 Check("rank bonuses rise with rank",
     ConversionRules.VeterancyBonusPercent(Veterancy.Recruit) == 0
     && ConversionRules.VeterancyBonusPercent(Veterancy.Veteran) < ConversionRules.VeterancyBonusPercent(Veterancy.Elite)

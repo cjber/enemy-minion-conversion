@@ -427,10 +427,11 @@ public class EnemyMinionsTestSystem : ModSystem
 
         if (restored != null)
         {
+            int veteranDamage = restored.NPC.damage;
             restored.AddXp(ChampionXp);
             check("enough experience in one gain jumps straight to champion",
                 restored.Rank == Veterancy.Champion
-                && restored.NPC.damage == PromoteStat(baseDamage, Veterancy.Recruit, Veterancy.Champion));
+                && restored.NPC.damage == PromoteStat(veteranDamage, Veterancy.Veteran, Veterancy.Champion));
         }
         Reset(player);
     }

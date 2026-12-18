@@ -332,17 +332,6 @@ public static class ConversionRules
         _ => Veterancy.Recruit,
     };
 
-    /// <summary>
-    /// The damage a minion must have dealt to reach the next rank, or -1 at the top rank.
-    /// </summary>
-    public static int XpForNextRank(Veterancy rank) => NormalizeVeterancy((int)rank) switch
-    {
-        Veterancy.Recruit => VeteranXp,
-        Veterancy.Veteran => EliteXp,
-        Veterancy.Elite => ChampionXp,
-        _ => -1,
-    };
-
     public static int VeterancyBonusPercent(Veterancy rank) => NormalizeVeterancy((int)rank) switch
     {
         Veterancy.Veteran => VeteranBonusPercent,
