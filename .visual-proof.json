@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "106a742684bda98dc7c28137288c441ecd50d57a8c2ac3ffbd1909894f8c91a8",
-  "source_commit": "fe922b4935c9cb81ba33b921743e93f6a8f2a1a8",
+  "input_digest": "edf143ebc61c7d2d0792caadf6d31915568bccc5a9c9d550569647d281307cae",
+  "source_commit": "1bcebf606a69b44df4727d02115cdd9c165f617d",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T00:49:14Z"
+    "finished_at": "2026-12-18T14:49:25Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T00:49:28Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T14:49:40Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Charming, ranged and flying minions, the charm tiers, late-game squad and the too-strong limit are all covered."
+      "note": "The gallery covers charming, roles, ranged shooters, veterancy ranks, the rally standard, charm tiers, late-game squads and the too-strong message."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "7632c8542fa7b024320e2cec1993b4273bbfba0e71db6c0359e5cd8c617c94e9",
+      "sha256": "c9becf72fe94a4a8a254a09f93b857399e6c05497bd3a9dcc4a714645baf6009",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A late-game charmed squad (Solar, Stardust, Vortex and Nebula fighters) attacks a zombie; vivid effects."
+      "note": "Celestial minions with sparkles in daylight, readable and lit."
     },
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "7395dd4955e37c54a554c5a5e528ad3dc9663bbc7833fe18ec5f60b78c8960dc",
+      "sha256": "7e85a9486638b271e88c64bef71c169802ce9ed6a02f34cc423679bcec904575",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Master Obedience Charm tooltip readable in the inventory, charmed minions below."
+      "note": "Inventory tooltip of the Master Obedience Charm with three minions below; text readable."
     },
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "7f6ea9e0eaa03bb7c5496705a7e5d4f9b7e83d66a2960ff2f2bf5cf9c1789000",
+      "sha256": "a5d232c6ef0f96632a00ed95dc647e4910c04ebcb288f1bad8b2ca595b51cdef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Charmed zombies and an archer patrol with the player in a bright forest; sparkle markers show which are charmed."
+      "note": "A charmed zombie and goblin archer patrol beside the player with a hostile zombie ahead; subjects lit and readable."
     },
     {
       "path": "docs/screenshots/lead-hallow-dusk.png",
       "kind": "capture",
-      "sha256": "0d0e9620684006bd7efecd036fc5284c0e093e107f622228cc1f8e9889040e20",
+      "sha256": "e9fa03ef6d7d911db64e9c5b75f4f475981c213ed32b1009be6ede0790b12fd4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lead: charmed archer, hornet and a converting goblin fight beside the player under a Hallow dusk; ground line low, subjects fill the lower frame, colourful and bright."
+      "note": "Hallow dusk: gold Champion Lihzahrd and silver Elite hornet fighting a Derpling, rank badges readable, lit and large."
     },
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "b9371b7ca846009a4fe25c1ddb757da51e251a5cac02f97fba28638f271d8396",
+      "sha256": "ba1309d428a930e43fc23fbba1b85c1d954055b8dc37db1749f1d5a968cba873",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +95,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A charmed Lihzahrd soul, skeleton and goblin stand with the player; clear subjects, bright forest."
+      "note": "Master charm squad of three minions with the late-game roles in view, daylight, subjects lit."
+    },
+    {
+      "path": "docs/screenshots/rally-standard.png",
+      "kind": "capture",
+      "sha256": "d3d57a1c89404670c6ecbbb9b8e0e0d4d57a5fffa3773bc71743824e807685fc",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The red banner with a minion beside it and a Veteran badge, a flyer arriving; the player stands back."
     },
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "624f0ec529a7aad5f9a43daad9390cbb2aeaced4f12e6c7e76301650093ea606",
+      "sha256": "5e23b82ff4c07f2e9c6cbd951ffa00774392215894b5dadec416da0e6f80d414",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A charmed hornet and archer attack a zombie; projectiles and effects visible, daylight forest."
+      "note": "A charmed hornet and a goblin archer firing charm bolts, clear sparkles, readable at full size."
     },
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "9ef8e5bfba7024c09a12309f2aff0044c9cd274d1ea484f3fbf182d5ee310d84",
+      "sha256": "de6fbbf04d984232f2f7bc20dddc1634f15d814d9186e6897836169231db5754",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,7 +143,23 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The too-strong message is readable at the bottom while the player faces a mummy."
+      "note": "The too-strong failure message shown under a mummy with the charm in hand; message legible."
+    },
+    {
+      "path": "docs/screenshots/veteran-ranks.png",
+      "kind": "capture",
+      "sha256": "6e985dbf235db2d0a55a1b70ce66143deb64979857616984a10474297c26abf6",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Bronze, silver and gold badges over three minions with a hostile zombie in frame; badges legible."
     },
     {
       "path": "media/icon-400.png",
@@ -136,7 +168,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "media/icon-400.png unchanged: the obedience charm alone, pixel art, readable at 64 px."
+      "note": "Hand-placed pixel icon drawn from the charm sprite: gold ring, purple gem and cyan sparkle on a dark ground, readable at small size."
     }
   ]
 }

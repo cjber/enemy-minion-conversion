@@ -1,6 +1,6 @@
 {
   "name": "Enemy Minions",
-  "summary": "Charm around 240 Terraria enemies, from zombies to Lunar Event soldiers, into minions that keep their own look and fight as brawlers, hoppers, flyers, shooters or guards.",
+  "summary": "Charm around 240 Terraria enemies, from zombies to Lunar Event soldiers, into minions that fight in their own way, earn ranks and hold a Rally Standard banner.",
   "categories": [
     "Gameplay",
     "Utility"
@@ -12,7 +12,7 @@
     {
       "file": "docs/screenshots/lead-hallow-dusk.png",
       "title": "Charm an enemy",
-      "description": "Charm an enemy and it fights for you."
+      "description": "A Champion Lihzahrd and an Elite hornet fight a hostile Derpling on a Hallow meadow beside the player."
     },
     {
       "file": "docs/screenshots/charmed-patrol.png",
@@ -23,6 +23,16 @@
       "file": "docs/screenshots/ranged-flyers.png",
       "title": "Ranged and flying minions",
       "description": "A charmed skeleton archer and hornet keep their distance and fire charm bolts at a hostile zombie."
+    },
+    {
+      "file": "docs/screenshots/veteran-ranks.png",
+      "title": "Veterancy ranks",
+      "description": "A Veteran zombie, an Elite goblin archer and a Champion Lihzahrd, each with a rank badge, face a hostile zombie."
+    },
+    {
+      "file": "docs/screenshots/rally-standard.png",
+      "title": "Rally Standard",
+      "description": "Three minions hold a planted Rally Standard banner while the player stands back."
     },
     {
       "file": "docs/screenshots/master-charm.png",

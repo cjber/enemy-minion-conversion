@@ -182,6 +182,7 @@ public class MinionSaveSystem : ModSystem
         tag["knockBackResist"] = record.KnockBackResist;
         tag["width"] = record.Width;
         tag["height"] = record.Height;
+        tag["xp"] = record.Xp;
         return tag;
     }
 
@@ -211,7 +212,8 @@ public class MinionSaveSystem : ModSystem
             tag.GetInt("defense"),
             tag.GetFloat("knockBackResist"),
             tag.GetInt("width"),
-            tag.GetInt("height")));
+            tag.GetInt("height"),
+            tag.GetInt("xp")));
         return true;
     }
 }

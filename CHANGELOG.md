@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Veterancy: minions earn experience from the damage they deal and rise through Veteran, Elite and Champion, each with more damage and health. The rank shows as a shield badge above the minion and in its hover name, and it is saved with the world.
+- Rally Standard: plants a banner at the cursor that your minions hold and defend instead of following you. Right-click recalls them.
+
 ### Fixed
 
 - Converted minions now stand on the ground instead of sinking into it.

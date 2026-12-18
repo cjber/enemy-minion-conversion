@@ -1,6 +1,7 @@
 using System;
 using EnemyMinions.Content.Items;
 using EnemyMinions.Content.NPCs;
+using EnemyMinions.Content.Projectiles;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
@@ -18,6 +19,10 @@ public enum PacketType : byte
     CharmFailed = 3,
     CharmEffect = 4,
     DismissEffect = 5,
+    Rally = 6,
+    Recall = 7,
+    Xp = 8,
+    PromotionEffect = 9,
 }
 
 public static class ConversionSystem
@@ -206,6 +211,115 @@ public static class ConversionSystem
             dismissed++;
         }
         return dismissed;
+    }
+
+    /// <summary>
+    /// Where this player's rally banner stands, or null when none is planted.
+    /// </summary>
+    public static Vector2? RallyPoint(int ownerIndex)
+    {
+        RallyBanner banner = FindBanner(ownerIndex);
+        return banner?.Projectile.Bottom;
+    }
+
+    static RallyBanner FindBanner(int ownerIndex)
+    {
+        int type = ModContent.ProjectileType<RallyBanner>();
+        foreach (Projectile projectile in Main.projectile)
+        {
+            if (projectile.active && projectile.type == type && projectile.owner == ownerIndex && projectile.ModProjectile is RallyBanner banner)
+                return banner;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Plants the player's one rally banner on the ground below the point, replacing any earlier one.
+    /// Returns false when the point is out of reach.
+    /// </summary>
+    public static bool PlantBanner(Player player, Vector2 point)
+    {
+        if (!ConversionRules.RallyPlantAllowed(Vector2.Distance(player.Center, point)))
+            return false;
+        RecallBanner(player);
+        Point tile = point.ToTileCoordinates();
+        if (!WorldGen.InWorld(tile.X, tile.Y, 2))
+            return false;
+        int limit = Math.Min(Main.maxTilesY - 2, tile.Y + 40);
+        int y = tile.Y;
+        while (y < limit && !WorldGen.SolidOrSlopedTile(tile.X, y))
+            y++;
+        Vector2 ground = new Vector2(tile.X * 16f + 8f, y * 16f);
+        Projectile.NewProjectile(new EntitySource_Parent(player), ground - new Vector2(0f, RallyBanner.BannerHeight / 2f), Vector2.Zero, ModContent.ProjectileType<RallyBanner>(), 0, 0f, player.whoAmI);
+        return true;
+    }
+
+    public static bool RecallBanner(Player player)
+    {
+        RallyBanner banner = FindBanner(player.whoAmI);
+        if (banner == null)
+            return false;
+        banner.Projectile.Kill();
+        return true;
+    }
+
+    /// <summary>
+    /// Credits damage to the minion at an NPC index, on the server only. A client that landed a
+    /// minion's shot sends the credit in a packet, which the server checks against the sender.
+    /// </summary>
+    public static void GrantXp(int minionIndex, int damageDealt, int ownerIndex)
+    {
+        if (Main.netMode == NetmodeID.MultiplayerClient || minionIndex < 0 || minionIndex >= Main.maxNPCs)
+            return;
+        NPC npc = Main.npc[minionIndex];
+        if (npc.active && npc.ModNPC is ConvertedMinion minion && minion.OwnerIndex == ownerIndex)
+            minion.AddXp(damageDealt);
+    }
+
+    public static void ReportShotHit(int minionIndex, int damageDealt, int ownerIndex)
+    {
+        if (Main.netMode != NetmodeID.MultiplayerClient)
+        {
+            GrantXp(minionIndex, damageDealt, ownerIndex);
+            return;
+        }
+        ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
+        packet.Write((byte)PacketType.Xp);
+        packet.Write((byte)Main.myPlayer);
+        packet.Write((short)minionIndex);
+        packet.Write((short)Math.Min(damageDealt, short.MaxValue));
+        packet.Send();
+    }
+
+    public static void BroadcastPromotion(Vector2 center, Veterancy rank)
+    {
+        if (Main.netMode != NetmodeID.Server)
+            return;
+        ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
+        packet.Write((byte)PacketType.PromotionEffect);
+        packet.Write(center.X);
+        packet.Write(center.Y);
+        packet.Write((byte)rank);
+        packet.Send();
+    }
+
+    public static void PlayPromotionEffect(Vector2 center, Veterancy rank)
+    {
+        if (Main.netMode == NetmodeID.Server)
+            return;
+        SoundEngine.PlaySound(SoundID.Item29, center);
+        int dustType = rank switch
+        {
+            Veterancy.Champion => DustID.GoldCoin,
+            Veterancy.Elite => DustID.SilverCoin,
+            _ => DustID.CopperCoin,
+        };
+        for (int i = 0; i < 14; i++)
+        {
+            Vector2 velocity = new Vector2(Main.rand.NextFloat(-1.2f, 1.2f), Main.rand.NextFloat(-3.2f, -1f));
+            Dust dust = Dust.NewDustPerfect(center + new Vector2(Main.rand.NextFloat(-10f, 10f), -8f), dustType, velocity, 0, default, 1.1f);
+            dust.noGravity = true;
+        }
     }
 
     public static bool IsFlyingEnemy(NPC target)
