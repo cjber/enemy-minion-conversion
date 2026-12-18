@@ -52,9 +52,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     string captureDir = "";
     int shotIndex = -1;
     int savedCount;
-    bool hallowed;
     double clock = 16200.0;
-    float groundLine = GroundLine;
     int turnTick = -1;
     bool turned;
     int timer;
@@ -213,13 +211,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         target = null;
         hostiles.Clear();
         Main.hideUI = index < 4 || index == LeadShot;
-        if (hallowed)
-        {
-            ConvertSite(BiomeConversionID.Purity);
-            hallowed = false;
-        }
         clock = 16200.0;
-        groundLine = GroundLine;
         turnTick = -1;
         turned = false;
         Main.playerInventory = false;
@@ -284,7 +276,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
-        cameraFocus = new Vector2(player.Center.X + focusOffsetX, groundY * 16f - (groundLine - 0.5f) * Main.screenHeight / zoom);
+        cameraFocus = new Vector2(player.Center.X + focusOffsetX, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / zoom);
     }
 
     void Ambient(Player player)
@@ -411,7 +403,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         Convert(player, 0, 0, showFailure: true);
     }
 
-    // Lead candidates: one clear moment of an enemy being turned, on a Hallow meadow. The player stands on
+    // The lead shot: one clear moment of an enemy being turned, on a Hallow meadow at dusk. The player stands on
     // the left, two charmed allies hold their ground between the player and the hostile enemies on the right,
     // and the frame is taken a few ticks after the next enemy is charmed so its charm burst is still bright.
     // The creatures are held at fixed spots (real NPCs, real states) so that none overlaps another.
@@ -430,8 +422,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.inventory[0].SetDefaults(masterCharm);
         for (int i = 0; i < Player.MaxBuffs; i++) player.DelBuff(0);
         ConvertSite(BiomeConversionID.Hallow);
-        hallowed = true;
-        groundLine = 0.86f;
         clock = 43000.0;
         pinned.Clear();
         Frame(player, 3.4f, 170f);
@@ -549,7 +539,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
             pinned[best] = wanted;
     }
 
-    NPC SpawnHostile(Player player, float dx, int type, float dy)
+    NPC SpawnHostile(Player player, float dx, int type, float dy = float.NaN)
     {
         int index = Spawn(player, dx, type, dy);
         hostiles.Add(index);
@@ -665,15 +655,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     void SpawnEnemy(Player player, float dx, int type, float dy = float.NaN)
     {
         hostiles.Add(Spawn(player, dx, type, dy));
-    }
-
-    NPC SpawnHostile(Player player, float dx, int type)
-    {
-        int index = Spawn(player, dx, type, float.NaN);
-        hostiles.Add(index);
-        NPC npc = Main.npc[index];
-        npc.lifeMax = npc.life = 2000;
-        return npc;
     }
 
     int ConvertCharm(Player player, int tier, bool showFailure)

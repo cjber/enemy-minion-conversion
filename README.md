@@ -5,7 +5,7 @@ A [tModLoader](https://tmodloader.net) mod for Terraria that turns enemies into 
 [![CI](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/enemy-minion-conversion/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/enemy-minion-conversion/actions/releases)
 
-![A player in Hallowed armour with a charmed goblin archer and hornet, charming a goblin beside two Derplings](docs/screenshots/lead-hallow-dusk.png)
+![A player in Hallowed armour with a charmed goblin archer and hornet, charming a Lihzahrd beside two Derplings](docs/screenshots/lead-hallow-dusk.png)
 
 Charm an enemy and it fights for you.
 
