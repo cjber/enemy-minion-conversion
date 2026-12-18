@@ -10,6 +10,11 @@
   ],
   "gallery": [
     {
+      "file": "docs/screenshots/lead-hallow-dusk.png",
+      "title": "Charm an enemy",
+      "description": "Charm an enemy and it fights for you."
+    },
+    {
       "file": "docs/screenshots/charmed-patrol.png",
       "title": "Charmed patrol",
       "description": "A zombie, a goblin archer and a demon eye charmed with an Obedience Charm fight a hostile zombie beside the player."

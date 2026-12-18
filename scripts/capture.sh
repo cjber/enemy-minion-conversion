@@ -239,14 +239,6 @@ cleanup
 trap - INT TERM
 set -e
 
-# CAPTURE_ONLY runs just the named shots (lead candidates) and leaves docs/screenshots alone.
-if [[ -n ${CAPTURE_ONLY:-} ]]; then
-  mkdir -p "${CAPTURE_LEAD_DIR:?set CAPTURE_LEAD_DIR for CAPTURE_ONLY runs}"
-  cp "$out"/*.png "$CAPTURE_LEAD_DIR"/
-  echo "captured ${CAPTURE_ONLY} into $CAPTURE_LEAD_DIR"
-  exit 0
-fi
-
 python3 - "$out" <<'PY'
 import shutil
 import sys
@@ -255,7 +247,7 @@ from PIL import Image, ImageStat
 
 out = Path(sys.argv[1])
 dest = Path("docs/screenshots")
-names = ["charmed-patrol.png", "ranged-flyers.png", "master-charm.png", "celestial-squad.png", "charm-tiers.png", "too-strong.png"]
+names = ["charmed-patrol.png", "ranged-flyers.png", "master-charm.png", "celestial-squad.png", "charm-tiers.png", "too-strong.png", "lead-hallow-dusk.png"]
 failed = False
 for name in names:
     path = out / name

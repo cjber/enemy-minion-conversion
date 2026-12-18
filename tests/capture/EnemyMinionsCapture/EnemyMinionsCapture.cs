@@ -37,12 +37,11 @@ public class EnemyMinionsCaptureSystem : ModSystem
         "celestial-squad.png",
         "charm-tiers.png",
         "too-strong.png",
-        "lead-hallow.png",
         "lead-hallow-dusk.png",
     };
 
-    // Shots taken by default; the lead candidates only run when CAPTURE_ONLY names them.
-    const int DefaultShots = 6;
+    // The last shot is the lead: Hallow at dusk, charmed allies fighting.
+    const int LeadShot = 6;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
     const float GroundLine = 0.86f;
@@ -53,7 +52,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     string captureDir = "";
     int shotIndex = -1;
     int savedCount;
-    readonly List<int> order = new();
     bool hallowed;
     double clock = 16200.0;
     float groundLine = GroundLine;
@@ -84,21 +82,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
         if (string.IsNullOrEmpty(captureDir))
             captureDir = Path.Combine(Directory.GetCurrentDirectory(), "docs", "screenshots");
         Directory.CreateDirectory(captureDir);
-        string only = Environment.GetEnvironmentVariable("CAPTURE_ONLY");
-        if (string.IsNullOrEmpty(only))
-        {
-            for (int i = 0; i < DefaultShots; i++) order.Add(i);
-        }
-        else
-        {
-            foreach (string name in only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                int index = Array.IndexOf(ShotFiles, name.EndsWith(".png") ? name : name + ".png");
-                if (index < 0)
-                    throw new ArgumentException($"CAPTURE_ONLY names an unknown shot: {name}");
-                order.Add(index);
-            }
-        }
         Main.OnPostDraw += OnPostDraw;
     }
 
@@ -170,7 +153,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
             return;
         if (shotIndex < 0)
         {
-            StartShot(order[savedCount]);
+            StartShot(savedCount);
             return;
         }
         Ambient(player);
@@ -229,7 +212,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         timer = 0;
         target = null;
         hostiles.Clear();
-        Main.hideUI = index < 4 || index >= DefaultShots;
+        Main.hideUI = index < 4 || index == LeadShot;
         if (hallowed)
         {
             ConvertSite(BiomeConversionID.Purity);
@@ -321,7 +304,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.immuneNoBlink = true;
         player.immuneTime = 2;
         // The lead shows the allies' hits, so its damage numbers stay.
-        bool lead = shotIndex >= DefaultShots;
+        bool lead = shotIndex == LeadShot;
         if (!lead)
         {
             foreach (CombatText text in Main.combatText) text.active = false;
@@ -437,10 +420,9 @@ public class EnemyMinionsCaptureSystem : ModSystem
 
     readonly Dictionary<int, float> pinned = new();
 
-    static readonly Actor[] HallowAllies = { new(NPCID.SkeletonArcher, 70f), new(NPCID.Harpy, 125f, -50f) };
-    static readonly Actor[] DuskAllies = { new(NPCID.GoblinArcher, 70f), new(NPCID.Hornet, 125f, -45f) };
-
-    bool Dusk => ShotFiles[shotIndex] == "lead-hallow-dusk.png";
+    static readonly Actor[] LeadAllies = { new(NPCID.GoblinArcher, 70f), new(NPCID.Hornet, 125f, -45f) };
+    static readonly Actor LeadTurning = new(NPCID.Lihzahrd, 180f);
+    static readonly Actor[] LeadHostiles = { new(NPCID.Derpling, 240f), new(NPCID.Derpling, 295f) };
 
     void StageLead(Player player)
     {
@@ -450,7 +432,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         ConvertSite(BiomeConversionID.Hallow);
         hallowed = true;
         groundLine = 0.86f;
-        clock = Dusk ? 43000.0 : 16200.0;
+        clock = 43000.0;
         pinned.Clear();
         Frame(player, 3.4f, 170f);
     }
@@ -465,14 +447,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
         }
         WorldGen.RangeFrame(baseX - 56, groundY - 30, baseX + 56, groundY + 18);
     }
-
-    Actor[] LeadAllies() => Dusk ? DuskAllies : HallowAllies;
-
-    Actor LeadTurning() => Dusk ? new Actor(NPCID.Lihzahrd, 180f) : new Actor(NPCID.Skeleton, 180f);
-
-    Actor[] LeadHostiles() => Dusk
-        ? new Actor[] { new(NPCID.Derpling, 240f), new(NPCID.Derpling, 295f) }
-        : new Actor[] { new(NPCID.Mummy, 240f), new(NPCID.Mummy, 295f) };
 
     /// <summary>Holds the staged creatures where the composition wants them, each fixed at its own spot.</summary>
     void HoldPinned()
@@ -494,27 +468,27 @@ public class EnemyMinionsCaptureSystem : ModSystem
             return false;
         if (timer == 5)
         {
-            foreach (Actor ally in LeadAllies())
+            foreach (Actor ally in LeadAllies)
                 Spawn(player, ally.Dx, ally.Type, ally.Dy);
-            Convert(player, 2, LeadAllies().Length);
+            Convert(player, 2, LeadAllies.Length);
             return false;
         }
         if (!turned)
         {
-            if (pinned.Count == 0 && CountMinions() >= LeadAllies().Length)
+            if (pinned.Count == 0 && CountMinions() >= LeadAllies.Length)
             {
-                foreach (Actor ally in LeadAllies())
+                foreach (Actor ally in LeadAllies)
                     PinMinion(player, ally);
             }
-            if (timer < 45 || !MinionsPlaced(LeadAllies().Length))
+            if (timer < 45 || !MinionsPlaced(LeadAllies.Length))
                 return false;
             turned = true;
             turnTick = timer;
-            Actor turning = LeadTurning();
+            Actor turning = LeadTurning;
             Spawn(player, turning.Dx, turning.Type, turning.Dy);
             Convert(player, 2, 1);
             PinMinion(player, turning);
-            foreach (Actor hostile in LeadHostiles())
+            foreach (Actor hostile in LeadHostiles)
             {
                 NPC npc = SpawnHostile(player, hostile.Dx, hostile.Type, hostile.Dy);
                 npc.direction = npc.spriteDirection = -1;
@@ -527,7 +501,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
             return false;
         }
         player.direction = 1;
-        if (timer < turnTick + 7 || !MinionsPlaced(LeadAllies().Length + 1))
+        if (timer < turnTick + 7 || !MinionsPlaced(LeadAllies.Length + 1))
             return false;
         foreach (int index in hostiles)
         {
@@ -817,7 +791,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         Mod.Logger.Info($"{Prefix} SAVED {name}");
         waitingForSave = false;
         shotIndex = -1;
-        if (++savedCount < order.Count)
+        if (++savedCount < ShotFiles.Length)
             return;
         if (unclear.Count > 0)
         {
