@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-18
+
 ### Added
 
 - Veterancy: minions earn experience from the damage they deal and rise through Veteran, Elite and Champion, each with more damage and health. The rank shows as a shield badge above the minion and in its hover name, and it is saved with the world.
