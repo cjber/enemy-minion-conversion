@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "92bbb22b261799c79e9b5e288fe27d87bf4fe4f7bb3233054d6049e8cc1f3db8",
-  "source_commit": "f10a4bc59e800b876ad446570d77e218eddbd7f7",
+  "input_digest": "106a742684bda98dc7c28137288c441ecd50d57a8c2ac3ffbd1909894f8c91a8",
+  "source_commit": "fe922b4935c9cb81ba33b921743e93f6a8f2a1a8",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-17T20:22:22Z"
+    "finished_at": "2026-12-18T00:49:14Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T20:22:34Z",
+    "reviewed_at": "2026-12-18T00:49:28Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every README feature has a shot: charming, ranged and flying minions, tiers, lunar enemies and the too-strong message."
+      "note": "Charming, ranged and flying minions, the charm tiers, late-game squad and the too-strong limit are all covered."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "280d4c6c5e45f0300f93e045ebe6b17c857208eed77c136c083df1b668ce15ff",
+      "sha256": "7632c8542fa7b024320e2cec1993b4273bbfba0e71db6c0359e5cd8c617c94e9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Solar, nebula and vortex minions are large, bright and easy to tell apart; no cursor or UI."
+      "note": "A late-game charmed squad (Solar, Stardust, Vortex and Nebula fighters) attacks a zombie; vivid effects."
     },
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "c9a79b5ed77dbf54d7ab8df231117c624489bc196c7385590b6efbb8986eb2fd",
+      "sha256": "7395dd4955e37c54a554c5a5e528ad3dc9663bbc7833fe18ec5f60b78c8960dc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Inventory is open on purpose: the charm tiers sit in the bottom row and the Master tooltip is fully readable."
+      "note": "Master Obedience Charm tooltip readable in the inventory, charmed minions below."
     },
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "c6998a28fc55ae72b50e1e922807a838e6df3fc13e4b90379b37030065d1a280",
+      "sha256": "7f6ea9e0eaa03bb7c5496705a7e5d4f9b7e83d66a2960ff2f2bf5cf9c1789000",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +63,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Player leads charmed zombie, demon eye and goblin archer through a wooded daytime scene; charm sparkles clear; no cursor or UI."
+      "note": "Charmed zombies and an archer patrol with the player in a bright forest; sparkle markers show which are charmed."
+    },
+    {
+      "path": "docs/screenshots/lead-hallow-dusk.png",
+      "kind": "capture",
+      "sha256": "0d0e9620684006bd7efecd036fc5284c0e093e107f622228cc1f8e9889040e20",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lead: charmed archer, hornet and a converting goblin fight beside the player under a Hallow dusk; ground line low, subjects fill the lower frame, colourful and bright."
     },
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "38aaffcdfca6bbc9a4f4f41b6e5ba0ae8276aab60a852914609f8fe745a6b0d4",
+      "sha256": "b9371b7ca846009a4fe25c1ddb757da51e251a5cac02f97fba28638f271d8396",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Three charmed minions around the player, all clear and on the ground or flying; no cursor or UI."
+      "note": "A charmed Lihzahrd soul, skeleton and goblin stand with the player; clear subjects, bright forest."
     },
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "5ad3115a3f1fc315485bf44cea24f1cd6c11dde2a20d325131dfe75ea2144549",
+      "sha256": "624f0ec529a7aad5f9a43daad9390cbb2aeaced4f12e6c7e76301650093ea606",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Charmed hornet and ranged skeleton stand out against the trees with charm sparkles; enemy to the right; no cursor or UI."
+      "note": "A charmed hornet and archer attack a zombie; projectiles and effects visible, daylight forest."
     },
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "fee2fe8b41e3b429f62107ed9a082aae20bddb5837fe628eb56e3eecfde1f4be",
+      "sha256": "9ef8e5bfba7024c09a12309f2aff0044c9cd274d1ea484f3fbf182d5ee310d84",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,7 +127,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The refusal message is readable and complete beside the mummy it refers to; hotbar belongs to the held charm."
+      "note": "The too-strong message is readable at the bottom while the player faces a mummy."
     },
     {
       "path": "media/icon-400.png",
@@ -120,7 +136,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "One charm pendant, pixel art on a plain background, readable at 64 px."
+      "note": "media/icon-400.png unchanged: the obedience charm alone, pixel art, readable at 64 px."
     }
   ]
 }

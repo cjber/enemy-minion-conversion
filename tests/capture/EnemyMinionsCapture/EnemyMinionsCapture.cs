@@ -37,7 +37,11 @@ public class EnemyMinionsCaptureSystem : ModSystem
         "celestial-squad.png",
         "charm-tiers.png",
         "too-strong.png",
+        "lead-hallow-dusk.png",
     };
+
+    // The last shot is the lead: Hallow at dusk, charmed allies fighting.
+    const int LeadShot = 6;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
     const float GroundLine = 0.86f;
@@ -48,6 +52,9 @@ public class EnemyMinionsCaptureSystem : ModSystem
     string captureDir = "";
     int shotIndex = -1;
     int savedCount;
+    double clock = 16200.0;
+    int turnTick = -1;
+    bool turned;
     int timer;
     bool waitingForSave;
     readonly List<string> unclear = new();
@@ -177,10 +184,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
                     TierScene(player);
                 ready = timer >= 70 && MinionsPlaced(2) && Main.HoverItem.type == masterCharm;
                 break;
-            default:
+            case 5:
                 if (timer == 5)
                     TooStrongScene(player);
                 ready = timer >= 40 && Enemy(NPCID.Mummy) != null;
+                break;
+            default:
+                ready = LeadMoment(player);
                 break;
         }
         if (ready)
@@ -200,7 +210,10 @@ public class EnemyMinionsCaptureSystem : ModSystem
         timer = 0;
         target = null;
         hostiles.Clear();
-        Main.hideUI = index < 4;
+        Main.hideUI = index < 4 || index == LeadShot;
+        clock = 16200.0;
+        turnTick = -1;
+        turned = false;
         Main.playerInventory = false;
         Main.chatMonitor.Clear();
         InGameNotificationsTracker.Clear();
@@ -244,10 +257,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
                 Main.playerInventory = true;
                 Frame(player, 3f, 120f);
                 break;
-            default:
+            case 5:
                 Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
                 player.inventory[0].SetDefaults(basicCharm);
                 Frame(player, 3f, 90f);
+                break;
+            default:
+                StageLead(player);
                 break;
         }
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -267,7 +283,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         Main.dayTime = true;
         Main.dayRate = 0.0;
-        Main.time = 16200.0;
+        Main.time = clock;
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.pumpkinMoon = false;
@@ -279,8 +295,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
         player.immune = true;
         player.immuneNoBlink = true;
         player.immuneTime = 2;
-        foreach (CombatText text in Main.combatText) text.active = false;
-        foreach (PopupText text in Main.popupText) text.active = false;
+        // The lead shows the allies' hits, so its damage numbers stay.
+        bool lead = shotIndex == LeadShot;
+        if (!lead)
+        {
+            foreach (CombatText text in Main.combatText) text.active = false;
+            foreach (PopupText text in Main.popupText) text.active = false;
+        }
         // Keep the scene to the enemies staged here: no natural spawns wander in, and nothing dies.
         for (int i = 0; i < Main.maxNPCs; i++)
         {
@@ -294,7 +315,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
             }
             if (!hostiles.Contains(i))
                 npc.active = false;
-            else
+            else if (!lead)
                 npc.life = npc.lifeMax;
         }
     }
@@ -380,6 +401,151 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         SpawnHostile(player, 110f, NPCID.Mummy);
         Convert(player, 0, 0, showFailure: true);
+    }
+
+    // The lead shot: one clear moment of an enemy being turned, on a Hallow meadow at dusk. The player stands on
+    // the left, two charmed allies hold their ground between the player and the hostile enemies on the right,
+    // and the frame is taken a few ticks after the next enemy is charmed so its charm burst is still bright.
+    // The creatures are held at fixed spots (real NPCs, real states) so that none overlaps another.
+
+    readonly record struct Actor(int Type, float Dx, float Dy = float.NaN);
+
+    readonly Dictionary<int, float> pinned = new();
+
+    static readonly Actor[] LeadAllies = { new(NPCID.GoblinArcher, 70f), new(NPCID.Hornet, 125f, -45f) };
+    static readonly Actor LeadTurning = new(NPCID.Lihzahrd, 180f);
+    static readonly Actor[] LeadHostiles = { new(NPCID.Derpling, 240f), new(NPCID.Derpling, 295f) };
+
+    void StageLead(Player player)
+    {
+        Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
+        player.inventory[0].SetDefaults(masterCharm);
+        for (int i = 0; i < Player.MaxBuffs; i++) player.DelBuff(0);
+        ConvertSite(BiomeConversionID.Hallow);
+        clock = 43000.0;
+        pinned.Clear();
+        Frame(player, 3.4f, 170f);
+    }
+
+    /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>
+    void ConvertSite(int conversion)
+    {
+        for (int x = baseX - 50; x <= baseX + 50; x += 6)
+        {
+            for (int y = groundY - 24; y <= groundY + 12; y += 6)
+                WorldGen.Convert(x, y, conversion, 4);
+        }
+        WorldGen.RangeFrame(baseX - 56, groundY - 30, baseX + 56, groundY + 18);
+    }
+
+    /// <summary>Holds the staged creatures where the composition wants them, each fixed at its own spot.</summary>
+    void HoldPinned()
+    {
+        foreach ((int index, float x) in pinned)
+        {
+            NPC npc = Main.npc[index];
+            if (!npc.active)
+                continue;
+            npc.position.X = x - npc.width / 2f;
+            npc.velocity.X = 0f;
+        }
+    }
+
+    bool LeadMoment(Player player)
+    {
+        HoldPinned();
+        if (timer < 5)
+            return false;
+        if (timer == 5)
+        {
+            foreach (Actor ally in LeadAllies)
+                Spawn(player, ally.Dx, ally.Type, ally.Dy);
+            Convert(player, 2, LeadAllies.Length);
+            return false;
+        }
+        if (!turned)
+        {
+            if (pinned.Count == 0 && CountMinions() >= LeadAllies.Length)
+            {
+                foreach (Actor ally in LeadAllies)
+                    PinMinion(player, ally);
+            }
+            if (timer < 45 || !MinionsPlaced(LeadAllies.Length))
+                return false;
+            turned = true;
+            turnTick = timer;
+            Actor turning = LeadTurning;
+            Spawn(player, turning.Dx, turning.Type, turning.Dy);
+            Convert(player, 2, 1);
+            PinMinion(player, turning);
+            foreach (Actor hostile in LeadHostiles)
+            {
+                NPC npc = SpawnHostile(player, hostile.Dx, hostile.Type, hostile.Dy);
+                npc.direction = npc.spriteDirection = -1;
+                pinned[npc.whoAmI] = player.Center.X + hostile.Dx;
+            }
+            player.direction = 1;
+            Item charm = player.HeldItem;
+            player.itemAnimation = player.itemAnimationMax = Math.Max(charm.useAnimation, 20);
+            player.itemTime = player.itemTimeMax = Math.Max(charm.useTime, 20);
+            return false;
+        }
+        player.direction = 1;
+        if (timer < turnTick + 7 || !MinionsPlaced(LeadAllies.Length + 1))
+            return false;
+        foreach (int index in hostiles)
+        {
+            NPC npc = Main.npc[index];
+            if (!npc.active || !InFrame(npc.Center, 12f))
+                return false;
+        }
+        return HitLanded();
+    }
+
+    /// <summary>True while an ally's hit shows: a hostile that lost life or a damage number on screen.</summary>
+    bool HitLanded()
+    {
+        foreach (int index in hostiles)
+        {
+            if (Main.npc[index].life < Main.npc[index].lifeMax)
+                return true;
+        }
+        foreach (CombatText text in Main.combatText)
+        {
+            if (text.active && InFrame(text.position, 0f))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Holds the charmed minion that stands nearest an ally's staged spot at that spot.</summary>
+    void PinMinion(Player player, Actor ally)
+    {
+        float wanted = player.Center.X + ally.Dx;
+        int best = -1;
+        float distance = float.MaxValue;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != minionType || pinned.ContainsKey(npc.whoAmI))
+                continue;
+            float d = Math.Abs(npc.Center.X - wanted);
+            if (d < distance)
+            {
+                distance = d;
+                best = npc.whoAmI;
+            }
+        }
+        if (best >= 0)
+            pinned[best] = wanted;
+    }
+
+    NPC SpawnHostile(Player player, float dx, int type, float dy = float.NaN)
+    {
+        int index = Spawn(player, dx, type, dy);
+        hostiles.Add(index);
+        NPC npc = Main.npc[index];
+        npc.lifeMax = npc.life = 2000;
+        return npc;
     }
 
     int Convert(Player player, int tier, int expected, bool showFailure = false)
@@ -489,15 +655,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     void SpawnEnemy(Player player, float dx, int type, float dy = float.NaN)
     {
         hostiles.Add(Spawn(player, dx, type, dy));
-    }
-
-    NPC SpawnHostile(Player player, float dx, int type)
-    {
-        int index = Spawn(player, dx, type, float.NaN);
-        hostiles.Add(index);
-        NPC npc = Main.npc[index];
-        npc.lifeMax = npc.life = 2000;
-        return npc;
     }
 
     int ConvertCharm(Player player, int tier, bool showFailure)

@@ -2,6 +2,10 @@
 
 Let Terraria's enemies fight for you. Around 240 vanilla enemies, from forest zombies to Lunar Event soldiers, can be charmed into loyal minions that follow you, keep their own look and fight in a way that suits them.
 
+![A player in Hallowed armour with a charmed goblin archer and hornet, charming a Lihzahrd beside two Derplings](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/lead-hallow-dusk.png)
+
+Charm an enemy and it fights for you.
+
 ![A zombie, a goblin archer and a demon eye minion beside a player, facing a hostile zombie](https://raw.githubusercontent.com/cjber/enemy-minion-conversion/main/docs/screenshots/charmed-patrol.png)
 
 A zombie, a goblin archer and a demon eye charmed with an Obedience Charm fight a hostile zombie beside the player.
