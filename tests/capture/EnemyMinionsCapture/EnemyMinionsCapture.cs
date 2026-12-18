@@ -37,11 +37,13 @@ public class EnemyMinionsCaptureSystem : ModSystem
         "celestial-squad.png",
         "charm-tiers.png",
         "too-strong.png",
+        "veteran-ranks.png",
+        "rally-standard.png",
         "lead-hallow-dusk.png",
     };
 
-    // The last shot is the lead: Hallow at dusk, charmed allies fighting.
-    const int LeadShot = 6;
+    // The last shot is the lead: Hallow at dusk, two ranked allies fighting.
+    const int LeadShot = 8;
 
     // Share of the frame height above the ground line, which leaves only a few daylit tiles below it.
     const float GroundLine = 0.86f;
@@ -53,7 +55,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     int shotIndex = -1;
     int savedCount;
     double clock = 16200.0;
-    int turnTick = -1;
     bool turned;
     int timer;
     bool waitingForSave;
@@ -70,6 +71,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
     int greaterCharm;
     int masterCharm;
     int celestialCharm;
+    int rallyStandard;
 
     public override void Load()
     {
@@ -116,6 +118,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         greaterCharm = mod.Find<ModItem>("GreaterObedienceCharm").Type;
         masterCharm = mod.Find<ModItem>("MasterObedienceCharm").Type;
         celestialCharm = mod.Find<ModItem>("CelestialObedienceCharm").Type;
+        rallyStandard = mod.Find<ModItem>("RallyStandard").Type;
         FindForestSite();
         Mod.Logger.Info($"{Prefix} base=({baseX},{groundY})");
     }
@@ -189,6 +192,16 @@ public class EnemyMinionsCaptureSystem : ModSystem
                     TooStrongScene(player);
                 ready = timer >= 40 && Enemy(NPCID.Mummy) != null;
                 break;
+            case 6:
+                if (timer == 5)
+                    RanksScene(player);
+                ready = timer > 30 && FightReady(player, 150f, 300f, 3);
+                break;
+            case 7:
+                if (timer == 5)
+                    RallyScene(player);
+                ready = timer >= 240 && RallyGathered(player);
+                break;
             default:
                 ready = LeadMoment(player);
                 break;
@@ -210,9 +223,8 @@ public class EnemyMinionsCaptureSystem : ModSystem
         timer = 0;
         target = null;
         hostiles.Clear();
-        Main.hideUI = index < 4 || index == LeadShot;
+        Main.hideUI = index < 4 || index >= 6;
         clock = 16200.0;
-        turnTick = -1;
         turned = false;
         Main.playerInventory = false;
         Main.chatMonitor.Clear();
@@ -261,6 +273,16 @@ public class EnemyMinionsCaptureSystem : ModSystem
                 Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
                 player.inventory[0].SetDefaults(basicCharm);
                 Frame(player, 3f, 90f);
+                break;
+            case 6:
+                Wear(player, ItemID.HallowedHeadgear, ItemID.HallowedPlateMail, ItemID.HallowedGreaves);
+                player.inventory[0].SetDefaults(masterCharm);
+                Frame(player, 3.2f, 150f);
+                break;
+            case 7:
+                Wear(player, ItemID.SilverHelmet, ItemID.SilverChainmail, ItemID.SilverGreaves);
+                player.inventory[0].SetDefaults(rallyStandard);
+                Frame(player, 3f, 150f);
                 break;
             default:
                 StageLead(player);
@@ -390,6 +412,73 @@ public class EnemyMinionsCaptureSystem : ModSystem
         target = SpawnHostile(player, 300f, NPCID.Zombie);
     }
 
+    void RanksScene(Player player)
+    {
+        SpawnEnemy(player, -50f, NPCID.Zombie);
+        SpawnEnemy(player, 60f, NPCID.GoblinArcher);
+        SpawnEnemy(player, 125f, NPCID.Lihzahrd);
+        Convert(player, 2, 3);
+        PromoteMinions(Veteran, Elite, Champion);
+        target = SpawnHostile(player, 330f, NPCID.Zombie);
+    }
+
+    void RallyScene(Player player)
+    {
+        SpawnEnemy(player, -40f, NPCID.Zombie);
+        SpawnEnemy(player, 30f, NPCID.GoblinArcher);
+        SpawnEnemy(player, 20f, NPCID.DemonEye, -70f);
+        Convert(player, 0, 3);
+        PromoteMinions(Veteran, Recruit, Recruit);
+        Type conversionType = ModLoader.GetMod("EnemyMinions").GetType().Assembly.GetType("EnemyMinions.Common.ConversionSystem");
+        bool planted = (bool)conversionType.GetMethod("PlantBanner", BindingFlags.Public | BindingFlags.Static)
+            .Invoke(null, new object[] { player, player.Center + new Vector2(200f, 0f) });
+        if (!planted)
+            Fail("the rally banner could not be planted");
+    }
+
+    const int Recruit = 0;
+    const int Veteran = 1;
+    const int Elite = 2;
+    const int Champion = 3;
+
+    /// <summary>Raises each charmed minion, in spawn order, to a rank by crediting damage through the mod's own method.</summary>
+    void PromoteMinions(params int[] ranks)
+    {
+        int next = 0;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != minionType || next >= ranks.Length)
+                continue;
+            ModNPC minion = npc.ModNPC;
+            Type type = minion.GetType();
+            MethodInfo addXp = type.GetMethod("AddXp", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo rank = type.GetProperty("Rank", BindingFlags.Public | BindingFlags.Instance);
+            for (int i = 0; i < 100 && (int)rank.GetValue(minion) < ranks[next]; i++)
+                addXp.Invoke(minion, new object[] { 2000 });
+            if ((int)rank.GetValue(minion) != ranks[next])
+                Fail($"minion {next} did not reach rank {ranks[next]}");
+            next++;
+        }
+    }
+
+    /// <summary>True when every minion stands within a short walk of the banner, in frame and grounded.</summary>
+    bool RallyGathered(Player player)
+    {
+        Vector2 banner = player.Center + new Vector2(200f, 0f);
+        int count = 0;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != minionType)
+                continue;
+            if (Math.Abs(npc.Center.X - banner.X) > 60f || !InFrame(npc.Center, 24f))
+                return false;
+            if (!npc.noTileCollide && npc.velocity.Y != 0f)
+                return false;
+            count++;
+        }
+        return count >= 3;
+    }
+
     void TierScene(Player player)
     {
         SpawnEnemy(player, 70f, NPCID.Zombie);
@@ -403,18 +492,15 @@ public class EnemyMinionsCaptureSystem : ModSystem
         Convert(player, 0, 0, showFailure: true);
     }
 
-    // The lead shot: one clear moment of an enemy being turned, on a Hallow meadow at dusk. The player stands on
-    // the left, two charmed allies hold their ground between the player and the hostile enemies on the right,
-    // and the frame is taken a few ticks after the next enemy is charmed so its charm burst is still bright.
-    // The creatures are held at fixed spots (real NPCs, real states) so that none overlaps another.
+    // The lead shot: a Champion and an Elite ally on a Hallow meadow at dusk fighting a hostile. The creatures are
+    // held at fixed spots (real NPCs, real states) so that none overlaps another.
 
     readonly record struct Actor(int Type, float Dx, float Dy = float.NaN);
 
     readonly Dictionary<int, float> pinned = new();
 
-    static readonly Actor[] LeadAllies = { new(NPCID.GoblinArcher, 70f), new(NPCID.Hornet, 125f, -45f) };
-    static readonly Actor LeadTurning = new(NPCID.Lihzahrd, 180f);
-    static readonly Actor[] LeadHostiles = { new(NPCID.Derpling, 240f), new(NPCID.Derpling, 295f) };
+    static readonly Actor[] LeadAllies = { new(NPCID.Lihzahrd, 70f), new(NPCID.Hornet, 130f, -50f) };
+    static readonly Actor[] LeadHostiles = { new(NPCID.Derpling, 250f) };
 
     void StageLead(Player player)
     {
@@ -424,7 +510,7 @@ public class EnemyMinionsCaptureSystem : ModSystem
         ConvertSite(BiomeConversionID.Hallow);
         clock = 43000.0;
         pinned.Clear();
-        Frame(player, 3.4f, 170f);
+        Frame(player, 4f, 150f);
     }
 
     /// <summary>Turns the meadow around the site into Hallow so the sky, trees and grass are the Hallow's own.</summary>
@@ -467,31 +553,23 @@ public class EnemyMinionsCaptureSystem : ModSystem
         {
             if (pinned.Count == 0 && CountMinions() >= LeadAllies.Length)
             {
+                PromoteMinions(Champion, Elite);
                 foreach (Actor ally in LeadAllies)
                     PinMinion(player, ally);
             }
             if (timer < 45 || !MinionsPlaced(LeadAllies.Length))
                 return false;
             turned = true;
-            turnTick = timer;
-            Actor turning = LeadTurning;
-            Spawn(player, turning.Dx, turning.Type, turning.Dy);
-            Convert(player, 2, 1);
-            PinMinion(player, turning);
             foreach (Actor hostile in LeadHostiles)
             {
                 NPC npc = SpawnHostile(player, hostile.Dx, hostile.Type, hostile.Dy);
                 npc.direction = npc.spriteDirection = -1;
                 pinned[npc.whoAmI] = player.Center.X + hostile.Dx;
             }
-            player.direction = 1;
-            Item charm = player.HeldItem;
-            player.itemAnimation = player.itemAnimationMax = Math.Max(charm.useAnimation, 20);
-            player.itemTime = player.itemTimeMax = Math.Max(charm.useTime, 20);
             return false;
         }
         player.direction = 1;
-        if (timer < turnTick + 7 || !MinionsPlaced(LeadAllies.Length + 1))
+        if (timer < 60 || !MinionsPlaced(LeadAllies.Length))
             return false;
         foreach (int index in hostiles)
         {
