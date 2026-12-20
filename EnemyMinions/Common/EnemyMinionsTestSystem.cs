@@ -414,14 +414,29 @@ public class EnemyMinionsTestSystem : ModSystem
         Projectile clientShot = SpawnTestShot(sourceIndex, sourceId, clientOwner, true);
         Projectile clientNpcShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, false);
         check("a shot from a different minion identity earns no experience",
-            !ConversionSystem.CreditShotHit(wrongSource, 40) && minion.Xp == xpBefore);
+            wrongSource != null && !ConversionSystem.CreditShotHit(wrongSource, 40) && minion.Xp == xpBefore);
         check("a client supplied shot earns no experience",
-            !ConversionSystem.CreditShotHit(clientShot, 40)
+            clientShot != null && clientNpcShot != null
+            && !ConversionSystem.CreditShotHit(clientShot, 40)
             && !ConversionSystem.CreditShotHit(clientNpcShot, 40)
             && minion.Xp == xpBefore);
-        Projectile ownShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, true);
+        NPC shotTarget = new() { Center = minion.NPC.Center + Vector2.UnitX * 80f };
+        Projectile ownShot = minion.FireShot(shotTarget);
+        NPC.HitModifiers modifiers = default;
+        Player previous = Main.player[player.whoAmI];
+        Main.player[player.whoAmI] = player;
+        try
+        {
+            ownShot?.ModProjectile.ModifyHitNPC(shotTarget, ref modifiers);
+        }
+        finally
+        {
+            Main.player[player.whoAmI] = previous;
+        }
+        check("the owner gets credit before a lethal strike", shotTarget.playerInteraction[player.whoAmI]);
+        ownShot?.ModProjectile.OnHitNPC(shotTarget, default, 40);
         check("a hit by the server owned minion shot credits its source minion",
-            ConversionSystem.CreditShotHit(ownShot, 40) && minion.Xp == xpBefore + 40);
+            ownShot != null && minion.Xp == xpBefore + 40);
         Projectile oldShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, true);
         DeactivateShots(wrongSource, clientShot, clientNpcShot, ownShot);
 
@@ -438,10 +453,10 @@ public class EnemyMinionsTestSystem : ModSystem
             && restored.NPC.damage == minion.NPC.damage
             && restored.NPC.lifeMax == minion.NPC.lifeMax);
         int restoredXp = restored?.Xp ?? 0;
-        check("a shot from before a reused minion slot earns no experience",
+        check("a shot from before a reload earns no experience",
             oldShot != null
             && !ConversionSystem.CreditShotHit(oldShot, 40)
-            && (restored == null || restored.Xp == restoredXp));
+            && restored != null && restored.Identity != sourceId && restored.Xp == restoredXp);
         DeactivateShots(oldShot);
 
         if (restored != null)
@@ -579,7 +594,7 @@ public class EnemyMinionsTestSystem : ModSystem
             0f,
             owner,
             (float)RangedStyle.None);
-        if (index < 0 || index >= Main.projectile.Length || !Main.projectile[index].active)
+        if (index < 0 || index >= Main.maxProjectiles || index >= Main.projectile.Length || !Main.projectile[index].active)
             return null;
         Projectile shot = Main.projectile[index];
         shot.timeLeft = 600;

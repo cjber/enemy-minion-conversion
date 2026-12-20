@@ -262,32 +262,35 @@ public static class ConversionSystem
         return true;
     }
 
-    /// <summary>
-    /// Credits a minion's shot damage when it actually hits, on the server or in single player
-    /// only. The shot must be server owned and still name the live minion that fired it, so a
-    /// client-supplied projectile or a reused NPC slot cannot earn experience.
-    /// </summary>
-    public static bool CreditShotHit(Projectile projectile, int damageDealt)
+    // A server-owned shot can outlive its minion and even the reuse of its NPC slot.
+    internal static ConvertedMinion ShotSource(Projectile projectile)
     {
         if (Main.netMode == NetmodeID.MultiplayerClient || projectile == null || !projectile.active)
-            return false;
+            return null;
         if (projectile.owner != Main.myPlayer || !projectile.npcProj)
-            return false;
+            return null;
         if (projectile.ModProjectile is not MinionShot shot)
-            return false;
+            return null;
         int minionIndex = shot.SourceMinionIndex;
         if (minionIndex < 0 || minionIndex >= Main.maxNPCs || Main.npc == null || minionIndex >= Main.npc.Length)
-            return false;
+            return null;
         NPC npc = Main.npc[minionIndex];
-        if (npc.ModNPC is not ConvertedMinion minion || minion.OwnerIndex < 0 || minion.OwnerIndex >= Main.maxPlayers)
-            return false;
+        if (npc?.ModNPC is not ConvertedMinion minion || minion.OwnerIndex < 0 || minion.OwnerIndex >= Main.maxPlayers)
+            return null;
         if (!ConversionRules.IsSameSourceMinion(
             shot.SourceMinionIndex,
             shot.SourceMinionId,
-            minionIndex,
+            npc.whoAmI,
             minion.Identity,
             npc.active && npc.life > 0,
             minion.Initialized))
+            return null;
+        return minion;
+    }
+
+    public static bool CreditShotHit(Projectile projectile, int damageDealt)
+    {
+        if (damageDealt <= 0 || ShotSource(projectile) is not ConvertedMinion minion)
             return false;
         minion.AddXp(damageDealt);
         return true;

@@ -345,7 +345,7 @@ public class ConvertedMinion : ModNPC
         }
     }
 
-    void FireShot(NPC target)
+    internal Projectile FireShot(NPC target)
     {
         Vector2 center = NPC.Center;
         ShotProfile profile = ConversionRules.ShotFor(Ranged);
@@ -368,14 +368,14 @@ public class ConvertedMinion : ModNPC
             2.5f,
             Main.myPlayer,
             (float)Ranged);
-        if (shotIndex >= 0 && shotIndex < Main.projectile.Length && Main.projectile[shotIndex].active)
-        {
-            Projectile shot = Main.projectile[shotIndex];
-            shot.npcProj = true;
-            if (shot.ModProjectile is MinionShot minionShot)
-                minionShot.SetSource(NPC.whoAmI, Identity);
-        }
+        if (shotIndex < 0 || shotIndex >= Main.maxProjectiles || shotIndex >= Main.projectile.Length)
+            return null;
+        Projectile shot = Main.projectile[shotIndex];
+        if (!shot.active || shot.ModProjectile is not MinionShot minionShot)
+            return null;
+        minionShot.SetSource(NPC.whoAmI, Identity);
         SoundEngine.PlaySound(SoundID.Item8, center);
+        return shot;
     }
 
     NPC FindTarget(Vector2 anchor, bool rallied)

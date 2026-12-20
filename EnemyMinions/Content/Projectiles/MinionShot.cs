@@ -88,6 +88,14 @@ public class MinionShot : ModProjectile
         Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, HomingTurn);
     }
 
+    public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+    {
+        // NPC projectiles have no player owner. Record participation before a lethal strike.
+        var minion = ConversionSystem.ShotSource(Projectile);
+        if (minion != null && Main.player[minion.OwnerIndex].active)
+            target.ApplyInteraction(minion.OwnerIndex);
+    }
+
     public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
     {
         ShotProfile profile = ConversionRules.ShotFor(Style);
