@@ -27,7 +27,9 @@ public class ConvertedMinion : ModNPC
     public int AttackCooldown;
     public bool Initialized;
     public int Xp;
+    public int Identity { get; private set; }
 
+    static int nextIdentity;
     int jumpCooldown;
 
     public Veterancy Rank => ConversionRules.RankForXp(Xp);
@@ -74,9 +76,18 @@ public class ConvertedMinion : ModNPC
     public override bool? CanBeHitByProjectile(Projectile projectile) =>
         ModContent.GetInstance<MinionConfig>().MinionsTakeDamage;
 
+    static int NextIdentity()
+    {
+        nextIdentity++;
+        if (nextIdentity <= 0)
+            nextIdentity = 1;
+        return nextIdentity;
+    }
+
     public void Setup(int ownerIndex, string ownerName, int sourceType, MinionStats stats)
     {
         Vector2 center = NPC.Center;
+        Identity = NextIdentity();
         OwnerIndex = ownerIndex;
         OwnerName = ownerName ?? "";
         SourceType = sourceType;
@@ -100,6 +111,7 @@ public class ConvertedMinion : ModNPC
     public void Restore(int ownerIndex, MinionRecord record)
     {
         MinionRecord clean = ConversionRules.SanitizeRecord(record);
+        Identity = NextIdentity();
         OwnerIndex = ownerIndex;
         OwnerName = clean.OwnerName;
         SourceType = clean.SourceType;
@@ -347,16 +359,22 @@ public class ConvertedMinion : ModNPC
         Vector2 spawn = velocity.LengthSquared() > 0f
             ? center + Vector2.Normalize(velocity) * offset
             : center + Vector2.UnitX * offset;
-        Projectile.NewProjectile(
+        int shotIndex = Projectile.NewProjectile(
             new EntitySource_Parent(NPC),
             spawn,
             velocity,
             ModContent.ProjectileType<MinionShot>(),
             ConversionRules.ShotDamage(NPC.damage, Ranged, Entry.Rank, Rank),
             2.5f,
-            OwnerIndex,
-            (float)Ranged,
-            NPC.whoAmI);
+            Main.myPlayer,
+            (float)Ranged);
+        if (shotIndex >= 0 && shotIndex < Main.projectile.Length && Main.projectile[shotIndex].active)
+        {
+            Projectile shot = Main.projectile[shotIndex];
+            shot.npcProj = true;
+            if (shot.ModProjectile is MinionShot minionShot)
+                minionShot.SetSource(NPC.whoAmI, Identity);
+        }
         SoundEngine.PlaySound(SoundID.Item8, center);
     }
 

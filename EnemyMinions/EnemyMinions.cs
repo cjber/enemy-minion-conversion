@@ -78,11 +78,5 @@ public sealed class EnemyMinions : Mod
         {
             ConversionSystem.RecallBanner(player);
         }
-        else if (type == PacketType.Xp)
-        {
-            int minionIndex = reader.ReadInt16();
-            int damage = reader.ReadInt16();
-            ConversionSystem.GrantXp(minionIndex, damage, playerIndex);
-        }
     }
 }

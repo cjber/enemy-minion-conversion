@@ -8,9 +8,10 @@ using Terraria.ModLoader;
 namespace EnemyMinions.Content.Projectiles;
 
 /// <summary>
-/// The charm bolt fired by converted ranged enemies. ai[0] holds the minion's RangedStyle and ai[1] the minion's NPC index, so a hit earns it experience. The style
-/// sets the bolt's tint, arc, pierce, homing and debuff. Its owner is the minion's owner player,
-/// so it hits hostile NPCs through the normal friendly projectile rules.
+/// The charm bolt fired by converted ranged enemies. ai[0] holds the minion's RangedStyle, and
+/// the server-side source fields hold the firing minion and its identity so a hit earns it
+/// experience. The style sets the bolt's tint, arc, pierce, homing and debuff. The server owns
+/// the bolt in multiplayer, and it hits hostile NPCs through the normal friendly projectile rules.
 /// </summary>
 public class MinionShot : ModProjectile
 {
@@ -18,15 +19,27 @@ public class MinionShot : ModProjectile
     const float HomingTurn = 0.08f;
     const float MaxFallSpeed = 14f;
 
+    public int SourceMinionIndex { get; private set; } = -1;
+    public int SourceMinionId { get; private set; }
+
     RangedStyle Style => (RangedStyle)Math.Clamp((int)Projectile.ai[0], 0, (int)RangedStyle.Ichor);
+
+    public void SetSource(int minionIndex, int minionId)
+    {
+        SourceMinionIndex = minionIndex;
+        SourceMinionId = minionId;
+    }
 
     public override void SetDefaults()
     {
+        SourceMinionIndex = -1;
+        SourceMinionId = 0;
         Projectile.width = 10;
         Projectile.height = 10;
         Projectile.aiStyle = 0;
         Projectile.friendly = true;
         Projectile.hostile = false;
+        Projectile.npcProj = true;
         Projectile.DamageType = DamageClass.Summon;
         Projectile.penetrate = 1;
         Projectile.timeLeft = 120;
@@ -81,8 +94,7 @@ public class MinionShot : ModProjectile
         int buff = BuffFor(profile.Debuff);
         if (buff > 0 && profile.DebuffTicks > 0)
             target.AddBuff(buff, profile.DebuffTicks);
-        if (Projectile.owner == Main.myPlayer || Main.netMode == NetmodeID.Server)
-            ConversionSystem.ReportShotHit((int)Projectile.ai[1], damageDone, Projectile.owner);
+        ConversionSystem.CreditShotHit(Projectile, damageDone);
     }
 
     public override Color? GetAlpha(Color lightColor) => TintFor(Style);

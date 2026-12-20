@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Converted minion shots are now owned by the server in multiplayer, and experience is credited only when the firing minion's own shot hits, so clients cannot grant experience, fake a shot source or credit a reused minion slot.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

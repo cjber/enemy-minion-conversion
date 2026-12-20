@@ -407,10 +407,23 @@ public class EnemyMinionsTestSystem : ModSystem
         check("a veteran's hover name carries its rank and enemy", title.Contains("Veteran") && title.Contains(Lang.GetNPCNameValue(NPCID.Zombie)));
 
         int xpBefore = minion.Xp;
-        ConversionSystem.GrantXp(minion.NPC.whoAmI, 40, player.whoAmI + 1);
-        check("experience credited by another player is ignored", minion.Xp == xpBefore);
-        ConversionSystem.GrantXp(minion.NPC.whoAmI, 40, player.whoAmI);
-        check("experience credited by the owner is added", minion.Xp == xpBefore + 40);
+        int sourceIndex = minion.NPC.whoAmI;
+        int sourceId = minion.Identity;
+        Projectile wrongSource = SpawnTestShot(sourceIndex, sourceId + 1, Main.myPlayer, true);
+        int clientOwner = Main.myPlayer == 0 ? 1 : 0;
+        Projectile clientShot = SpawnTestShot(sourceIndex, sourceId, clientOwner, true);
+        Projectile clientNpcShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, false);
+        check("a shot from a different minion identity earns no experience",
+            !ConversionSystem.CreditShotHit(wrongSource, 40) && minion.Xp == xpBefore);
+        check("a client supplied shot earns no experience",
+            !ConversionSystem.CreditShotHit(clientShot, 40)
+            && !ConversionSystem.CreditShotHit(clientNpcShot, 40)
+            && minion.Xp == xpBefore);
+        Projectile ownShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, true);
+        check("a hit by the server owned minion shot credits its source minion",
+            ConversionSystem.CreditShotHit(ownShot, 40) && minion.Xp == xpBefore + 40);
+        Projectile oldShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, true);
+        DeactivateShots(wrongSource, clientShot, clientNpcShot, ownShot);
 
         TagCompound tag = new();
         saveSystem.SaveWorldData(tag);
@@ -424,6 +437,12 @@ public class EnemyMinionsTestSystem : ModSystem
             && restored.Xp == xpBefore + 40
             && restored.NPC.damage == minion.NPC.damage
             && restored.NPC.lifeMax == minion.NPC.lifeMax);
+        int restoredXp = restored?.Xp ?? 0;
+        check("a shot from before a reused minion slot earns no experience",
+            oldShot != null
+            && !ConversionSystem.CreditShotHit(oldShot, 40)
+            && (restored == null || restored.Xp == restoredXp));
+        DeactivateShots(oldShot);
 
         if (restored != null)
         {
@@ -545,6 +564,38 @@ public class EnemyMinionsTestSystem : ModSystem
     static int SpawnEnemy(Player player, float dx, int type)
     {
         return NPC.NewNPC(new EntitySource_Parent(player), (int)(player.Center.X + dx), (int)player.Center.Y, type);
+    }
+
+    static Projectile SpawnTestShot(int sourceIndex, int sourceId, int owner, bool npcProj)
+    {
+        if (sourceIndex < 0 || sourceIndex >= Main.npc.Length)
+            return null;
+        int index = Projectile.NewProjectile(
+            new EntitySource_Parent(Main.npc[sourceIndex]),
+            Main.npc[sourceIndex].Center,
+            Vector2.Zero,
+            ModContent.ProjectileType<MinionShot>(),
+            0,
+            0f,
+            owner,
+            (float)RangedStyle.None);
+        if (index < 0 || index >= Main.projectile.Length || !Main.projectile[index].active)
+            return null;
+        Projectile shot = Main.projectile[index];
+        shot.timeLeft = 600;
+        shot.npcProj = npcProj;
+        if (shot.ModProjectile is MinionShot minionShot)
+            minionShot.SetSource(sourceIndex, sourceId);
+        return shot;
+    }
+
+    static void DeactivateShots(params Projectile[] shots)
+    {
+        foreach (Projectile shot in shots)
+        {
+            if (shot != null)
+                shot.active = false;
+        }
     }
 
     static void CheckSpawned(Action<string, bool> check, int index, string name)
