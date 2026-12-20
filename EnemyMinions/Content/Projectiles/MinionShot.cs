@@ -22,16 +22,20 @@ public class MinionShot : ModProjectile
     public int SourceMinionIndex { get; private set; } = -1;
     public int SourceMinionId { get; private set; }
 
+    Player sourcePlayer;
+
     RangedStyle Style => (RangedStyle)Math.Clamp((int)Projectile.ai[0], 0, (int)RangedStyle.Ichor);
 
-    public void SetSource(int minionIndex, int minionId)
+    public void SetSource(int minionIndex, int minionId, Player player)
     {
         SourceMinionIndex = minionIndex;
         SourceMinionId = minionId;
+        sourcePlayer = player;
     }
 
     public override void SetDefaults()
     {
+        sourcePlayer = null;
         SourceMinionIndex = -1;
         SourceMinionId = 0;
         Projectile.width = 10;
@@ -90,10 +94,12 @@ public class MinionShot : ModProjectile
 
     public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
     {
-        // NPC projectiles have no player owner. Record participation before a lethal strike.
-        var minion = ConversionSystem.ShotSource(Projectile);
-        if (minion != null && Main.player[minion.OwnerIndex].active)
-            target.ApplyInteraction(minion.OwnerIndex);
+        // A shot can outlive its minion. Credit the original player before a lethal strike,
+        // but never a different player who joined in the same slot.
+        if (Main.netMode != NetmodeID.MultiplayerClient && Projectile.owner == Main.myPlayer && Projectile.npcProj
+            && sourcePlayer is { active: true } && sourcePlayer.whoAmI >= 0 && sourcePlayer.whoAmI < Main.maxPlayers
+            && Main.player[sourcePlayer.whoAmI] == sourcePlayer)
+            target.ApplyInteraction(sourcePlayer.whoAmI);
     }
 
     public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

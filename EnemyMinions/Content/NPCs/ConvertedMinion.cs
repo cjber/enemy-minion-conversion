@@ -373,7 +373,7 @@ public class ConvertedMinion : ModNPC
         Projectile shot = Main.projectile[shotIndex];
         if (!shot.active || shot.ModProjectile is not MinionShot minionShot)
             return null;
-        minionShot.SetSource(NPC.whoAmI, Identity);
+        minionShot.SetSource(NPC.whoAmI, Identity, Main.player[OwnerIndex]);
         SoundEngine.PlaySound(SoundID.Item8, center);
         return shot;
     }

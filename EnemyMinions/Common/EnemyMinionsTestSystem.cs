@@ -421,23 +421,25 @@ public class EnemyMinionsTestSystem : ModSystem
             && !ConversionSystem.CreditShotHit(clientNpcShot, 40)
             && minion.Xp == xpBefore);
         NPC shotTarget = new() { Center = minion.NPC.Center + Vector2.UnitX * 80f };
-        Projectile ownShot = minion.FireShot(shotTarget);
-        NPC.HitModifiers modifiers = default;
+        Projectile ownShot;
+        Projectile oldShot;
         Player previous = Main.player[player.whoAmI];
         Main.player[player.whoAmI] = player;
         try
         {
+            ownShot = minion.FireShot(shotTarget);
+            oldShot = minion.FireShot(shotTarget);
+            NPC.HitModifiers modifiers = default;
             ownShot?.ModProjectile.ModifyHitNPC(shotTarget, ref modifiers);
+            check("the owner gets credit before a lethal strike", shotTarget.playerInteraction[player.whoAmI]);
+            ownShot?.ModProjectile.OnHitNPC(shotTarget, default, 40);
+            check("a hit by the server owned minion shot credits its source minion",
+                ownShot != null && minion.Xp == xpBefore + 40);
         }
         finally
         {
             Main.player[player.whoAmI] = previous;
         }
-        check("the owner gets credit before a lethal strike", shotTarget.playerInteraction[player.whoAmI]);
-        ownShot?.ModProjectile.OnHitNPC(shotTarget, default, 40);
-        check("a hit by the server owned minion shot credits its source minion",
-            ownShot != null && minion.Xp == xpBefore + 40);
-        Projectile oldShot = SpawnTestShot(sourceIndex, sourceId, Main.myPlayer, true);
         DeactivateShots(wrongSource, clientShot, clientNpcShot, ownShot);
 
         TagCompound tag = new();
@@ -452,6 +454,20 @@ public class EnemyMinionsTestSystem : ModSystem
             && restored.Xp == xpBefore + 40
             && restored.NPC.damage == minion.NPC.damage
             && restored.NPC.lifeMax == minion.NPC.lifeMax);
+        NPC lateTarget = new();
+        NPC.HitModifiers lateModifiers = default;
+        oldShot?.ModProjectile.ModifyHitNPC(lateTarget, ref lateModifiers);
+        check("a different player in the same slot gets no credit", !lateTarget.playerInteraction[player.whoAmI]);
+        Main.player[player.whoAmI] = player;
+        try
+        {
+            oldShot?.ModProjectile.ModifyHitNPC(lateTarget, ref lateModifiers);
+            check("an in-flight shot still credits its player after dismissal", lateTarget.playerInteraction[player.whoAmI]);
+        }
+        finally
+        {
+            Main.player[player.whoAmI] = previous;
+        }
         int restoredXp = restored?.Xp ?? 0;
         check("a shot from before a reload earns no experience",
             oldShot != null
@@ -600,7 +616,7 @@ public class EnemyMinionsTestSystem : ModSystem
         shot.timeLeft = 600;
         shot.npcProj = npcProj;
         if (shot.ModProjectile is MinionShot minionShot)
-            minionShot.SetSource(sourceIndex, sourceId);
+            minionShot.SetSource(sourceIndex, sourceId, Main.player[0]);
         return shot;
     }
 

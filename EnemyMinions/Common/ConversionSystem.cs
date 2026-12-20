@@ -263,20 +263,20 @@ public static class ConversionSystem
     }
 
     // A server-owned shot can outlive its minion and even the reuse of its NPC slot.
-    internal static ConvertedMinion ShotSource(Projectile projectile)
+    public static bool CreditShotHit(Projectile projectile, int damageDealt)
     {
-        if (Main.netMode == NetmodeID.MultiplayerClient || projectile == null || !projectile.active)
-            return null;
+        if (damageDealt <= 0 || Main.netMode == NetmodeID.MultiplayerClient || projectile == null || !projectile.active)
+            return false;
         if (projectile.owner != Main.myPlayer || !projectile.npcProj)
-            return null;
+            return false;
         if (projectile.ModProjectile is not MinionShot shot)
-            return null;
+            return false;
         int minionIndex = shot.SourceMinionIndex;
         if (minionIndex < 0 || minionIndex >= Main.maxNPCs || Main.npc == null || minionIndex >= Main.npc.Length)
-            return null;
+            return false;
         NPC npc = Main.npc[minionIndex];
         if (npc?.ModNPC is not ConvertedMinion minion || minion.OwnerIndex < 0 || minion.OwnerIndex >= Main.maxPlayers)
-            return null;
+            return false;
         if (!ConversionRules.IsSameSourceMinion(
             shot.SourceMinionIndex,
             shot.SourceMinionId,
@@ -284,13 +284,6 @@ public static class ConversionSystem
             minion.Identity,
             npc.active && npc.life > 0,
             minion.Initialized))
-            return null;
-        return minion;
-    }
-
-    public static bool CreditShotHit(Projectile projectile, int damageDealt)
-    {
-        if (damageDealt <= 0 || ShotSource(projectile) is not ConvertedMinion minion)
             return false;
         minion.AddXp(damageDealt);
         return true;
