@@ -391,6 +391,14 @@ Check("promotion step by step matches promotion in one go",
     ConversionRules.PromoteStat(ConversionRules.PromoteStat(200, Veterancy.Recruit, Veterancy.Veteran), Veterancy.Veteran, Veterancy.Elite)
         == ConversionRules.PromoteStat(200, Veterancy.Recruit, Veterancy.Elite));
 Check("xp gain is bounded", ConversionRules.XpGain(-5) == 0 && ConversionRules.XpGain(40) == 40 && ConversionRules.XpGain(1000000) == ConversionRules.MaxXpGrant);
+Check("a shot matches its live source minion", ConversionRules.IsSameSourceMinion(4, 9, 4, 9, true, true));
+Check("a shot does not match a reused slot, another identity, or an inactive minion",
+    !ConversionRules.IsSameSourceMinion(4, 9, 4, 10, true, true)
+    && !ConversionRules.IsSameSourceMinion(4, 9, 5, 9, true, true)
+    && !ConversionRules.IsSameSourceMinion(4, 9, 4, 9, false, true)
+    && !ConversionRules.IsSameSourceMinion(4, 9, 4, 9, true, false)
+    && !ConversionRules.IsSameSourceMinion(-1, 0, 4, 9, true, true)
+    && !ConversionRules.IsSameSourceMinion(4, 0, 4, 0, true, true));
 MinionRecord champion = new("Owner", 3, walker, 0f, 0f, 60, 300, 600, 0, 0.5f, 24, 24, ConversionRules.ChampionXp);
 MinionRecord championClean = ConversionRules.SanitizeRecord(champion);
 Check("a champion record keeps stats above the stage cap and its xp",

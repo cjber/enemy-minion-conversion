@@ -21,7 +21,6 @@ public enum PacketType : byte
     DismissEffect = 5,
     Rally = 6,
     Recall = 7,
-    Xp = 8,
     PromotionEffect = 9,
 }
 
@@ -263,32 +262,31 @@ public static class ConversionSystem
         return true;
     }
 
-    /// <summary>
-    /// Credits damage to the minion at an NPC index, on the server only. A client that landed a
-    /// minion's shot sends the credit in a packet, which the server checks against the sender.
-    /// </summary>
-    public static void GrantXp(int minionIndex, int damageDealt, int ownerIndex)
+    // A server-owned shot can outlive its minion and even the reuse of its NPC slot.
+    public static bool CreditShotHit(Projectile projectile, int damageDealt)
     {
-        if (Main.netMode == NetmodeID.MultiplayerClient || minionIndex < 0 || minionIndex >= Main.maxNPCs)
-            return;
+        if (damageDealt <= 0 || Main.netMode == NetmodeID.MultiplayerClient || projectile == null || !projectile.active)
+            return false;
+        if (projectile.owner != Main.myPlayer || !projectile.npcProj)
+            return false;
+        if (projectile.ModProjectile is not MinionShot shot)
+            return false;
+        int minionIndex = shot.SourceMinionIndex;
+        if (minionIndex < 0 || minionIndex >= Main.maxNPCs || Main.npc == null || minionIndex >= Main.npc.Length)
+            return false;
         NPC npc = Main.npc[minionIndex];
-        if (npc.active && npc.ModNPC is ConvertedMinion minion && minion.OwnerIndex == ownerIndex)
-            minion.AddXp(damageDealt);
-    }
-
-    public static void ReportShotHit(int minionIndex, int damageDealt, int ownerIndex)
-    {
-        if (Main.netMode != NetmodeID.MultiplayerClient)
-        {
-            GrantXp(minionIndex, damageDealt, ownerIndex);
-            return;
-        }
-        ModPacket packet = ModContent.GetInstance<global::EnemyMinions.EnemyMinions>().GetPacket();
-        packet.Write((byte)PacketType.Xp);
-        packet.Write((byte)Main.myPlayer);
-        packet.Write((short)minionIndex);
-        packet.Write((short)Math.Min(damageDealt, short.MaxValue));
-        packet.Send();
+        if (npc?.ModNPC is not ConvertedMinion minion || minion.OwnerIndex < 0 || minion.OwnerIndex >= Main.maxPlayers)
+            return false;
+        if (!ConversionRules.IsSameSourceMinion(
+            shot.SourceMinionIndex,
+            shot.SourceMinionId,
+            npc.whoAmI,
+            minion.Identity,
+            npc.active && npc.life > 0,
+            minion.Initialized))
+            return false;
+        minion.AddXp(damageDealt);
+        return true;
     }
 
     public static void BroadcastPromotion(Vector2 center, Veterancy rank)

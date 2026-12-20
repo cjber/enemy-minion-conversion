@@ -358,6 +358,18 @@ public static class ConversionRules
     public static int XpGain(int damageDealt) => Math.Clamp(damageDealt, 0, MaxXpGrant);
 
     /// <summary>
+    /// Whether a shot's recorded source still names the same live, initialized minion. Comparing
+    /// both the NPC slot and its identity stops a reused slot from receiving old shot experience.
+    /// </summary>
+    public static bool IsSameSourceMinion(int sourceIndex, int sourceId, int minionIndex, int minionId, bool active, bool initialized) =>
+        active
+        && initialized
+        && sourceIndex >= 0
+        && sourceIndex == minionIndex
+        && sourceId > 0
+        && sourceId == minionId;
+
+    /// <summary>
     /// How far from its banner a rallied minion looks for enemies. Nothing outside the rally radius is engaged.
     /// </summary>
     public static float RallyAttackRangePixels(MinionRole role, int aggroRangeTiles) =>

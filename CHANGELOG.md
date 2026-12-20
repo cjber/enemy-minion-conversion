@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In multiplayer, only real hits earn ranged minions experience. Their kills still count for the player who converted them.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added
