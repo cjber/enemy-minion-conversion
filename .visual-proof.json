@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f4d89e1f5eac7729942c67d222835444c087777b74e5893dee9fb7be7705b5c5",
+  "input_digest": "f7b11ac3b9e9032589e037b31f1308c4d214e2c72fdb2652ab4d104847b6770f",
   "digest_scheme": 3,
-  "source_commit": "22eb6791ae6d242736c280e8bfdb1bf442975655",
+  "source_commit": "2aabb4a474685b834280b68e01fef3514f617536",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-20T19:55:28Z"
+    "finished_at": "2026-12-20T20:00:45Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-20T19:56:13Z",
+    "reviewed_at": "2026-12-20T20:01:08Z",
     "coverage": {
       "verdict": "pass",
       "note": "The nine scenes cover charm selection and limits, ground and flying allies, ranged fire, promotions, rallying and late-game squads."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "f536d416eea3480bad23481e26b2e0f47714f3c37c8aa1c730eb3ac3bed6277e",
+      "sha256": "441ccdc7e6a2ec6d1bfdd3bd412b782ec5134f3f3e1ab71436520f9f3c40ac5a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "372aa956af45df16a3fdd9d8fa27d15040520f981774e05235754fb1fe04f502",
+      "sha256": "88bb4f5948d47b7b64e9d1da4b46e399814b0873db038370f99ee203a12b8239",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "50e5d0afd194eb18c3851ba8cf7ebbce0e135662a54a59b5b8de1eb356c1b519",
+      "sha256": "36f774a36bff7c0a01958543654217afcadfd349cdbe5ae44332f8544c3a8b55",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/lead-hallow-dusk.png",
       "kind": "capture",
-      "sha256": "5c14f6edf851120697c6f740a8e6ff11835dc16f05400a7157e3158185495fb0",
+      "sha256": "a3b643fe2eafa5f07aa3168997079e717962880c2bf6ba16561d126fe7766e47",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "b4d7398cf207cf03832e553d33ed504ed413e13d825001aa6d6251e35bb8adb1",
+      "sha256": "546020c6026ede0cfb7b852f279f4252288835b9216f1fb893e1a08a7022674d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/rally-standard.png",
       "kind": "capture",
-      "sha256": "bc1be1d41008f7dbec88d0066e3d27795ee359bfcdb1a0bcc857eab267cb1a3d",
+      "sha256": "3d2e9964c0c60647cc66e1a5b63fc226c2dcac08dd80359bd122dbe26f1afcef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "f8ab01d1c30a7e751d693d283d246b8d0e568f09a89d58a27ed8bb55e14d024d",
+      "sha256": "bae713cd9a034b5db0858e5abd7c2bd973d8790a21cebf42c6a24f01fd35350f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "7fcbc1c4e532654f4b5cab23938795bd1a29b3d9d20c66524b79e662a5ce307b",
+      "sha256": "960f8e6bb58e90b94f7453c03007009791791316f4940adaf394b344f0c45bf1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/veteran-ranks.png",
       "kind": "capture",
-      "sha256": "351913cf9ef2172f7b108aa22e73f36e4b9d32c6edaf4f234f5b277eafaa3843",
+      "sha256": "ff946de8cf22cd6fb8c4ffd91ce9a67dba9ce78fdc4cdd5fe9a72c662558df39",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
