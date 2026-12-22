@@ -402,6 +402,10 @@ public class EnemyMinionsTestSystem : ModSystem
             && minion.NPC.lifeMax == PromoteStat(baseLife, Veterancy.Recruit, Veterancy.Veteran)
             && minion.NPC.life == minion.NPC.lifeMax);
 
+        Rectangle hover = new Rectangle(0, 0, 16, 16);
+        minion.ModifyHoverBoundingBox(ref hover);
+        check("hovering anywhere on a minion's body finds it", hover == minion.NPC.Hitbox && hover.Height > 16);
+
         string title = "Zombie";
         minion.ModifyTypeName(ref title);
         check("a veteran's hover name carries its rank and enemy", title.Contains("Veteran") && title.Contains(Lang.GetNPCNameValue(NPCID.Zombie)));

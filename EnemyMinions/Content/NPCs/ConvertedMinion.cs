@@ -173,6 +173,9 @@ public class ConvertedMinion : ModNPC
         ConversionSystem.BroadcastPromotion(NPC.Center, after);
     }
 
+    // The default hover box is the 16 px placeholder texture, not the enemy that is drawn.
+    public override void ModifyHoverBoundingBox(ref Rectangle boundingBox) => boundingBox = NPC.Hitbox;
+
     public override void ModifyTypeName(ref string typeName)
     {
         string source = SourceType > 0 && SourceType < NPCID.Count ? Lang.GetNPCNameValue(SourceType) : typeName;

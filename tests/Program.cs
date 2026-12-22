@@ -111,6 +111,15 @@ var full = new List<TargetSnapshot> { Target(distance: 100f) };
 TargetChoice capped = ConversionRules.ChooseConvertTarget(full, 3, 3, 720f, CharmTier.Basic);
 Check("full minion slots report minion cap", capped.Index == -1 && capped.Failure == ConvertFailure.MinionCap);
 
+var tortoise = new List<TargetSnapshot> { Target(distance: 100f) with { SlotCost = 2 } };
+TargetChoice oneFree = ConversionRules.ChooseConvertTarget(tortoise, 5, 6, 720f, CharmTier.Basic);
+Check("a large enemy with one slot free reports the slots it needs",
+    oneFree.Failure == ConvertFailure.MinionCap && oneFree.SlotsNeeded == 2 && oneFree.SlotsFree == 1);
+Check("a large enemy with one slot free is not told the roster is full",
+    ConversionRules.FailureMessageKey(oneFree.Failure, oneFree.SlotsFree) == "Mods.EnemyMinions.Messages.NeedsSlots");
+Check("holding a smaller charm than the roster reports no free slots",
+    ConversionRules.ChooseConvertTarget(tortoise, 5, 4, 720f, CharmTier.Basic).SlotsFree == 0);
+
 var empty = new List<TargetSnapshot> { Target(active: false), Target(distance: 500f, friendly: true) };
 TargetChoice none = ConversionRules.ChooseConvertTarget(empty, 0, 3, 720f, CharmTier.Basic);
 Check("no hostile enemy reports not hostile", none.Index == -1 && none.Failure == ConvertFailure.NotHostile);

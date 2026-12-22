@@ -22,7 +22,9 @@ public sealed class EnemyMinions : Mod
             {
                 ConvertFailure failure = (ConvertFailure)reader.ReadByte();
                 int requiredTier = reader.ReadByte();
-                ConversionSystem.ShowFailure(new TargetChoice(-1, failure, requiredTier));
+                int slotsNeeded = reader.ReadByte();
+                int slotsFree = reader.ReadByte();
+                ConversionSystem.ShowFailure(new TargetChoice(-1, failure, requiredTier, slotsNeeded, slotsFree));
             }
             return;
         }

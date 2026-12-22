@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A minion's name and health now show when you hover anywhere on it, not only at its feet.
+- A large enemy refused for lack of room now says how many minion slots it needs and how many are free.
+
 ## [1.3.1] - 2026-12-21
 
 ### Fixed

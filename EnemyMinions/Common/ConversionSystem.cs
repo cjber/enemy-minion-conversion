@@ -364,14 +364,18 @@ public static class ConversionSystem
         packet.Write((byte)PacketType.CharmFailed);
         packet.Write((byte)failure.Failure);
         packet.Write((byte)Math.Max(0, failure.RequiredTier));
+        packet.Write((byte)failure.SlotsNeeded);
+        packet.Write((byte)failure.SlotsFree);
         packet.Send(toClient: playerIndex);
     }
 
     public static void ShowFailure(TargetChoice failure)
     {
-        string key = ConversionRules.FailureMessageKey(failure.Failure);
-        string charm = Lang.GetItemNameValue(CharmItem.ItemTypeFor(ConversionRules.NormalizeTier(failure.RequiredTier)));
-        Main.NewText(Language.GetTextValue(key, charm), 255, 220, 120);
+        string key = ConversionRules.FailureMessageKey(failure.Failure, failure.SlotsFree);
+        string message = failure.Failure == ConvertFailure.MinionCap
+            ? Language.GetTextValue(key, failure.SlotsNeeded, failure.SlotsFree)
+            : Language.GetTextValue(key, Lang.GetItemNameValue(CharmItem.ItemTypeFor(ConversionRules.NormalizeTier(failure.RequiredTier))));
+        Main.NewText(message, 255, 220, 120);
     }
 
     public static void PlayCharmEffect(Vector2 center)

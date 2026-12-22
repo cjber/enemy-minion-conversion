@@ -1,27 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f7b11ac3b9e9032589e037b31f1308c4d214e2c72fdb2652ab4d104847b6770f",
-  "digest_scheme": 3,
-  "source_commit": "2aabb4a474685b834280b68e01fef3514f617536",
+  "input_digest": "b86f4ecbc17bb3971f68d42e15d5952dbf9b16bc77eb69606158b9e7e5479a88",
+  "source_commit": "8617e5b00086831e12e7946fcac144cbd8ed0d0b",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-20T20:00:45Z"
+    "finished_at": "2026-12-22T21:30:09Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-20T20:01:08Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T21:30:22Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The nine scenes cover charm selection and limits, ground and flying allies, ranged fire, promotions, rallying and late-game squads."
+      "note": "Charming, tiers, refusal, ranks and rally are shown; the hover name and the slots message are not in the gallery"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "441ccdc7e6a2ec6d1bfdd3bd412b782ec5134f3f3e1ab71436520f9f3c40ac5a",
+      "sha256": "0d5ee3238d3cc684769c4cb03f970b73879ce9048b327d9f2e01bfc8c9f71865",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -30,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Three distinct glowing allies stand out against the green forest with a hostile target in view."
+      "note": "Lunar minions and a hostile zombie, subjects clear"
     },
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "88bb4f5948d47b7b64e9d1da4b46e399814b0873db038370f99ee203a12b8239",
+      "sha256": "cfa72eece8ae8ec7c99d6635f7ce36bb32dec75f718bfb9afd7751865c3dfae0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The Master Obedience Charm tooltip fits above both allies and shows the 2/6 slot count."
+      "note": "Master charm tooltip readable over the meadow"
     },
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "36f774a36bff7c0a01958543654217afcadfd349cdbe5ae44332f8544c3a8b55",
+      "sha256": "d82d1df86d260be2979a046ed125f999dc7c75a7d09b4df4be1e29d36d1632fd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -62,14 +63,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Stars separate the friendly zombie, eye and archer from the hostile zombie on the right."
+      "note": "Zombie, flyer and archer minions around the player"
     },
     {
       "path": "docs/screenshots/lead-hallow-dusk.png",
       "kind": "capture",
-      "sha256": "a3b643fe2eafa5f07aa3168997079e717962880c2bf6ba16561d126fe7766e47",
+      "sha256": "ed5fdc08e906a567132d128e26c482de9b629386b0aa7f6cb19e8a57676b91b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -78,14 +80,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The Hallow dusk encounter gives a closer view than the daytime patrol. Gold and silver badges frame the pair facing the Derpling."
+      "note": "Ranked Lihzahrd and hornet against a Derpling"
     },
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "546020c6026ede0cfb7b852f279f4252288835b9216f1fb893e1a08a7022674d",
+      "sha256": "edc6f17250bd0a21e59926228a0e5aa68bcb337c1885f694d72225646f752eb2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -94,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The blue flame and marked allies are distinct on either side of the player."
+      "note": "Three Master charm minions beside the player"
     },
     {
       "path": "docs/screenshots/rally-standard.png",
       "kind": "capture",
-      "sha256": "3d2e9964c0c60647cc66e1a5b63fc226c2dcac08dd80359bd122dbe26f1afcef",
+      "sha256": "dd176a0907c86315c62ade6ab3e32b49f194e6dfb68954ec211e2e6e663b5db3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -110,14 +114,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The red rally banner sits clearly between the grounded allies with the eye above and owner to the left."
+      "note": "Minions gathered at the planted banner"
     },
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "bae713cd9a034b5db0858e5abd7c2bd973d8790a21cebf42c6a24f01fd35350f",
+      "sha256": "2ca4805217c2057e41f6d3f062de5f11d85998edef391ca31778d4ba8e3a4b13",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -126,14 +131,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The airborne hornet and ground archer have a clear firing lane toward the zombie, with a visible bolt."
+      "note": "Hornet and archer minions with shot effects"
     },
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "960f8e6bb58e90b94f7453c03007009791791316f4940adaf394b344f0c45bf1",
+      "sha256": "6769f3222d74912a57b2092ed40063237fbb8b072f5167ce41215fcd15e47eb2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -142,14 +148,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "The warning below the player identifies the Greater Obedience Charm required for the mummy."
+      "note": "Too strong message visible beside a Mummy"
     },
     {
       "path": "docs/screenshots/veteran-ranks.png",
       "kind": "capture",
-      "sha256": "ff946de8cf22cd6fb8c4ffd91ce9a67dba9ce78fdc4cdd5fe9a72c662558df39",
+      "sha256": "e7f5293f2b7d5b13edcbf67de3105e52756e3f6ca08f267848be53af708423ed",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -158,9 +165,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Bronze, silver and gold badges are fully visible above three distinct allies."
+      "note": "Bronze, silver and gold rank badges distinct"
     },
     {
       "path": "media/icon-400.png",
@@ -169,7 +177,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The small gold charm and blue center remain distinct on navy at 64 pixels."
+      "note": "Charm icon reads clearly at store size"
     }
   ]
 }
