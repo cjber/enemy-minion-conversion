@@ -127,7 +127,7 @@ public readonly record struct MinionStats(
     int Height,
     RosterEntry Entry);
 
-public readonly record struct TargetChoice(int Index, ConvertFailure Failure, int RequiredTier = 0);
+public readonly record struct TargetChoice(int Index, ConvertFailure Failure, int RequiredTier = 0, int SlotsNeeded = 0, int SlotsFree = 0);
 
 public readonly record struct Vec2(float X, float Y)
 {
@@ -514,6 +514,7 @@ public static class ConversionRules
         float bestDistance = float.MaxValue;
         ConvertFailure nearestFailure = ConvertFailure.NoTarget;
         int nearestFailureTier = 0;
+        int nearestFailureSlots = 0;
         float nearestFailureDistance = float.MaxValue;
 
         for (int i = 0; i < targets.Count; i++)
@@ -538,13 +539,15 @@ public static class ConversionRules
             {
                 nearestFailure = failure;
                 nearestFailureTier = target.RequiredTier;
+                nearestFailureSlots = Math.Max(1, target.SlotCost);
                 nearestFailureDistance = target.Distance;
             }
         }
 
         return best >= 0
             ? new TargetChoice(best, ConvertFailure.None, targets[best].RequiredTier)
-            : new TargetChoice(-1, nearestFailure, nearestFailureTier);
+            : new TargetChoice(-1, nearestFailure, nearestFailureTier, nearestFailureSlots,
+                Math.Max(0, Math.Clamp(maxSlots, MinMaxMinions, MaxEffectiveMinions) - usedSlots));
     }
 
     public static int PickAttackTarget(IReadOnlyList<TargetSnapshot> targets, float aggroRange, bool attackBosses = true)
@@ -671,8 +674,9 @@ public static class ConversionRules
     /// <summary>
     /// Maps a charm failure to the localisation key shown to the player.
     /// </summary>
-    public static string FailureMessageKey(ConvertFailure failure) => failure switch
+    public static string FailureMessageKey(ConvertFailure failure, int slotsFree = 0) => failure switch
     {
+        ConvertFailure.MinionCap when slotsFree > 0 => "Mods.EnemyMinions.Messages.NeedsSlots",
         ConvertFailure.MinionCap => "Mods.EnemyMinions.Messages.MaxMinions",
         ConvertFailure.TooStrong => "Mods.EnemyMinions.Messages.TooStrong",
         ConvertFailure.Boss or ConvertFailure.Invulnerable or ConvertFailure.NotHostile or ConvertFailure.NotOnRoster => "Mods.EnemyMinions.Messages.CannotCharm",

@@ -55,6 +55,7 @@ Messages: {
 	CannotCharm: That enemy cannot be charmed.
 	TooStrong: That enemy is too strong for this charm. It needs a {0}.
 	MaxMinions: You already have all the minions your charm allows.
+	NeedsSlots: That enemy needs {0} minion slots and you have {1} free.
 	Dismissed: Dismissed your converted minions.
 	NoMinions: You have no converted minions to dismiss.
 	Rallied: Your minions rally to the banner.
