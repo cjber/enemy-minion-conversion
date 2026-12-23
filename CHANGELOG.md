@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-23
+
 ### Fixed
 
 - A minion's name and health now show when you hover anywhere on it, not only at its feet.
