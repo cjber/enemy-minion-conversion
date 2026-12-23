@@ -105,7 +105,7 @@ Bosses, worms and other multi-part enemies, event mini-bosses, critters, town NP
 
 ## Saving and reloading
 
-Your converted minions save with the world when the world saves, including their captured enemy type, behaviour and scaled stats. Load that world again and they return where they were saved. Turn **Keep minions after saving and reloading** off in settings to make them temporary instead.
+Your converted minions save with the world when the world saves, including their captured enemy type, behaviour and scaled stats. Load that world again and they return where they were saved. On a server, leaving keeps your minions with the world until you rejoin. Turn **Keep minions after saving and reloading** off in settings to make them temporary instead.
 
 ## Settings
 

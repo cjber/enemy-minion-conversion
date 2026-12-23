@@ -254,6 +254,25 @@ public class EnemyMinionsTestSystem : ModSystem
                 && restored.NPC.lifeMax == expected.MaxLife
                 && restored.NPC.damage == expected.Damage
                 && restored.NPC.defense == expected.Defense);
+
+            Player occupant = Main.player[player.whoAmI];
+            Main.player[player.whoAmI] = player;
+            try
+            {
+                // Someone else takes the owner's slot before the minion next updates.
+                player.name = "Newcomer";
+                restored?.AI();
+                player.name = "SmokeTester";
+                TagCompound awayTag = new();
+                saveSystem.SaveWorldData(awayTag);
+                saveSystem.LoadWorldData(awayTag);
+                check("a minion whose owner left is saved and returns when they rejoin",
+                    saveSystem.RestorePending(player) == 1 && FindOwnedMinion(minionType, player.whoAmI) != null);
+            }
+            finally
+            {
+                Main.player[player.whoAmI] = occupant;
+            }
             ConversionSystem.DismissAll(player);
         }
 

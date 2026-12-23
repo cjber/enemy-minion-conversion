@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 
 - A minion's name and health now show when you hover anywhere on it, not only at its feet.
 - A large enemy refused for lack of room now says how many minion slots it needs and how many are free.
+- Leaving a multiplayer server no longer loses your minions: they return when you rejoin.
 
 ## [1.3.1] - 2026-12-21
 
