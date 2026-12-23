@@ -259,18 +259,18 @@ public class EnemyMinionsTestSystem : ModSystem
             Main.player[player.whoAmI] = player;
             try
             {
-                player.active = false;
+                // Someone else takes the owner's slot before the minion next updates.
+                player.name = "Newcomer";
                 restored?.AI();
+                player.name = "SmokeTester";
                 TagCompound awayTag = new();
                 saveSystem.SaveWorldData(awayTag);
-                player.active = true;
                 saveSystem.LoadWorldData(awayTag);
                 check("a minion whose owner left is saved and returns when they rejoin",
                     saveSystem.RestorePending(player) == 1 && FindOwnedMinion(minionType, player.whoAmI) != null);
             }
             finally
             {
-                player.active = true;
                 Main.player[player.whoAmI] = occupant;
             }
             ConversionSystem.DismissAll(player);

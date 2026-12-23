@@ -56,8 +56,12 @@ public class MinionSaveSystem : ModSystem
         if (!config.KeepMinionsOnSave)
             return;
         List<MinionRecord> records = CaptureRecords();
-        foreach (List<MinionRecord> waiting in pending.Values)
-            records.AddRange(waiting);
+        // Autosaves run off the game thread, which can queue or restore a held minion meanwhile.
+        lock (pending)
+        {
+            foreach (List<MinionRecord> waiting in pending.Values)
+                records.AddRange(waiting);
+        }
         if (records.Count == 0)
             return;
         List<TagCompound> list = new();
@@ -105,17 +109,22 @@ public class MinionSaveSystem : ModSystem
     {
         if (string.IsNullOrEmpty(record.OwnerName))
             return;
-        if (!pending.TryGetValue(record.OwnerName, out List<MinionRecord> list))
+        lock (pending)
         {
-            list = new List<MinionRecord>();
-            pending[record.OwnerName] = list;
+            if (!pending.TryGetValue(record.OwnerName, out List<MinionRecord> list))
+            {
+                list = new List<MinionRecord>();
+                pending[record.OwnerName] = list;
+            }
+            list.Add(record);
         }
-        list.Add(record);
     }
 
     public void ClearPending(string ownerName)
     {
-        if (!string.IsNullOrEmpty(ownerName))
+        if (string.IsNullOrEmpty(ownerName))
+            return;
+        lock (pending)
             pending.Remove(ownerName);
     }
 
@@ -131,9 +140,12 @@ public class MinionSaveSystem : ModSystem
             pending.Clear();
             return 0;
         }
-        if (!pending.TryGetValue(player.name, out List<MinionRecord> list))
-            return 0;
-        pending.Remove(player.name);
+        List<MinionRecord> list;
+        lock (pending)
+        {
+            if (!pending.Remove(player.name, out list))
+                return 0;
+        }
         int spawned = 0;
         foreach (MinionRecord record in list)
         {
