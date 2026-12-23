@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "b86f4ecbc17bb3971f68d42e15d5952dbf9b16bc77eb69606158b9e7e5479a88",
-  "source_commit": "8617e5b00086831e12e7946fcac144cbd8ed0d0b",
+  "input_digest": "90df9d742357a5e6a178da10c1a7eab6d6e379ca7feb2a4a81f739837b182cf2",
+  "source_commit": "862069731cf96e4bdde610bcddaeae5f21f44d5f",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T21:30:09Z"
+    "finished_at": "2026-12-23T01:00:23Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T21:30:22Z",
+    "reviewed_at": "2026-12-23T01:00:32Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Charming, tiers, refusal, ranks and rally are shown; the hover name and the slots message are not in the gallery"
+      "note": "Charming, tiers, refusal, ranks and rally are shown; keeping minions across a disconnect is shown in the pull request screenshots, not in the gallery"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "0d5ee3238d3cc684769c4cb03f970b73879ce9048b327d9f2e01bfc8c9f71865",
+      "sha256": "0cb28cceb153b2fb60a1a8ee0894bba4c3043da8febfcefa199117c1c83f51fd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "cfa72eece8ae8ec7c99d6635f7ce36bb32dec75f718bfb9afd7751865c3dfae0",
+      "sha256": "1c9f81abd1adc0804cac0e8c27a92c50afa79770f24e06362617eadb05d7e57f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "d82d1df86d260be2979a046ed125f999dc7c75a7d09b4df4be1e29d36d1632fd",
+      "sha256": "fda552424d30256885309df0a08c5fff3314b94f96de51031f264ac85f682e42",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/lead-hallow-dusk.png",
       "kind": "capture",
-      "sha256": "ed5fdc08e906a567132d128e26c482de9b629386b0aa7f6cb19e8a57676b91b5",
+      "sha256": "e8d0a540c2255ebbbedc1f8a3dfeadac85ada56aacd2bc3895fa0312123327bf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "edc6f17250bd0a21e59926228a0e5aa68bcb337c1885f694d72225646f752eb2",
+      "sha256": "8614bb0079b8b878aab24b12e9b95c5462e2e7f2dc8c575be49aef9d62066fa7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/rally-standard.png",
       "kind": "capture",
-      "sha256": "dd176a0907c86315c62ade6ab3e32b49f194e6dfb68954ec211e2e6e663b5db3",
+      "sha256": "c226b6b19219e7d27e53b38864171ad73e2022917e2adb45176075db24486558",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -122,7 +122,7 @@
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "2ca4805217c2057e41f6d3f062de5f11d85998edef391ca31778d4ba8e3a4b13",
+      "sha256": "121370d1098adc154da83cb3e771e86d7ea1088e8968bcf1e0887e7651989a4e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -139,7 +139,7 @@
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "6769f3222d74912a57b2092ed40063237fbb8b072f5167ce41215fcd15e47eb2",
+      "sha256": "b26fb40057960254485129d324370a80cd9d6591c9c58fed4df3b288edd20ed5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -156,7 +156,7 @@
     {
       "path": "docs/screenshots/veteran-ranks.png",
       "kind": "capture",
-      "sha256": "e7f5293f2b7d5b13edcbf67de3105e52756e3f6ca08f267848be53af708423ed",
+      "sha256": "e55d739846f901a9d6bdbc5e552778719e711ea42ee7d92eb95c66e11006f9e9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
