@@ -254,6 +254,25 @@ public class EnemyMinionsTestSystem : ModSystem
                 && restored.NPC.lifeMax == expected.MaxLife
                 && restored.NPC.damage == expected.Damage
                 && restored.NPC.defense == expected.Defense);
+
+            Player occupant = Main.player[player.whoAmI];
+            Main.player[player.whoAmI] = player;
+            try
+            {
+                player.active = false;
+                restored?.AI();
+                TagCompound awayTag = new();
+                saveSystem.SaveWorldData(awayTag);
+                player.active = true;
+                saveSystem.LoadWorldData(awayTag);
+                check("a minion whose owner left is saved and returns when they rejoin",
+                    saveSystem.RestorePending(player) == 1 && FindOwnedMinion(minionType, player.whoAmI) != null);
+            }
+            finally
+            {
+                player.active = true;
+                Main.player[player.whoAmI] = occupant;
+            }
             ConversionSystem.DismissAll(player);
         }
 

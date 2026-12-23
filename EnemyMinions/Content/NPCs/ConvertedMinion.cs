@@ -246,7 +246,12 @@ public class ConvertedMinion : ModNPC
         }
 
         Player owner = Main.player[OwnerIndex];
-        if (owner == null || !owner.active || owner.dead)
+        // A leaver's slot can be taken by someone else before this runs, so the name is compared too.
+        bool left = owner == null || !owner.active
+            || (!string.IsNullOrEmpty(OwnerName) && owner.name != OwnerName);
+        if (left)
+            ModContent.GetInstance<MinionSaveSystem>().Hold(this);
+        if (left || owner.dead)
         {
             Despawn();
             return;
