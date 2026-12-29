@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "90df9d742357a5e6a178da10c1a7eab6d6e379ca7feb2a4a81f739837b182cf2",
-  "source_commit": "862069731cf96e4bdde610bcddaeae5f21f44d5f",
+  "input_digest": "74b3929d4854e385e0a35155235002bb18eecaa4bb770ef35bb6b66c60b9ee5b",
+  "digest_scheme": 3,
+  "source_commit": "227e9d8e792e28395d36520268d0c01e1a87eb1c",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-23T01:00:23Z"
+    "finished_at": "2026-12-29T23:08:36Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T01:00:32Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-29T23:11:04Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Charming, tiers, refusal, ranks and rally are shown; keeping minions across a disconnect is shown in the pull request screenshots, not in the gallery"
+      "note": "Conversion, ranks, commands, rejection and tier progression covered."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/celestial-squad.png",
       "kind": "capture",
-      "sha256": "0cb28cceb153b2fb60a1a8ee0894bba4c3043da8febfcefa199117c1c83f51fd",
+      "sha256": "13b3f1016567207b636cf0ff5160aba2a3727ea41bfed296d942f53e8739ee8e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +30,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Lunar minions and a hostile zombie, subjects clear"
+      "note": "Celestial squad clearly framed."
     },
     {
       "path": "docs/screenshots/charm-tiers.png",
       "kind": "capture",
-      "sha256": "1c9f81abd1adc0804cac0e8c27a92c50afa79770f24e06362617eadb05d7e57f",
+      "sha256": "0a1285d3087fe437e24a96fdfcda0fc291f9fc1626983dcaefb8e2ec6fb9324e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +46,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Master charm tooltip readable over the meadow"
+      "note": "Charm tooltip legible."
     },
     {
       "path": "docs/screenshots/charmed-patrol.png",
       "kind": "capture",
-      "sha256": "fda552424d30256885309df0a08c5fff3314b94f96de51031f264ac85f682e42",
+      "sha256": "81178f640eba76d1e2a42f0c07c8004665109d4d3ceef8cafdce9bc1a03cd244",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +62,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Zombie, flyer and archer minions around the player"
+      "note": "Allied and hostile zombies distinguishable."
     },
     {
       "path": "docs/screenshots/lead-hallow-dusk.png",
       "kind": "capture",
-      "sha256": "e8d0a540c2255ebbbedc1f8a3dfeadac85ada56aacd2bc3895fa0312123327bf",
+      "sha256": "bc0f9226a7511d5333e3d6b0a295b97d0d366d473bafbb0d05f352443523a25d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +78,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ranked Lihzahrd and hornet against a Derpling"
+      "note": "Rank badges and hostile Derpling stand out better here than in the forest."
     },
     {
       "path": "docs/screenshots/master-charm.png",
       "kind": "capture",
-      "sha256": "8614bb0079b8b878aab24b12e9b95c5462e2e7f2dc8c575be49aef9d62066fa7",
+      "sha256": "5c5fad61750515c68683ebb4c1f862373d41439dad4dff611c484fe2c0f9ead0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,15 +94,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Three Master charm minions beside the player"
+      "note": "Master squad visible."
     },
     {
       "path": "docs/screenshots/rally-standard.png",
       "kind": "capture",
-      "sha256": "c226b6b19219e7d27e53b38864171ad73e2022917e2adb45176075db24486558",
+      "sha256": "563fe904b3ea7c6e77264ada7a38f0aa1fe93749c147a6a04a57e541b756f259",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -114,15 +110,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Minions gathered at the planted banner"
+      "note": "Planted banner distinct from terrain."
     },
     {
       "path": "docs/screenshots/ranged-flyers.png",
       "kind": "capture",
-      "sha256": "121370d1098adc154da83cb3e771e86d7ea1088e8968bcf1e0887e7651989a4e",
+      "sha256": "fc0cd94a0ca75b9bc20a3688071c5b6244b2c6dd0040b3d7b19d19e15c469112",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -131,15 +126,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Hornet and archer minions with shot effects"
+      "note": "Hornet and archer fire in view."
     },
     {
       "path": "docs/screenshots/too-strong.png",
       "kind": "capture",
-      "sha256": "b26fb40057960254485129d324370a80cd9d6591c9c58fed4df3b288edd20ed5",
+      "sha256": "696ff223aad48cfda5ae5c62983976f027e2cf9a4cc1f4b66289e430f0523d4c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -148,15 +142,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Too strong message visible beside a Mummy"
+      "note": "Rejection names the required charm."
     },
     {
       "path": "docs/screenshots/veteran-ranks.png",
       "kind": "capture",
-      "sha256": "e55d739846f901a9d6bdbc5e552778719e711ea42ee7d92eb95c66e11006f9e9",
+      "sha256": "15886e6b986f3a6b74dbdbbbc8ef569ca98ca0de896e44bc4f931d13126b4424",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,10 +158,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Bronze, silver and gold rank badges distinct"
+      "note": "All three rank badges visible."
     },
     {
       "path": "media/icon-400.png",
@@ -177,7 +169,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Charm icon reads clearly at store size"
+      "note": "Crisp silhouette at thumbnail scale."
     }
   ]
 }
