@@ -85,7 +85,7 @@
 			},
 			"LargeEnemiesTakeMoreSlots": {
 				"Label": "Los enemigos grandes ocupan más espacios",
-				"Tooltip": "Los imitadores, las tortugas, los capitanes piratas y otros enemigos grandes ocupan 2 espacios en vez de 1"
+				"Tooltip": "Los cofres falsos, las tortugas, los capitanes piratas y otros enemigos grandes ocupan 2 espacios en vez de 1"
 			},
 			"ModdedEnemies": {
 				"Label": "Enemigos de otros mods",

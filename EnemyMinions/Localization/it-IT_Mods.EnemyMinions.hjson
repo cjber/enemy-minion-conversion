@@ -2,41 +2,41 @@
 	"Items": {
 		"ObedienceCharm": {
 			"DisplayName": "Amuleto dell’obbedienza",
-			"Tooltip": "Ammalia un nemico comune rendendolo un fedele servitore che combatte per te"
+			"Tooltip": "Ammalia un nemico comune rendendolo un fedele seguace che combatte per te"
 		},
 		"GreaterObedienceCharm": {
 			"DisplayName": "Amuleto dell’obbedienza superiore",
-			"Tooltip": "Trasforma un nemico comune in un servitore fedele e più forte che combatte per te"
+			"Tooltip": "Trasforma un nemico comune in un seguace fedele e più forte che combatte per te"
 		},
 		"MasterObedienceCharm": {
 			"DisplayName": "Amuleto dell’obbedienza magistrale",
-			"Tooltip": "Trasforma nemici comuni in fedeli servitori che combattono per te"
+			"Tooltip": "Trasforma nemici comuni in fedeli seguaci che combattono per te"
 		},
 		"CelestialObedienceCharm": {
 			"DisplayName": "Amuleto dell’obbedienza celeste",
-			"Tooltip": "Trasforma nemici comuni e celesti in fedeli servitori che combattono per te"
+			"Tooltip": "Trasforma nemici comuni e celesti in fedeli seguaci che combattono per te"
 		},
 		"RallyStandard": {
 			"DisplayName": "Stendardo di raduno",
-			"Tooltip": "Pianta uno stendardo difeso dai tuoi servitori"
+			"Tooltip": "Pianta uno stendardo difeso dai tuoi seguaci"
 		}
 	},
 	"NPCs.ConvertedMinion.DisplayName": "Nemico ammaliato",
 	"RecipeGroups.EvilSouls": "Anima della luce o della notte",
 	"Tooltips": {
 		"Range": "Ammalia il nemico più vicino entro {0} blocchi",
-		"Active": "Posti servitore occupati: {0}/{1}",
-		"BonusGreater": "+1 posto servitore, +20% a statistiche e portata dell’amuleto",
-		"BonusMaster": "+3 posti servitore, +50% a statistiche e portata, ammalia fino a 3 nemici alla volta",
-		"BonusCelestial": "+5 posti servitore, +80% alle statistiche, +75% alla portata, ammalia fino a 4 nemici alla volta",
-		"ReachBasic": "Funziona sui nemici precedenti alla modalità difficile",
-		"ReachGreater": "Funziona sui nemici prima e durante la modalità difficile",
+		"Active": "Posti occupati dai seguaci: {0}/{1}",
+		"BonusGreater": "+1 posto per un seguace, +20% a statistiche e portata dell’amuleto",
+		"BonusMaster": "+3 posti per i seguaci, +50% a statistiche e portata, ammalia fino a 3 nemici alla volta",
+		"BonusCelestial": "+5 posti per i seguaci, +80% alle statistiche, +75% alla portata, ammalia fino a 4 nemici alla volta",
+		"ReachBasic": "Funziona sui nemici precedenti alla modalità Hardmode",
+		"ReachGreater": "Funziona sui nemici che compaiono prima e durante la modalità Hardmode",
 		"ReachMaster": "Funziona su tutti i nemici fino agli eventi lunari",
 		"ReachCelestial": "Funziona su tutti i nemici in elenco, inclusi quelli degli eventi lunari",
 		"ReachAll": "Funziona su tutti i nemici in elenco",
-		"Dismiss": "Clic destro per congedare tutti i servitori",
-		"Rally": "Pianta uno stendardo al cursore. Invece di seguirti, i servitori lo difendono dai nemici entro {0} blocchi. Uno stendardo alla volta",
-		"Recall": "Clic destro per ritirare lo stendardo e richiamare i servitori"
+		"Dismiss": "Clic destro per congedare tutti i seguaci",
+		"Rally": "Pianta uno stendardo al cursore. Invece di seguirti, i seguaci lo difendono dai nemici entro {0} blocchi. Uno stendardo alla volta",
+		"Recall": "Clic destro per ritirare lo stendardo e richiamare i seguaci"
 	},
 	"Ranks": {
 		"Veteran": "{0} (veterano)",
@@ -47,20 +47,20 @@
 		"NoTarget": "Nessun nemico a portata.",
 		"CannotCharm": "Non puoi ammaliare questo nemico.",
 		"TooStrong": "Nemico troppo forte. Serve: {0}.",
-		"MaxMinions": "Hai raggiunto il limite di servitori dell’amuleto.",
+		"MaxMinions": "Hai raggiunto il limite di seguaci dell’amuleto.",
 		"NeedsSlots": "Posti richiesti: {0}. Liberi: {1}.",
-		"Dismissed": "Servitori ammaliati congedati.",
-		"NoMinions": "Nessun servitore ammaliato da congedare.",
-		"Rallied": "I tuoi servitori si radunano allo stendardo.",
-		"Recalled": "I tuoi servitori ti seguono di nuovo.",
+		"Dismissed": "Seguaci ammaliati congedati.",
+		"NoMinions": "Nessun seguace ammaliato da congedare.",
+		"Rallied": "I tuoi seguaci si radunano allo stendardo.",
+		"Recalled": "I tuoi seguaci ti seguono di nuovo.",
 		"NoBanner": "Nessuno stendardo piantato.",
 		"RallyTooFar": "Troppo lontano per piantare lo stendardo."
 	},
 	"Configs": {
 		"MinionConfig": {
-			"DisplayName": "Nemici servitori",
+			"DisplayName": "Nemici trasformati in seguaci",
 			"MaxMinions": {
-				"Label": "Massimo di servitori",
+				"Label": "Massimo di seguaci",
 				"Tooltip": "Posti dell’amuleto base. Quasi tutti i nemici ne occupano 1, quelli grandi 2. Gli amuleti migliori ne aggiungono altri"
 			},
 			"ConversionRangeTiles": {
@@ -68,40 +68,40 @@
 				"Tooltip": "Distanza massima per ammaliare con l’amuleto dell’obbedienza"
 			},
 			"MinionDamagePercent": {
-				"Label": "Danni dei servitori (%)",
-				"Tooltip": "Percentuale dei danni del nemico catturato inflitta dai servitori"
+				"Label": "Danni dei seguaci (%)",
+				"Tooltip": "Percentuale dei danni del nemico catturato inflitta dai seguaci"
 			},
 			"MinionHealthPercent": {
-				"Label": "Vita dei servitori (%)",
-				"Tooltip": "Percentuale di vita del nemico catturato mantenuta dai servitori"
+				"Label": "Vita dei seguaci (%)",
+				"Tooltip": "Percentuale di vita del nemico catturato mantenuta dai seguaci"
 			},
 			"AggroRangeTiles": {
-				"Label": "Portata d’attacco dei servitori (blocchi)",
-				"Tooltip": "Raggio entro cui i servitori cercano bersagli da attaccare"
+				"Label": "Portata d’attacco dei seguaci (blocchi)",
+				"Tooltip": "Raggio entro cui i seguaci cercano bersagli da attaccare"
 			},
 			"RequireStrongerCharms": {
 				"Label": "Nemici più forti richiedono amuleti migliori",
-				"Tooltip": "Modalità difficile: amuleto superiore. Dopo Plantera: magistrale. Eventi lunari: celeste.\nDisattiva per usare qualsiasi amuleto su ogni nemico in elenco."
+				"Tooltip": "Modalità Hardmode: amuleto superiore. Dopo Plantera: magistrale. Eventi lunari: celeste.\nDisattiva per usare qualsiasi amuleto su ogni nemico in elenco."
 			},
 			"LargeEnemiesTakeMoreSlots": {
 				"Label": "I nemici grandi occupano più posti",
-				"Tooltip": "Mimici, tartarughe, capitani pirata e altri nemici grandi occupano 2 posti anziché 1"
+				"Tooltip": "Sosia, tartarughe, capitani pirata e altri nemici grandi occupano 2 posti anziché 1"
 			},
 			"ModdedEnemies": {
 				"Label": "Nemici di altre mod",
 				"Tooltip": "Amuleto minimo per i nemici di altre mod. Scegli «Mai» per escluderli"
 			},
 			"AttackBosses": {
-				"Label": "I servitori attaccano i boss",
-				"Tooltip": "Permette ai servitori ammaliati di attaccare boss e nemici associati"
+				"Label": "I seguaci attaccano i boss",
+				"Tooltip": "Permette ai seguaci ammaliati di attaccare boss e nemici associati"
 			},
 			"MinionsTakeDamage": {
-				"Label": "I servitori subiscono danni",
-				"Tooltip": "I nemici e i loro proiettili possono ferire i servitori ammaliati"
+				"Label": "I seguaci subiscono danni",
+				"Tooltip": "I nemici e i loro proiettili possono ferire i seguaci ammaliati"
 			},
 			"KeepMinionsOnSave": {
-				"Label": "Mantieni i servitori dopo salvataggio e caricamento",
-				"Tooltip": "Ripristina i servitori ammaliati quando carichi un mondo salvato"
+				"Label": "Mantieni i seguaci dopo salvataggio e caricamento",
+				"Tooltip": "Ripristina i seguaci ammaliati quando carichi un mondo salvato"
 			}
 		},
 		"ModdedEnemyCharm": {
@@ -129,7 +129,7 @@
 		}
 	},
 	"Projectiles": {
-		"MinionShot.DisplayName": "Colpo del servitore",
+		"MinionShot.DisplayName": "Colpo del seguace",
 		"RallyBanner.DisplayName": "Vessillo di raduno"
 	}
 }
