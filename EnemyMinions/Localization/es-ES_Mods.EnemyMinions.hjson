@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "Amuleto de obediencia",
+			"Tooltip": "Hechiza a un enemigo normal para que luche a tu lado como súbdito fiel"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "Amuleto de obediencia mayor",
+			"Tooltip": "Convierte a un enemigo normal en un súbdito fiel y más fuerte que lucha por ti"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "Amuleto de obediencia maestro",
+			"Tooltip": "Convierte a enemigos normales en súbditos fieles que luchan por ti"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "Amuleto de obediencia celestial",
+			"Tooltip": "Convierte a enemigos normales y celestiales en súbditos fieles que luchan por ti"
+		},
+		"RallyStandard": {
+			"DisplayName": "Estandarte de reunión",
+			"Tooltip": "Planta un estandarte que tus súbditos defienden"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "Enemigo hechizado",
+	"RecipeGroups.EvilSouls": "Alma de luz o de noche",
+	"Tooltips": {
+		"Range": "Hechiza al enemigo más cercano en un radio de {0} bloques",
+		"Active": "Espacios de súbditos ocupados: {0}/{1}",
+		"BonusGreater": "+1 espacio de súbdito, +20% a estadísticas y alcance del amuleto",
+		"BonusMaster": "+3 espacios de súbdito, +50% a estadísticas y alcance, hechiza hasta 3 enemigos a la vez",
+		"BonusCelestial": "+5 espacios de súbdito, +80% a estadísticas, +75% de alcance, hechiza hasta 4 enemigos a la vez",
+		"ReachBasic": "Funciona con enemigos anteriores al modo difícil",
+		"ReachGreater": "Funciona con enemigos de antes y después de activar el modo difícil",
+		"ReachMaster": "Funciona con todos los enemigos hasta los eventos lunares",
+		"ReachCelestial": "Funciona con todos los enemigos de la lista, incluidos los de los eventos lunares",
+		"ReachAll": "Funciona con todos los enemigos de la lista",
+		"Dismiss": "Haz clic derecho para despedir a todos tus súbditos",
+		"Rally": "Planta un estandarte en el cursor. En vez de seguirte, tus súbditos lo protegen y atacan a enemigos en un radio de {0} bloques. Solo uno a la vez",
+		"Recall": "Haz clic derecho para recoger el estandarte y llamar a tus súbditos"
+	},
+	"Ranks": {
+		"Veteran": "{0} (veterano)",
+		"Elite": "{0} de élite",
+		"Champion": "{0} (campeón)"
+	},
+	"Messages": {
+		"NoTarget": "No hay enemigos al alcance.",
+		"CannotCharm": "No puedes hechizar a ese enemigo.",
+		"TooStrong": "Ese enemigo es demasiado fuerte. Necesitas: {0}.",
+		"MaxMinions": "Has alcanzado el límite de súbditos del amuleto.",
+		"NeedsSlots": "Espacios necesarios: {0}. Libres: {1}.",
+		"Dismissed": "Súbditos hechizados despedidos.",
+		"NoMinions": "No tienes súbditos hechizados que despedir.",
+		"Rallied": "Tus súbditos se reúnen junto al estandarte.",
+		"Recalled": "Tus súbditos vuelven a seguirte.",
+		"NoBanner": "No has plantado ningún estandarte.",
+		"RallyTooFar": "Demasiado lejos para plantar el estandarte."
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "Enemigos como súbditos",
+			"MaxMinions": {
+				"Label": "Máximo de súbditos",
+				"Tooltip": "Espacios del amuleto básico. La mayoría de enemigos ocupa 1 y los grandes 2. Los amuletos mejorados añaden más"
+			},
+			"ConversionRangeTiles": {
+				"Label": "Alcance del amuleto (bloques)",
+				"Tooltip": "Distancia máxima para hechizar con el amuleto de obediencia"
+			},
+			"MinionDamagePercent": {
+				"Label": "Daño de los súbditos (%)",
+				"Tooltip": "Porcentaje del daño original del enemigo que infligen tus súbditos"
+			},
+			"MinionHealthPercent": {
+				"Label": "Vida de los súbditos (%)",
+				"Tooltip": "Porcentaje de la vida original del enemigo que conservan tus súbditos"
+			},
+			"AggroRangeTiles": {
+				"Label": "Alcance de ataque de los súbditos (bloques)",
+				"Tooltip": "Distancia a la que los súbditos buscan enemigos para atacar"
+			},
+			"RequireStrongerCharms": {
+				"Label": "Enemigos más fuertes requieren mejores amuletos",
+				"Tooltip": "Modo difícil: amuleto mayor. Tras Plantera: maestro. Eventos lunares: celestial.\nDesactívalo para que cualquier amuleto sirva contra todos los enemigos de la lista."
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "Los enemigos grandes ocupan más espacios",
+				"Tooltip": "Los imitadores, las tortugas, los capitanes piratas y otros enemigos grandes ocupan 2 espacios en vez de 1"
+			},
+			"ModdedEnemies": {
+				"Label": "Enemigos de otros mods",
+				"Tooltip": "Amuleto mínimo para enemigos de otros mods. Elige «Nunca» para excluirlos"
+			},
+			"AttackBosses": {
+				"Label": "Los súbditos atacan a jefes",
+				"Tooltip": "Permite a los súbditos hechizados atacar a jefes y enemigos asociados"
+			},
+			"MinionsTakeDamage": {
+				"Label": "Los súbditos reciben daño",
+				"Tooltip": "Los enemigos y sus proyectiles pueden herir a tus súbditos hechizados"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "Conservar súbditos al guardar y cargar",
+				"Tooltip": "Recupera a tus súbditos hechizados al cargar un mundo guardado"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "Nunca",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "Amuleto de obediencia",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "Amuleto de obediencia mayor",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "Amuleto de obediencia maestro",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "Amuleto de obediencia celestial",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "Disparo de súbdito",
+		"RallyBanner.DisplayName": "Bandera de reunión"
+	}
+}

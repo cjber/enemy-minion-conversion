@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "Amuleto da Obediência",
+			"Tooltip": "Enfeitiça um inimigo comum para lutar por você como lacaio fiel"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "Amuleto Maior da Obediência",
+			"Tooltip": "Transforma um inimigo comum em um lacaio fiel e mais forte que luta por você"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "Amuleto Mestre da Obediência",
+			"Tooltip": "Transforma inimigos comuns em lacaios fiéis que lutam por você"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "Amuleto Celestial da Obediência",
+			"Tooltip": "Transforma inimigos comuns e celestiais em lacaios fiéis que lutam por você"
+		},
+		"RallyStandard": {
+			"DisplayName": "Estandarte de Reunião",
+			"Tooltip": "Coloca um estandarte que seus lacaios defendem"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "Inimigo Enfeitiçado",
+	"RecipeGroups.EvilSouls": "Alma da Luz ou da Noite",
+	"Tooltips": {
+		"Range": "Enfeitiça o inimigo mais próximo em até {0} blocos",
+		"Active": "Espaços de lacaios usados: {0}/{1}",
+		"BonusGreater": "+1 espaço de lacaio, +20% nos atributos e no alcance do amuleto",
+		"BonusMaster": "+3 espaços de lacaio, +50% nos atributos e alcance, enfeitiça até 3 inimigos por vez",
+		"BonusCelestial": "+5 espaços de lacaio, +80% nos atributos, +75% de alcance, enfeitiça até 4 inimigos por vez",
+		"ReachBasic": "Funciona em inimigos anteriores ao Modo Difícil",
+		"ReachGreater": "Funciona em inimigos de antes e durante o Modo Difícil",
+		"ReachMaster": "Funciona em todos os inimigos até os eventos lunares",
+		"ReachCelestial": "Funciona em todos os inimigos da lista, inclusive os dos eventos lunares",
+		"ReachAll": "Funciona em todos os inimigos da lista",
+		"Dismiss": "Clique com o botão direito para dispensar todos os lacaios",
+		"Rally": "Coloca um estandarte no cursor. Em vez de seguir você, seus lacaios o defendem dos inimigos em um raio de {0} blocos. Um estandarte por vez",
+		"Recall": "Clique com o botão direito para recolher o estandarte e chamar seus lacaios de volta"
+	},
+	"Ranks": {
+		"Veteran": "{0} (veterano)",
+		"Elite": "{0} de elite",
+		"Champion": "{0} (campeão)"
+	},
+	"Messages": {
+		"NoTarget": "Nenhum inimigo ao alcance.",
+		"CannotCharm": "Não dá para enfeitiçar esse inimigo.",
+		"TooStrong": "Inimigo forte demais. Requer: {0}.",
+		"MaxMinions": "Seu amuleto não permite mais lacaios.",
+		"NeedsSlots": "Espaços necessários: {0}. Livres: {1}.",
+		"Dismissed": "Lacaios enfeitiçados dispensados.",
+		"NoMinions": "Nenhum lacaio enfeitiçado para dispensar.",
+		"Rallied": "Seus lacaios se reúnem no estandarte.",
+		"Recalled": "Seus lacaios voltaram a seguir você.",
+		"NoBanner": "Nenhum estandarte colocado.",
+		"RallyTooFar": "Longe demais para colocar o estandarte."
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "Inimigos como lacaios",
+			"MaxMinions": {
+				"Label": "Máximo de lacaios",
+				"Tooltip": "Espaços do amuleto básico. A maioria dos inimigos ocupa 1, os grandes ocupam 2. Amuletos melhores dão mais espaços"
+			},
+			"ConversionRangeTiles": {
+				"Label": "Alcance do amuleto (blocos)",
+				"Tooltip": "Distância máxima para enfeitiçar com o Amuleto da Obediência"
+			},
+			"MinionDamagePercent": {
+				"Label": "Dano dos lacaios (%)",
+				"Tooltip": "Porcentagem do dano do inimigo capturado que os lacaios causam"
+			},
+			"MinionHealthPercent": {
+				"Label": "Vida dos lacaios (%)",
+				"Tooltip": "Porcentagem da vida do inimigo capturado que os lacaios mantêm"
+			},
+			"AggroRangeTiles": {
+				"Label": "Alcance de ataque dos lacaios (blocos)",
+				"Tooltip": "Distância em que os lacaios procuram alvos para atacar"
+			},
+			"RequireStrongerCharms": {
+				"Label": "Inimigos mais fortes exigem amuletos melhores",
+				"Tooltip": "Modo Difícil: amuleto maior. Após a Plantera: mestre. Eventos lunares: celestial.\nDesative para qualquer amuleto funcionar em todos os inimigos da lista."
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "Inimigos grandes ocupam mais espaços",
+				"Tooltip": "Mímicos, tartarugas, capitães piratas e outros inimigos grandes ocupam 2 espaços em vez de 1"
+			},
+			"ModdedEnemies": {
+				"Label": "Inimigos de outros mods",
+				"Tooltip": "Amuleto mínimo para inimigos de outros mods. Escolha “Nunca” para excluí-los"
+			},
+			"AttackBosses": {
+				"Label": "Lacaios atacam chefes",
+				"Tooltip": "Permite que lacaios enfeitiçados ataquem chefes e inimigos associados"
+			},
+			"MinionsTakeDamage": {
+				"Label": "Lacaios sofrem dano",
+				"Tooltip": "Inimigos e seus projéteis podem ferir seus lacaios enfeitiçados"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "Manter lacaios ao salvar e recarregar",
+				"Tooltip": "Restaura os lacaios enfeitiçados ao carregar um mundo salvo"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "Nunca",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "Amuleto da Obediência",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "Amuleto Maior da Obediência",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "Amuleto Mestre da Obediência",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "Amuleto Celestial da Obediência",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "Disparo de lacaio",
+		"RallyBanner.DisplayName": "Bandeira de Reunião"
+	}
+}

@@ -73,6 +73,10 @@ Settings > Mod Configuration > Enemy Minions lets you change the maximum minions
 
 Bosses, worms and other multi-part enemies, event mini-bosses, critters, town NPCs and target dummies cannot be charmed. Charming an enemy removes it without loot or kill credit. Player items cannot hurt your minions.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Requires tModLoader for Terraria 1.4.4. Works in single player and multiplayer, on the client and the server. In multiplayer the server owns the settings, charming, dismissal, experience and banners, and every nearby player sees the charm, dismiss and promotion effects. No known conflicts: other mods that add minions, bosses or projectiles are unaffected, and enemies from other mods can be charmed with the Greater charm or better by default.
