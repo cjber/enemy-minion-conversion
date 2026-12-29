@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "Amulett des Gehorsams",
+			"Tooltip": "Verzaubert einen normalen Gegner, der als treuer Günstling für dich kämpft"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "Großes Amulett des Gehorsams",
+			"Tooltip": "Verzaubert einen normalen Gegner, der als stärkerer Günstling treu für dich kämpft"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "Meisteramulett des Gehorsams",
+			"Tooltip": "Verzaubert normale Gegner, die als treue Günstlinge für dich kämpfen"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "Himmlisches Amulett des Gehorsams",
+			"Tooltip": "Verzaubert normale und himmlische Gegner, die als treue Günstlinge für dich kämpfen"
+		},
+		"RallyStandard": {
+			"DisplayName": "Sammelstandarte",
+			"Tooltip": "Stellt ein Banner auf, das deine Günstlinge bewachen"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "Verzauberter Gegner",
+	"RecipeGroups.EvilSouls": "Seele des Lichts oder der Nacht",
+	"Tooltips": {
+		"Range": "Verzaubert den nächsten Gegner im Umkreis von {0} Blöcken",
+		"Active": "Belegte Günstlingsplätze: {0}/{1}",
+		"BonusGreater": "+1 Günstlingsplatz, +20% auf Werte und Reichweite des Amuletts",
+		"BonusMaster": "+3 Günstlingsplätze, +50% auf Werte und Reichweite, verzaubert bis zu 3 Gegner zugleich",
+		"BonusCelestial": "+5 Günstlingsplätze, +80% auf Werte, +75% Reichweite, verzaubert bis zu 4 Gegner zugleich",
+		"ReachBasic": "Wirkt bei Gegnern vor dem Hardmode",
+		"ReachGreater": "Wirkt bei Gegnern vor und im Hardmode",
+		"ReachMaster": "Wirkt bei allen Gegnern bis zu den Mondereignissen",
+		"ReachCelestial": "Wirkt bei allen Gegnern der Liste, auch denen der Mondereignisse",
+		"ReachAll": "Wirkt bei allen Gegnern der Liste",
+		"Dismiss": "Rechtsklick entlässt alle Günstlinge",
+		"Rally": "Stellt am Cursor ein Banner auf. Deine Günstlinge folgen dir dann nicht mehr, sondern bekämpfen Gegner im Umkreis von {0} Blöcken um das Banner. Nur ein Banner gleichzeitig",
+		"Recall": "Rechtsklick holt Banner und Günstlinge zurück"
+	},
+	"Ranks": {
+		"Veteran": "{0} (Veteran)",
+		"Elite": "{0} (Elite)",
+		"Champion": "{0} (Champion)"
+	},
+	"Messages": {
+		"NoTarget": "Kein Gegner in Reichweite.",
+		"CannotCharm": "Dieser Gegner lässt sich nicht verzaubern.",
+		"TooStrong": "Dieser Gegner ist zu stark. Benötigt: {0}.",
+		"MaxMinions": "Dein Amulett erlaubt keine weiteren Günstlinge.",
+		"NeedsSlots": "Benötigte Günstlingsplätze: {0}, frei: {1}.",
+		"Dismissed": "Verzauberte Günstlinge entlassen.",
+		"NoMinions": "Keine verzauberten Günstlinge zum Entlassen.",
+		"Rallied": "Deine Günstlinge sammeln sich am Banner.",
+		"Recalled": "Deine Günstlinge folgen dir wieder.",
+		"NoBanner": "Kein Banner aufgestellt.",
+		"RallyTooFar": "Zu weit weg für das Banner."
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "Gegner als Günstlinge",
+			"MaxMinions": {
+				"Label": "Maximale Anzahl der Günstlinge",
+				"Tooltip": "Günstlingsplätze des einfachen Amuletts. Normale Gegner belegen 1 Platz, große 2. Bessere Amulette bieten mehr Plätze"
+			},
+			"ConversionRangeTiles": {
+				"Label": "Amulettreichweite (Blöcke)",
+				"Tooltip": "Maximale Entfernung zum Verzaubern mit dem Amulett des Gehorsams"
+			},
+			"MinionDamagePercent": {
+				"Label": "Schaden der Günstlinge (%)",
+				"Tooltip": "Anteil des ursprünglichen Gegnerschadens, den deine Günstlinge verursachen"
+			},
+			"MinionHealthPercent": {
+				"Label": "Leben der Günstlinge (%)",
+				"Tooltip": "Anteil des ursprünglichen Gegnerlebens, den deine Günstlinge behalten"
+			},
+			"AggroRangeTiles": {
+				"Label": "Angriffsreichweite der Günstlinge (Blöcke)",
+				"Tooltip": "In diesem Umkreis suchen Günstlinge nach Angriffszielen"
+			},
+			"RequireStrongerCharms": {
+				"Label": "Stärkere Gegner erfordern bessere Amulette",
+				"Tooltip": "Hardmode: Großes Amulett. Nach Plantera: Meisteramulett. Mondereignisse: Himmlisches Amulett.\nAusschalten, damit jedes Amulett bei allen Gegnern der Liste wirkt."
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "Große Gegner belegen mehr Plätze",
+				"Tooltip": "Mimics, Schildkröten, Piratenkapitäne und andere große Gegner belegen 2 statt 1 Günstlingsplatz"
+			},
+			"ModdedEnemies": {
+				"Label": "Gegner aus anderen Mods",
+				"Tooltip": "Schwächstes wirksames Amulett für Gegner anderer Mods. „Nie“ schließt sie aus"
+			},
+			"AttackBosses": {
+				"Label": "Günstlinge greifen Bosse an",
+				"Tooltip": "Verzauberte Günstlinge dürfen Bosse und zugehörige Gegner angreifen"
+			},
+			"MinionsTakeDamage": {
+				"Label": "Günstlinge nehmen Schaden",
+				"Tooltip": "Gegner und ihre Geschosse können verzauberte Günstlinge verletzen"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "Günstlinge beim Speichern und Laden behalten",
+				"Tooltip": "Stellt verzauberte Günstlinge beim Laden einer gespeicherten Welt wieder her"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "Nie",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "Amulett des Gehorsams",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "Großes Amulett des Gehorsams",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "Meisteramulett des Gehorsams",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "Himmlisches Amulett des Gehorsams",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "Geschoss eines Günstlings",
+		"RallyBanner.DisplayName": "Sammelbanner"
+	}
+}

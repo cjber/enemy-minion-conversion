@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "驯服护符",
+			"Tooltip": "将普通敌怪驯服为替你战斗的忠实仆从"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "强效驯服护符",
+			"Tooltip": "将普通敌怪驯服为替你战斗的更强大的忠实仆从"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "大师驯服护符",
+			"Tooltip": "将普通敌怪驯服为替你战斗的忠实仆从"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "天界驯服护符",
+			"Tooltip": "将普通和天界敌怪驯服为替你战斗的忠实仆从"
+		},
+		"RallyStandard": {
+			"DisplayName": "集结战旗",
+			"Tooltip": "插下旗帜，让仆从驻守"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "被驯服的敌怪",
+	"RecipeGroups.EvilSouls": "光明之魂或暗影之魂",
+	"Tooltips": {
+		"Range": "驯服{0}格内最近的敌怪",
+		"Active": "已用仆从栏位：{0}/{1}",
+		"BonusGreater": "仆从栏位+1，属性和驯服范围+20%",
+		"BonusMaster": "仆从栏位+3，属性和驯服范围+50%，一次最多驯服3个敌怪",
+		"BonusCelestial": "仆从栏位+5，属性+80%，驯服范围+75%，一次最多驯服4个敌怪",
+		"ReachBasic": "对困难模式之前的敌怪有效",
+		"ReachGreater": "对困难模式之前及困难模式中的敌怪有效",
+		"ReachMaster": "对月亮事件之前的所有敌怪有效",
+		"ReachCelestial": "对列表中所有敌怪有效，包括月亮事件的敌怪",
+		"ReachAll": "对列表中所有敌怪有效",
+		"Dismiss": "右键遣散所有仆从",
+		"Rally": "在光标处插旗。仆从将停止跟随，守住旗帜并攻击{0}格内的敌怪。一次只能插一面旗",
+		"Recall": "右键收旗并召回仆从"
+	},
+	"Ranks": {
+		"Veteran": "老兵{0}",
+		"Elite": "精英{0}",
+		"Champion": "勇士{0}"
+	},
+	"Messages": {
+		"NoTarget": "范围内没有可驯服的敌怪。",
+		"CannotCharm": "无法驯服该敌怪。",
+		"TooStrong": "该敌怪太强，需要{0}。",
+		"MaxMinions": "仆从数量已达护符上限。",
+		"NeedsSlots": "该敌怪需要{0}个仆从栏位，剩余{1}个。",
+		"Dismissed": "已遣散驯服的仆从。",
+		"NoMinions": "没有可遣散的驯服仆从。",
+		"Rallied": "仆从向旗帜集结。",
+		"Recalled": "仆从重新跟随你。",
+		"NoBanner": "尚未插旗。",
+		"RallyTooFar": "距离太远，无法插旗。"
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "敌怪仆从",
+			"MaxMinions": {
+				"Label": "仆从上限",
+				"Tooltip": "基础护符的仆从栏位。多数敌怪占1格，大型敌怪占2格。升级护符可增加栏位"
+			},
+			"ConversionRangeTiles": {
+				"Label": "驯服范围（格）",
+				"Tooltip": "驯服护符可驯服敌怪的最远距离"
+			},
+			"MinionDamagePercent": {
+				"Label": "仆从伤害（%）",
+				"Tooltip": "仆从造成的伤害占原敌怪伤害的百分比"
+			},
+			"MinionHealthPercent": {
+				"Label": "仆从生命值（%）",
+				"Tooltip": "仆从生命值占原敌怪生命值的百分比"
+			},
+			"AggroRangeTiles": {
+				"Label": "仆从攻击范围（格）",
+				"Tooltip": "仆从搜索攻击目标的距离"
+			},
+			"RequireStrongerCharms": {
+				"Label": "强敌需要更高级的护符",
+				"Tooltip": "困难模式敌怪需要强效护符，击败世纪之花后的敌怪需要大师护符，月亮事件敌怪需要天界护符。\n关闭后，任何护符都能驯服列表中的所有敌怪。"
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "大型敌怪占用更多栏位",
+				"Tooltip": "宝箱怪、陆龟、海盗船长等大型敌怪占2个仆从栏位而非1个"
+			},
+			"ModdedEnemies": {
+				"Label": "其他模组的敌怪",
+				"Tooltip": "驯服其他模组敌怪所需的最低护符等级。选择“从不”则不驯服"
+			},
+			"AttackBosses": {
+				"Label": "仆从攻击Boss",
+				"Tooltip": "允许驯服的仆从攻击Boss及相关敌怪"
+			},
+			"MinionsTakeDamage": {
+				"Label": "仆从可受伤",
+				"Tooltip": "允许敌怪及其射弹伤害驯服的仆从"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "存档并重新加载后保留仆从",
+				"Tooltip": "加载已保存的世界时恢复驯服的仆从"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "从不",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "驯服护符",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "强效驯服护符",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "大师驯服护符",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "天界驯服护符",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "仆从弹",
+		"RallyBanner.DisplayName": "集结旗"
+	}
+}

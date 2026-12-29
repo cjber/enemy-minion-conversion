@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "Amulet posłuszeństwa",
+			"Tooltip": "Zamienia zwykłego wroga w wiernego sługę, który walczy po twojej stronie"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "Większy amulet posłuszeństwa",
+			"Tooltip": "Zamienia zwykłego wroga w silniejszego, wiernego sługę, który walczy po twojej stronie"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "Mistrzowski amulet posłuszeństwa",
+			"Tooltip": "Zamienia zwykłych wrogów w wierne sługi walczące po twojej stronie"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "Niebiański amulet posłuszeństwa",
+			"Tooltip": "Zamienia zwykłych i niebiańskich wrogów w wierne sługi walczące po twojej stronie"
+		},
+		"RallyStandard": {
+			"DisplayName": "Sztandar zbiórki",
+			"Tooltip": "Stawia sztandar, przy którym twoje sługi trzymają wartę"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "Zauroczony wróg",
+	"RecipeGroups.EvilSouls": "Dusza światła lub nocy",
+	"Tooltips": {
+		"Range": "Zaurocza najbliższego wroga w zasięgu {0} bloków",
+		"Active": "Zajęte miejsca na sługi: {0}/{1}",
+		"BonusGreater": "Dodaje 1 miejsce na sługę i zwiększa statystyki oraz zasięg amuletu o 20%",
+		"BonusMaster": "Dodaje 3 miejsca na sługi, zwiększa statystyki i zasięg amuletu o 50% i zaurocza do 3 wrogów naraz",
+		"BonusCelestial": "Dodaje 5 miejsc na sługi, zwiększa statystyki o 80%, a zasięg amuletu o 75% i zaurocza do 4 wrogów naraz",
+		"ReachBasic": "Działa na wrogów sprzed trybu trudnego",
+		"ReachGreater": "Działa na wrogów zarówno sprzed trybu trudnego, jak i z tego trybu",
+		"ReachMaster": "Działa na wszystkich wrogów aż do wydarzeń księżycowych",
+		"ReachCelestial": "Działa na wszystkich wrogów z listy, także tych z wydarzeń księżycowych",
+		"ReachAll": "Działa na wszystkich wrogów z listy",
+		"Dismiss": "Kliknij prawym przyciskiem myszy, aby odesłać wszystkie sługi",
+		"Rally": "Stawia sztandar pod kursorem. Zamiast za tobą podążać, twoje sługi strzegą go i walczą z wrogami w zasięgu {0} bloków. Możesz postawić tylko jeden sztandar naraz",
+		"Recall": "Kliknij prawym przyciskiem myszy, aby zwinąć sztandar i przywołać sługi"
+	},
+	"Ranks": {
+		"Veteran": "{0} (weteran)",
+		"Elite": "{0} (elita)",
+		"Champion": "{0} (czempion)"
+	},
+	"Messages": {
+		"NoTarget": "W zasięgu nie ma wroga do zauroczenia.",
+		"CannotCharm": "Tego wroga nie da się zauroczyć.",
+		"TooStrong": "Ten wróg jest za silny dla tego amuletu. Potrzebujesz: {0}.",
+		"MaxMinions": "Masz już tyle sług, na ile pozwala twój amulet.",
+		"NeedsSlots": "Ten wróg wymaga {0} miejsc na sługi. Wolne miejsca: {1}.",
+		"Dismissed": "Odesłano zauroczone sługi.",
+		"NoMinions": "Nie masz zauroczonych sług do odesłania.",
+		"Rallied": "Twoje sługi gromadzą się przy sztandarze.",
+		"Recalled": "Twoje sługi znów za tobą podążają.",
+		"NoBanner": "Nie masz rozstawionego sztandaru.",
+		"RallyTooFar": "To miejsce jest za daleko, by postawić tam sztandar."
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "Wrogowie jako słudzy",
+			"MaxMinions": {
+				"Label": "Maksymalna liczba sług",
+				"Tooltip": "Liczba miejsc na sługi dla podstawowego amuletu. Większość wrogów zajmuje 1 miejsce, a duzi wrogowie 2. Lepsze amulety dodają więcej miejsc"
+			},
+			"ConversionRangeTiles": {
+				"Label": "Zasięg amuletu (bloki)",
+				"Tooltip": "Z jakiej odległości amulet posłuszeństwa może zauroczyć wroga"
+			},
+			"MinionDamagePercent": {
+				"Label": "Obrażenia sług (%)",
+				"Tooltip": "Jaki procent obrażeń schwytanego wroga zadają twoje sługi"
+			},
+			"MinionHealthPercent": {
+				"Label": "Zdrowie sług (%)",
+				"Tooltip": "Jaki procent zdrowia schwytanego wroga mają twoje sługi"
+			},
+			"AggroRangeTiles": {
+				"Label": "Zasięg ataku sług (bloki)",
+				"Tooltip": "Jak daleko sługa szuka wroga do zaatakowania"
+			},
+			"RequireStrongerCharms": {
+				"Label": "Silniejsi wrogowie wymagają lepszych amuletów",
+				"Tooltip": "Wrogowie z trybu trudnego wymagają większego amuletu, ci po pokonaniu Plantery mistrzowskiego, a ci z wydarzeń księżycowych niebiańskiego.\nWyłącz, aby każdy amulet działał na wszystkich wrogów z listy."
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "Duzi wrogowie zajmują więcej miejsc",
+				"Tooltip": "Mimiki, żółwie, piraccy kapitanowie i inni duzi wrogowie zajmują 2 miejsca na sługi zamiast 1"
+			},
+			"ModdedEnemies": {
+				"Label": "Wrogowie z innych modów",
+				"Tooltip": "Najsłabszy amulet działający na wrogów z innych modów. Wybierz „Nigdy”, aby ich pominąć"
+			},
+			"AttackBosses": {
+				"Label": "Sługi atakują bossów",
+				"Tooltip": "Pozwala zauroczonym sługom atakować bossów i powiązanych z nimi wrogów"
+			},
+			"MinionsTakeDamage": {
+				"Label": "Sługi otrzymują obrażenia",
+				"Tooltip": "Pozwala wrogom i ich pociskom ranić zauroczone sługi"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "Zachowaj sługi po zapisie i ponownym wczytaniu",
+				"Tooltip": "Przywraca zauroczone sługi po wczytaniu zapisanego świata"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "Nigdy",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "Amulet posłuszeństwa",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "Większy amulet posłuszeństwa",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "Mistrzowski amulet posłuszeństwa",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "Niebiański amulet posłuszeństwa",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "Pocisk sługi",
+		"RallyBanner.DisplayName": "Chorągiew zbiórki"
+	}
+}

@@ -1,0 +1,135 @@
+{
+	"Items": {
+		"ObedienceCharm": {
+			"DisplayName": "Amulette d’obéissance",
+			"Tooltip": "Transforme un ennemi ordinaire en fidèle sbire qui combat pour vous"
+		},
+		"GreaterObedienceCharm": {
+			"DisplayName": "Grande amulette d’obéissance",
+			"Tooltip": "Transforme un ennemi ordinaire en sbire fidèle et plus fort qui combat pour vous"
+		},
+		"MasterObedienceCharm": {
+			"DisplayName": "Amulette d’obéissance suprême",
+			"Tooltip": "Transforme des ennemis ordinaires en fidèles sbires qui combattent pour vous"
+		},
+		"CelestialObedienceCharm": {
+			"DisplayName": "Amulette d’obéissance céleste",
+			"Tooltip": "Transforme des ennemis ordinaires et célestes en fidèles sbires qui combattent pour vous"
+		},
+		"RallyStandard": {
+			"DisplayName": "Étendard de ralliement",
+			"Tooltip": "Plante une bannière que vos sbires défendent"
+		}
+	},
+	"NPCs.ConvertedMinion.DisplayName": "Ennemi ensorcelé",
+	"RecipeGroups.EvilSouls": "Âme de lumière ou de nuit",
+	"Tooltips": {
+		"Range": "Ensorcelle l’ennemi le plus proche à {0} blocs ou moins",
+		"Active": "Places de sbires occupées : {0}/{1}",
+		"BonusGreater": "+1 place de sbire, +20 % aux stats et à la portée de l’amulette",
+		"BonusMaster": "+3 places de sbire, +50 % aux stats et à la portée, ensorcelle jusqu’à 3 ennemis à la fois",
+		"BonusCelestial": "+5 places de sbire, +80 % aux stats, +75 % de portée, ensorcelle jusqu’à 4 ennemis à la fois",
+		"ReachBasic": "Fonctionne sur les ennemis d’avant le hardmode",
+		"ReachGreater": "Fonctionne sur les ennemis qui apparaissent avant et pendant le hardmode",
+		"ReachMaster": "Fonctionne sur tous les ennemis jusqu’aux événements lunaires",
+		"ReachCelestial": "Fonctionne sur tous les ennemis de la liste, y compris ceux des événements lunaires",
+		"ReachAll": "Fonctionne sur tous les ennemis de la liste",
+		"Dismiss": "Clic droit pour renvoyer tous vos sbires",
+		"Rally": "Plante une bannière sous le curseur. Au lieu de vous suivre, vos sbires la défendent dans un rayon de {0} blocs. Une seule bannière à la fois",
+		"Recall": "Clic droit pour retirer la bannière et rappeler vos sbires"
+	},
+	"Ranks": {
+		"Veteran": "{0} (vétéran)",
+		"Elite": "{0} d’élite",
+		"Champion": "{0} (champion)"
+	},
+	"Messages": {
+		"NoTarget": "Aucun ennemi à portée.",
+		"CannotCharm": "Impossible d’ensorceler cet ennemi.",
+		"TooStrong": "Cet ennemi est trop fort. Il vous faut : {0}.",
+		"MaxMinions": "Votre amulette ne permet pas plus de sbires.",
+		"NeedsSlots": "Places requises : {0}. Libres : {1}.",
+		"Dismissed": "Sbires ensorcelés renvoyés.",
+		"NoMinions": "Aucun sbire ensorcelé à renvoyer.",
+		"Rallied": "Vos sbires se rassemblent autour de la bannière.",
+		"Recalled": "Vos sbires vous suivent à nouveau.",
+		"NoBanner": "Aucune bannière plantée.",
+		"RallyTooFar": "Trop loin pour planter la bannière."
+	},
+	"Configs": {
+		"MinionConfig": {
+			"DisplayName": "Ennemis transformés en sbires",
+			"MaxMinions": {
+				"Label": "Maximum de sbires",
+				"Tooltip": "Places de l’amulette de base. La plupart des ennemis en prennent 1, les gros 2. Les amulettes améliorées en ajoutent"
+			},
+			"ConversionRangeTiles": {
+				"Label": "Portée de l’amulette (blocs)",
+				"Tooltip": "Distance maximale pour ensorceler avec l’amulette d’obéissance"
+			},
+			"MinionDamagePercent": {
+				"Label": "Dégâts des sbires (%)",
+				"Tooltip": "Pourcentage des dégâts de l’ennemi capturé qu’infligent vos sbires"
+			},
+			"MinionHealthPercent": {
+				"Label": "Vie des sbires (%)",
+				"Tooltip": "Pourcentage de vie de l’ennemi capturé que gardent vos sbires"
+			},
+			"AggroRangeTiles": {
+				"Label": "Portée d’attaque des sbires (blocs)",
+				"Tooltip": "Rayon de recherche des cibles à attaquer"
+			},
+			"RequireStrongerCharms": {
+				"Label": "Les ennemis plus forts exigent de meilleures amulettes",
+				"Tooltip": "En hardmode, il faut une grande amulette. Après Plantera : suprême. Événements lunaires : céleste.\nDésactivez pour que toute amulette fonctionne sur tous les ennemis de la liste."
+			},
+			"LargeEnemiesTakeMoreSlots": {
+				"Label": "Les gros ennemis prennent plus de place",
+				"Tooltip": "Les imitations, tortues, capitaines pirates et autres gros ennemis prennent 2 places au lieu d’une"
+			},
+			"ModdedEnemies": {
+				"Label": "Ennemis d’autres mods",
+				"Tooltip": "Amulette minimale pour les ennemis d’autres mods. Choisissez « Jamais » pour les exclure"
+			},
+			"AttackBosses": {
+				"Label": "Les sbires attaquent les boss",
+				"Tooltip": "Autorise les sbires ensorcelés à cibler les boss et les ennemis associés"
+			},
+			"MinionsTakeDamage": {
+				"Label": "Les sbires subissent des dégâts",
+				"Tooltip": "Les ennemis et leurs projectiles peuvent blesser vos sbires ensorcelés"
+			},
+			"KeepMinionsOnSave": {
+				"Label": "Garder les sbires après sauvegarde et chargement",
+				"Tooltip": "Rétablit vos sbires ensorcelés au chargement d’un monde sauvegardé"
+			}
+		},
+		"ModdedEnemyCharm": {
+			"Never": {
+				"Label": "Jamais",
+				"Tooltip": ""
+			},
+			"Basic": {
+				"Label": "Amulette d’obéissance",
+				"Tooltip": ""
+			},
+			"Greater": {
+				"Label": "Grande amulette d’obéissance",
+				"Tooltip": ""
+			},
+			"Master": {
+				"Label": "Amulette d’obéissance suprême",
+				"Tooltip": ""
+			},
+			"Celestial": {
+				"Label": "Amulette d’obéissance céleste",
+				"Tooltip": ""
+			},
+			"Tooltip": ""
+		}
+	},
+	"Projectiles": {
+		"MinionShot.DisplayName": "Tir de sbire",
+		"RallyBanner.DisplayName": "Bannière de ralliement"
+	}
+}

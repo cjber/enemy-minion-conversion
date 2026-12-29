@@ -123,6 +123,10 @@ Settings live in Settings > Mod Configuration > Enemy Minions and are server-sid
 - Enemies from other mods: Never, or the weakest charm that works on them (Obedience, Greater, Master or Celestial), default Greater.
 - Keep minions after saving and reloading: on or off, default on.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Requires tModLoader for Terraria 1.4.4. Works in single player and multiplayer. The server owns the settings, charming and dismissal; the server sends refusal messages to the player who used the charm and shows charm and dismiss effects to everyone nearby. Converted minions copy the captured enemy's sprite, so ordinary modded enemies work too; they become brawlers or flyers from their movement type. Other mods that add minions, bosses or projectiles are unaffected.
