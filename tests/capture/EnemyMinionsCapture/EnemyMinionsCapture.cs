@@ -83,6 +83,9 @@ public class EnemyMinionsCaptureSystem : ModSystem
             captureDir = Path.Combine(Directory.GetCurrentDirectory(), "docs", "screenshots");
         Directory.CreateDirectory(captureDir);
         Main.OnPostDraw += OnPostDraw;
+        // Hovering a slot or buff draws the cursor outside the Cursor interface layer, so skip every cursor draw while staging a shot.
+        On_Main.DrawCursor += (orig, bonus, smart) => { if (!Staging) orig(bonus, smart); };
+        On_Main.DrawThickCursor += (orig, smart) => Staging ? Vector2.Zero : orig(smart);
     }
 
     public override void Unload()
@@ -136,13 +139,6 @@ public class EnemyMinionsCaptureSystem : ModSystem
     {
         if (Staging)
             transform.Zoom = new Vector2(zoom);
-    }
-
-    public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
-    {
-        // A zero cursor scale draws no cursor, so the inventory can stay open with nothing pointing at it.
-        if (Staging)
-            Main.cursorScale = 0f;
     }
 
     public override void PostUpdateEverything()
